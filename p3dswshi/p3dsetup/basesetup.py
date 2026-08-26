@@ -1,0 +1,75 @@
+"""Facility for setup functions."""
+
+### standard library imports
+from operator import mul, truediv
+
+
+### third-party import
+from panda3d.core import WindowProperties
+
+
+
+def _setup_base(base, aspect_ratio):
+    """Perform setups on given ShowBase instance."""
+
+    ### get object containing display info
+
+    base.makeDefaultPipe()
+    di = base.pipe.getDisplayInformation()
+
+    ### instantiate object used to setup window properties
+    winProps = WindowProperties()
+
+    ### get all sizes supported by display
+
+    sizes = {
+        
+        (
+            di.getDisplayModeWidth(index),
+            di.getDisplayModeHeight(index),
+        )
+
+        for index in range(di.getTotalDisplayModes())
+
+    }
+
+    ### some OS'es might not report any resolutions, so we check they
+    ### exist;
+    ###
+    ### if it is the case we filter them further to fit our desired
+    ### aspect ratio, picking the one with the largest area
+
+    if len(sizes):
+
+        ### filter out sizes that don't fit our desired aspect ratio
+
+        filtered_sizes = list(
+            filter(
+                (lambda size: truediv(*size) == aspect_ratio),
+                sizes,
+            )
+        )
+
+        ### sort with largest area first and pick it
+
+        filtered_sizes.sort(
+            key=(lambda size: mul(*size)),
+            reverse=True,
+        )
+
+        size_to_use = filtered_sizes[0]
+
+    ### if resolutions are not reported, we pick what we assume to be
+    ### a safe bet, a resolution that most displays are capable of nowadays
+
+    else:
+        size_to_use = (1280, 720)
+
+    ### set size chosen size
+    winProps.setSize(*size_to_use)
+
+    ### disable camera controls through mouse
+    base.disableMouse()
+
+    ### open window with properties we set
+    base.openDefaultWindow(props = winProps)
