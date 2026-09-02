@@ -1,8 +1,6 @@
+"""Facility with manager/container for multiline text."""
 
-### local imports
-
-from ..p3dsetup.constants import gui_anchor
-
+### local import
 from .line import Line
 
 
@@ -10,16 +8,18 @@ from .line import Line
 class Text2D:
     """Manager/container for multiline text measured in pixels."""
 
-    def __init__(self, text):
+    def __init__(self, parent, text):
         """Instantiate and position text lines.
 
         Parameters
         ==========
+        parent (panda3d.core.NodePath)
+            Parent of the node representing the 2D text.
         text (string)
             Text to manage.
         """
         ### nodepath representing this object
-        self.np = gui_anchor.attachNewNode('text2d')
+        self.np = parent.attachNewNode('text2d')
 
         ### create lines representing given text
 
@@ -38,7 +38,7 @@ class Text2D:
             Line(
                 self,
                 text=line_text,
-                bottomleft=(10, -(line_number * scale)),
+                bottomleft=(0, -(line_number * scale)),
                 scale=scale,
             )
 

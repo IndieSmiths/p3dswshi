@@ -87,7 +87,11 @@ base.exitFunc = on_exit
 _setup_base(base, ASPECT_RATIO) 
 
 
-### other constants
+### other constants/references
+
+## check whether key is pressed
+is_key_pressed = base.mouseWatcherNode.is_button_down
+
 
 ## anchor where to parent other gui anchors and elements
 gui_anchor = base.pixel2d.attachNewNode('gui_anchor')

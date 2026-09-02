@@ -8,7 +8,7 @@ from panda3d.core import TextNode
 
 
 ### local import
-from ..p3dsetup.constants import FIXED_WIDTH_FONT
+from ...p3dsetup.constants import FIXED_WIDTH_FONT
 
 
 
