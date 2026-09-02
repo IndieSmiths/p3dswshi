@@ -29,7 +29,7 @@ they can be called in the application loop.
 
 from ..ourstdlibs.statemgmt import StateManager
 
-from . import interfacenavigation, viznavigation
+from . import controlsnavigation, viznavigation
 
 
 
@@ -38,11 +38,11 @@ app_state_mgr = (
     StateManager(
 
         state_map = {
-            'interface_navigation': interfacenavigation.InterfaceNavigation(),
+            'controls_navigation': controlsnavigation.ControlsNavigation(),
             'visualization_navigation': viznavigation.VisualizationNavigation(),
         },
 
-        initial_state_name = 'interface_navigation',
+        initial_state_name = 'controls_navigation',
 
     )
 

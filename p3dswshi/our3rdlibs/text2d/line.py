@@ -46,15 +46,3 @@ class Line:
             )
 
         )
-
-#        bounds = self.osct.getTightBounds()
-#
-#        if bounds is not None:
-#
-#            (
-#                (x1, _, z1), (x2, _, z2)
-#            ) = bottomleft, topright = bounds
-#
-#            width = x2 - x1
-#            height = z2 - z1
-#            print(width, height)
