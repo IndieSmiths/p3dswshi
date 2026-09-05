@@ -13,7 +13,12 @@ from panda3d.core import TextNode
 
 ### local imports
 
-from ..p3dsetup.constants import base, gui_anchor, is_key_pressed
+from ..p3dsetup.constants import (
+    base,
+    gui_anchor_np,
+    is_key_pressed,
+    get_mouse_pos,
+)
 
 from ..our3rdlibs.text2d import Text2D
 from ..our3rdlibs.pixel2dutils import get_size
@@ -42,7 +47,7 @@ class ControlsNavigation:
 
         self.next_state_name = ''
 
-        self.text2d = Text2D(parent=gui_anchor, text=text)
+        self.text2d = Text2D(parent=gui_anchor_np, text=text)
 
         text_np = self.text2d.np
         text_np.set_pos(TEXT_ORIGIN)
@@ -51,15 +56,19 @@ class ControlsNavigation:
 
         y = -30
 
-        for index, (button_text, attr_name) in enumerate((
-            ("Shader Controls", 'shader_controls'),
-            ("Visualization Controls", 'visualization_controls'),
-        )):
+        button_texts = ("Shader Controls", "Visualization Controls")
+        button_key_names = ('shader_controls', 'visualization_controls')
+
+        buttons_map = self.buttons_map = {}
+
+        for index, (button_text, key_name) in (
+            enumerate(zip(button_texts, button_key_names))
+        ):
 
             ost = (
 
                 OnscreenText(
-                    parent=gui_anchor,
+                    parent=gui_anchor_np,
                     text=button_text,
                     scale=20,
                     pos=(0, -0),
@@ -70,7 +79,8 @@ class ControlsNavigation:
 
             )
 
-            setattr(self, attr_name, ost)
+            buttons_map[key_name] = ost
+
             width = get_size(ost.getTightBounds())[0]
 
             ost.set_pos(10, 0, y)
@@ -135,6 +145,8 @@ class ControlsNavigation:
 
             ),
 
+            'mouse1-up': self.on_mouse_release,
+
         }
 
     def enter(self):
@@ -153,6 +165,9 @@ class ControlsNavigation:
 
     def go_to_origin(self):
         self.text2d.np.set_pos(TEXT_ORIGIN)
+
+    def on_mouse_release(self):
+        print(get_mouse_pos())
 
     def update(self):
 

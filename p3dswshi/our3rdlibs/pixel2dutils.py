@@ -5,6 +5,32 @@ of tools that take it into account, and which are applied to nodepaths
 attached to pixel2d.
 """
 
+class NodePath2DPosManager:
+    """Provides useful properties to manage a nodepath's 2D position."""
+
+    def __init__(self, np):
+        """Store references to given nodepath and some of its methods.
+
+        Parameters
+        ==========
+        np (panda3d.core.NodePath)
+            nodepath to manage.
+        """
+        self.np = np
+        self.gtb = np.getTightBounds
+
+    @property
+    def size(self):
+
+        (
+            (left, _, bottom), # bottomleft
+            (right, _, top), # topright
+        ) = self.gtb()
+
+        return (
+            right - left, # width
+            top - bottom, # height
+        )
 
 
 def get_size(bounds):

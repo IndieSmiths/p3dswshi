@@ -18,8 +18,7 @@ state.
 A "handle_input" method to deal with events and keyboard/mouse state
 (pressed keys, pressed buttons, mouse position, etc.).
 
-An "update" method to react to other parts of the system other than
-inputs.
+An "update" method that is executed every tick.
 
 Any of those may be empty (that is, do nothing), but all must exist so
 they can be called in the application loop.

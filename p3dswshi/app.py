@@ -16,8 +16,6 @@ from .appstates import app_state_mgr
 
 
 
-
-
 def run():
 
     ### app loop task
@@ -38,5 +36,4 @@ def run():
 
     ### run
     base.run()
-
 

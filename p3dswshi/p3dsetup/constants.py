@@ -15,7 +15,7 @@ from panda3d.core import loadPrcFile
 
 from ..config import CONFIG_PRC_FILEPATH
 
-from .basesetup import _setup_base
+from .basesetup import _setup_base_and_get_window_size
 
 
 
@@ -83,8 +83,8 @@ def on_exit():
 base.exitFunc = on_exit
 
 
-### perfom extra setups for base
-_setup_base(base, ASPECT_RATIO) 
+### perfom extra setups for base and get resulting window size
+WINDOW_SIZE = _setup_base_and_get_window_size(base, ASPECT_RATIO) 
 
 
 ### other constants/references
@@ -92,9 +92,38 @@ _setup_base(base, ASPECT_RATIO)
 ## check whether key is pressed
 is_key_pressed = base.mouseWatcherNode.is_button_down
 
+## get mouse pos
+
+_hm = base.mouseWatcherNode.hasMouse
+_gm = base.mouseWatcherNode.getMouse
+_subtrahends = 0, WINDOW_SIZE[1]
+
+
+def get_mouse_pos():
+
+    return (
+
+        ### mouse pos representing the pixel on screen if hasMouse()
+
+        [
+
+            ((mouse_coord + 1) / 2 * win_dimension) - subtrahend
+
+            for mouse_coord, win_dimension, subtrahend
+            in zip(_gm(), WINDOW_SIZE, _subtrahends)
+
+        ]
+
+        if _hm()
+
+        ### otherwise None
+        else None 
+
+    )
+
 
 ## anchor where to parent other gui anchors and elements
-gui_anchor = base.pixel2d.attachNewNode('gui_anchor')
+gui_anchor_np = base.pixel2d.attachNewNode('gui_anchor_np')
 
 ## fixed width font
 FIXED_WIDTH_FONT = base.loader.loadFont('models/cmtt12.egg')
