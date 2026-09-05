@@ -4,13 +4,6 @@
 from functools import partial
 
 
-### third-party imports
-
-from direct.gui.OnscreenText import OnscreenText
-
-from panda3d.core import TextNode
-
-
 ### local imports
 
 from ..p3dsetup.constants import (
@@ -21,7 +14,8 @@ from ..p3dsetup.constants import (
 )
 
 from ..our3rdlibs.text2d import Text2D
-from ..our3rdlibs.pixel2dutils import get_size
+
+from .sharedresources import buttons_data_map
 
 
 
@@ -51,42 +45,6 @@ class ControlsNavigation:
 
         text_np = self.text2d.np
         text_np.set_pos(TEXT_ORIGIN)
-
-        ###
-
-        y = -30
-
-        button_texts = ("Shader Controls", "Visualization Controls")
-        button_key_names = ('shader_controls', 'visualization_controls')
-
-        buttons_map = self.buttons_map = {}
-
-        for index, (button_text, key_name) in (
-            enumerate(zip(button_texts, button_key_names))
-        ):
-
-            ost = (
-
-                OnscreenText(
-                    parent=gui_anchor_np,
-                    text=button_text,
-                    scale=20,
-                    pos=(0, -0),
-                    fg=(.1, .1, .1, 1.),
-                    bg=(.8, .8, .8, 1.),
-                    align=TextNode.ALeft,
-                )
-
-            )
-
-            buttons_map[key_name] = ost
-
-            width = get_size(ost.getTightBounds())[0]
-
-            ost.set_pos(10, 0, y)
-            ost.set_hpr(0, 0, 90)
-
-            y -= width + 20 # 20 is some padding
 
         ###
 
@@ -167,7 +125,18 @@ class ControlsNavigation:
         self.text2d.np.set_pos(TEXT_ORIGIN)
 
     def on_mouse_release(self):
-        print(get_mouse_pos())
+
+        x, y = get_mouse_pos()
+
+        for key_name, (_, pos_manager) in buttons_data_map.items():
+
+            if pos_manager.collidepoint(x, y):
+
+                if key_name == 'visualization_controls':
+
+                    self.next_state_name = 'visualization_navigation'
+                    break
+
 
     def update(self):
 

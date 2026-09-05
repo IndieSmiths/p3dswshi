@@ -5,6 +5,8 @@ of tools that take it into account, and which are applied to nodepaths
 attached to pixel2d.
 """
 
+
+
 class NodePath2DPosManager:
     """Provides useful properties to manage a nodepath's 2D position."""
 
@@ -32,27 +34,199 @@ class NodePath2DPosManager:
             top - bottom, # height
         )
 
+    @property
+    def width(self):
 
-def get_size(bounds):
-    """Return (width, height) tuple for given nodepath bounds.
+        (
+            (left, _, _), # bottomleft
+            (right, _, _), # topright
+        ) = self.gtb()
 
-    You can get such bounds from panda3d.core.NodePath.getTightBounds(),
-    but make sure to check if it is not None first.
+        return right - left
 
-    Parameters
-    ==========
-    bounds (2-tuple of panda3d.core.LPoint3f)
-        Can be obtained from panda3d.core.NodePath.getTightBounds(),
-        which returns either that tuple or None (when the nodepath
-        has no volume/area)
-    """
+    @property
+    def height(self):
 
-    (
-        (x1, _, z1), # bottomleft
-        (x2, _, z2), # topright
-    ) = bounds
+        (
+            (_, _, bottom), # bottomleft
+            (_, _, top), # topright
+        ) = self.gtb()
 
-    return (
-        x2 - x1, # width
-        z2 - z1, # height
-    )
+        return top - bottom
+
+    @property
+    def top(self):
+
+        (
+            (_, _, _), # bottomleft
+            (_, _, top), # topright
+        ) = self.gtb()
+
+        return top
+
+    @property
+    def bottom(self):
+
+        (
+            (_, _, bottom), # bottomleft
+            (_, _, _), # topright
+        ) = self.gtb()
+
+        return bottom
+
+    @property
+    def left(self):
+
+        (
+            (left, _, _), # bottomleft
+            (_, _, _), # topright
+        ) = self.gtb()
+
+        return left
+
+    @property
+    def right(self):
+
+        (
+            (_, _, _), # bottomleft
+            (right, _, _), # topright
+        ) = self.gtb()
+
+        return right
+
+    @property
+    def center(self):
+
+        (
+            (left, _, bottom), # bottomleft
+            (right, _, top), # topright
+        ) = self.gtb()
+
+        return (
+            left + ((right - left) / 2), # centerx
+            top - ((top - bottom) / 2), # centery
+        )
+
+    @property
+    def centerx(self):
+
+        (
+            (left, _, _), # bottomleft
+            (right, _, _), # topright
+        ) = self.gtb()
+
+        return left + ((right - left) / 2)
+
+    @property
+    def centery(self):
+
+        (
+            (_, _, bottom), # bottomleft
+            (_, _, top), # topright
+        ) = self.gtb()
+
+        return top - ((top - bottom) / 2)
+
+    @property
+    def midleft(self):
+
+        (
+            (left, _, bottom), # bottomleft
+            (_, _, top), # topright
+        ) = self.gtb()
+
+        return (
+            left,
+            top - ((top - bottom) / 2), # centery
+        )
+
+    @property
+    def midright(self):
+
+        (
+            (_, _, bottom), # bottomleft
+            (right, _, top), # topright
+        ) = self.gtb()
+
+        return (
+            right,
+            top - ((top - bottom) / 2), # centery
+        )
+
+    @property
+    def midtop(self):
+
+        (
+            (left, _, _), # bottomleft
+            (right, _, top), # topright
+        ) = self.gtb()
+
+        return (
+            left + ((right - left) / 2), # centerx
+            top,
+        )
+
+    @property
+    def midbottom(self):
+
+        (
+            (left, _, bottom), # bottomleft
+            (right, _, _), # topright
+        ) = self.gtb()
+
+        return (
+            left + ((right - left) / 2), # centerx
+            bottom,
+        )
+
+    @property
+    def bottomleft(self):
+
+        (
+            (left, _, bottom), # bottomleft
+            (_, _, _), # topright
+        ) = self.gtb()
+
+        return (left, bottom)
+
+    @property
+    def topright(self):
+
+        (
+            (_, _, _), # bottomleft
+            (right, _, top), # topright
+        ) = self.gtb()
+
+        return (right, top)
+
+    @property
+    def bottomright(self):
+
+        (
+            (_, _, bottom), # bottomleft
+            (right, _, _), # topright
+        ) = self.gtb()
+
+        return (right, bottom)
+
+    @property
+    def topleft(self):
+
+        (
+            (left, _,_), # bottomleft
+            (_, _, top), # topright
+        ) = self.gtb()
+
+        return (left, top)
+
+    def collidepoint(self, x, y):
+
+        (
+            (left, _, bottom), # bottomleft
+            (right, _, top), # topright
+        ) = self.gtb()
+
+        return (
+            left <= x <= right
+            and top >= y >= bottom
+        )
