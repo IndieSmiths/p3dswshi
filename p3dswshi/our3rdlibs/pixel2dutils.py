@@ -21,6 +21,8 @@ class NodePath2DPosManager:
         self.np = np
         self.gtb = np.getTightBounds
 
+    ### size-related properties (only getters)
+
     @property
     def size(self):
 
@@ -53,6 +55,9 @@ class NodePath2DPosManager:
         ) = self.gtb()
 
         return top - bottom
+
+
+    ### pos-related properties (getters and setters)
 
     @property
     def top(self):
@@ -219,7 +224,10 @@ class NodePath2DPosManager:
 
         return (left, top)
 
+    ### other methods
+
     def collidepoint(self, x, y):
+        """Return whether point (x, y) is within boundaries."""
 
         (
             (left, _, bottom), # bottomleft
@@ -230,3 +238,36 @@ class NodePath2DPosManager:
             left <= x <= right
             and top >= y >= bottom
         )
+
+
+
+### utility functions for manipulating pos managers
+
+def align_relative_to_each_other(
+    pos_managers,
+    retrieve_pos_from='topright',
+    assign_pos_to='topleft',
+    offset_pos_by=(0, 0),
+):
+
+    if len(pos_managers) < 2: return
+
+    current, *rest = pos_managers
+
+    pos = getattr(current, retrieve_pos_from)
+
+    for current in rest:
+
+        setattr(
+
+            current,
+            assign_pos_to,
+
+            [
+                pos_component + offset_component
+                for pos_component, offset_component in zip(pos, offset)
+            ],
+
+        )
+
+        pos = getattr(current, retrieve_pos_from)

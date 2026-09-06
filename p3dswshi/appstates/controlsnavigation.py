@@ -15,7 +15,7 @@ from ..p3dsetup.constants import (
 
 from ..our3rdlibs.text2d import Text2D
 
-from .sharedresources import buttons_data_map
+from .sharedresources import taskbar
 
 
 
@@ -31,7 +31,7 @@ Oh, I remember!
 """.strip()
 
 
-TEXT_ORIGIN = (40, 0, -10)
+TEXT_ORIGIN = (40, 0, -50)
 
 
 class ControlsNavigation:
@@ -126,16 +126,20 @@ class ControlsNavigation:
 
     def on_mouse_release(self):
 
-        x, y = get_mouse_pos()
+        ## if we manage to obtain the mouse position...
 
-        for key_name, (_, pos_manager) in buttons_data_map.items():
+        if (mouse_pos := get_mouse_pos()) is not None:
 
-            if pos_manager.collidepoint(x, y):
+            ## set the visualization navigation as the next state
+            ## if the mouse pos collides with the respective button
 
-                if key_name == 'visualization_controls':
+            if (
+                taskbar.get_name_of_colliding(*mouse_pos)
+                == 'visualization_controls'
+            ):
 
-                    self.next_state_name = 'visualization_navigation'
-                    break
+                self.next_state_name = 'visualization_navigation'
+                break
 
 
     def update(self):
