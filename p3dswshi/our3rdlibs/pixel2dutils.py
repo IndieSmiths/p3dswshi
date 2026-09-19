@@ -69,6 +69,18 @@ class NodePath2DPosManager:
 
         return top
 
+    @top.setter
+    def top(self, value):
+
+        (
+            (_, _, _), # bottomleft
+            (_, _, top), # topright
+        ) = self.gtb()
+
+        diff = top - value
+
+        self.np.set_z(self.np, diff)
+
     @property
     def bottom(self):
 
@@ -78,6 +90,18 @@ class NodePath2DPosManager:
         ) = self.gtb()
 
         return bottom
+
+    @bottom.setter
+    def bottom(self, value):
+
+        (
+            (_, _, bottom), # bottomleft
+            (_, _, _), # topright
+        ) = self.gtb()
+
+        diff = bottom - value
+
+        self.np.set_z(self.np, diff)
 
     @property
     def left(self):
@@ -89,6 +113,18 @@ class NodePath2DPosManager:
 
         return left
 
+    @left.setter
+    def left(self, value):
+
+        (
+            (left, _, _), # bottomleft
+            (_, _, _), # topright
+        ) = self.gtb()
+
+        diff = left - value
+
+        self.np.set_x(self.np, diff)
+
     @property
     def right(self):
 
@@ -98,6 +134,18 @@ class NodePath2DPosManager:
         ) = self.gtb()
 
         return right
+
+    @right.setter
+    def right(self, value):
+
+        (
+            (_, _, _), # bottomleft
+            (right, _, _), # topright
+        ) = self.gtb()
+
+        diff = right - value
+
+        self.np.set_x(self.np, diff)
 
     @property
     def center(self):
@@ -112,6 +160,23 @@ class NodePath2DPosManager:
             top - ((top - bottom) / 2), # centery
         )
 
+    @center.setter
+    def center(self, value):
+
+        (
+            (left, _, bottom), # bottomleft
+            (right, _, top), # topright
+        ) = self.gtb()
+
+        center = (
+            left + ((right - left) / 2), # centerx
+            top - ((top - bottom) / 2), # centery
+        )
+
+        x_diff, z_diff = (a - b for a, b in zip(value, center))
+
+        self.np.set_pos(self.np, x_diff, 0, z_diff)
+
     @property
     def centerx(self):
 
@@ -122,6 +187,19 @@ class NodePath2DPosManager:
 
         return left + ((right - left) / 2)
 
+    @centerx.setter
+    def centerx(self, value):
+
+        (
+            (left, _, _), # bottomleft
+            (right, _, _), # topright
+        ) = self.gtb()
+
+        centerx = left + ((right - left) / 2)
+        diff = centerx - value
+
+        self.np.set_x(self.np, diff)
+
     @property
     def centery(self):
 
@@ -131,6 +209,19 @@ class NodePath2DPosManager:
         ) = self.gtb()
 
         return top - ((top - bottom) / 2)
+
+    @centery.setter
+    def centery(self, value):
+
+        (
+            (_, _, bottom), # bottomleft
+            (_, _, top), # topright
+        ) = self.gtb()
+
+        centery = top - ((top - bottom) / 2)
+        diff = centery - value
+
+        self.np.set_z(self.np, diff)
 
     @property
     def midleft(self):
@@ -145,6 +236,23 @@ class NodePath2DPosManager:
             top - ((top - bottom) / 2), # centery
         )
 
+    @midleft.setter
+    def midleft(self, value):
+
+        (
+            (left, _, bottom), # bottomleft
+            (_, _, top), # topright
+        ) = self.gtb()
+
+        midleft = (
+            left,
+            top - ((top - bottom) / 2), # centery
+        )
+
+        x_diff, z_diff = (a - b for a, b in zip(value, midleft))
+
+        self.np.set_pos(self.np, x_diff, 0, z_diff)
+
     @property
     def midright(self):
 
@@ -157,6 +265,23 @@ class NodePath2DPosManager:
             right,
             top - ((top - bottom) / 2), # centery
         )
+
+    @midright.setter
+    def midright(self, value):
+
+        (
+            (_, _, bottom), # bottomleft
+            (right, _, top), # topright
+        ) = self.gtb()
+
+        midright = (
+            right,
+            top - ((top - bottom) / 2), # centery
+        )
+
+        x_diff, z_diff = (a - b for a, b in zip(value, midright))
+
+        self.np.set_pos(self.np, x_diff, 0, z_diff)
 
     @property
     def midtop(self):
@@ -171,6 +296,23 @@ class NodePath2DPosManager:
             top,
         )
 
+    @midtop.setter
+    def midtop(self, value):
+
+        (
+            (left, _, _), # bottomleft
+            (right, _, top), # topright
+        ) = self.gtb()
+
+        midtop = (
+            left + ((right - left) / 2), # centerx
+            top,
+        )
+
+        x_diff, z_diff = (a - b for a, b in zip(value, midtop))
+
+        self.np.set_pos(self.np, x_diff, 0, z_diff)
+
     @property
     def midbottom(self):
 
@@ -184,6 +326,23 @@ class NodePath2DPosManager:
             bottom,
         )
 
+    @midbottom.setter
+    def midbottom(self, value):
+
+        (
+            (left, _, bottom), # bottomleft
+            (right, _, _), # topright
+        ) = self.gtb()
+
+        midbottom = (
+            left + ((right - left) / 2), # centerx
+            bottom,
+        )
+
+        x_diff, z_diff = (a - b for a, b in zip(value, midbottom))
+
+        self.np.set_pos(self.np, x_diff, 0, z_diff)
+
     @property
     def bottomleft(self):
 
@@ -193,6 +352,20 @@ class NodePath2DPosManager:
         ) = self.gtb()
 
         return (left, bottom)
+
+    @bottomleft.setter
+    def bottomleft(self, value):
+
+        (
+            (left, _, bottom), # bottomleft
+            (_, _, _), # topright
+        ) = self.gtb()
+
+        bottomleft = (left, bottom)
+
+        x_diff, z_diff = (a - b for a, b in zip(value, bottomleft))
+
+        self.np.set_pos(self.np, x_diff, 0, z_diff)
 
     @property
     def topright(self):
@@ -204,6 +377,18 @@ class NodePath2DPosManager:
 
         return (right, top)
 
+    @topright.setter
+    def topright(self, value):
+
+        (
+            (_, _, _), # bottomleft
+            (right, _, top), # topright
+        ) = self.gtb()
+
+        topright = (right, top)
+
+        x_diff, z_diff = (a - b for a, b in zip(value, topright))
+
     @property
     def bottomright(self):
 
@@ -214,6 +399,20 @@ class NodePath2DPosManager:
 
         return (right, bottom)
 
+    @bottomright.setter
+    def bottomright(self, value):
+
+        (
+            (_, _, bottom), # bottomleft
+            (right, _, _), # topright
+        ) = self.gtb()
+
+        bottomright = (right, bottom)
+
+        x_diff, z_diff = (a - b for a, b in zip(value, bottomright))
+
+        self.np.set_pos(self.np, x_diff, 0, z_diff)
+
     @property
     def topleft(self):
 
@@ -223,6 +422,21 @@ class NodePath2DPosManager:
         ) = self.gtb()
 
         return (left, top)
+
+    @topleft.setter
+    def topleft(self, value):
+
+        (
+            (left, _,_), # bottomleft
+            (_, _, top), # topright
+        ) = self.gtb()
+
+        topleft = (left, top)
+
+        x_diff, z_diff = (a - b for a, b in zip(value, topleft))
+
+        self.np.set_pos(self.np, x_diff, 0, z_diff)
+
 
     ### other methods
 
@@ -265,7 +479,7 @@ def align_relative_to_each_other(
 
             [
                 pos_component + offset_component
-                for pos_component, offset_component in zip(pos, offset)
+                for pos_component, offset_component in zip(pos, offset_pos_by)
             ],
 
         )

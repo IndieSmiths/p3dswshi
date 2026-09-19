@@ -9,9 +9,12 @@ from panda3d.core import TextNode
 
 ### local imports
 
-from ..p3dsetup.constants import gui_anchor_np
+from ...p3dsetup.constants import gui_anchor_np
 
-from ..our3rdlibs.pixel2dutils import NodePath2DPosManager
+from ...our3rdlibs.pixel2dutils import (
+    NodePath2DPosManager,
+    align_relative_to_each_other,
+)
 
 
 
@@ -24,13 +27,11 @@ class TaskBar:
 
         button_texts = ("Shader Controls", "Visualization Controls")
         button_key_names = ('shader_controls', 'visualization_controls')
-        pos_managers = []
+        pos_managers = self.pos_managers = []
 
         buttons_data_map = self.buttons_data_map = {}
 
-        for index, (button_text, key_name) in (
-            enumerate(zip(button_texts, button_key_names))
-        ):
+        for button_text, key_name in zip(button_texts, button_key_names):
 
             ost = (
 
@@ -38,7 +39,7 @@ class TaskBar:
                     parent=taskbar_np,
                     text=button_text,
                     scale=20,
-                    pos=(0, -0),
+                    pos=(0, -0), # bottomleft
                     fg=(.1, .1, .1, 1.),
                     bg=(.8, .8, .8, 1.),
                     align=TextNode.ALeft,
@@ -55,11 +56,15 @@ class TaskBar:
 
             pos_managers.append(pos_manager)
 
-        position(
+
+        align_relative_to_each_other(
+            pos_managers=pos_managers,
             retrieve_pos_from='topright',
-            assign_pos_to='topleft'
-            offset_pos_by(10, 0),
+            assign_pos_to='topleft',
+            offset_pos_by=(10, 0),
         )
+
+        taskbar_pm.topleft = (10, -10)
 
     def get_name_of_colliding(self, x, y):
 

@@ -13,9 +13,10 @@ from ..p3dsetup.constants import (
     get_mouse_pos,
 )
 
-from ..our3rdlibs.text2d import Text2D
+from ..sharedresources import taskbar
 
-from .sharedresources import taskbar
+from .shaderinterface import StandinWidgetsShaderInterface
+
 
 
 
@@ -41,7 +42,12 @@ class ControlsNavigation:
 
         self.next_state_name = ''
 
-        self.text2d = Text2D(parent=gui_anchor_np, text=text)
+        self.text2d = (
+            StandinWidgetsShaderInterface(
+                parent=gui_anchor_np,
+                shader_text=text,
+            )
+        )
 
         text_np = self.text2d.np
         text_np.set_pos(TEXT_ORIGIN)
@@ -139,7 +145,6 @@ class ControlsNavigation:
             ):
 
                 self.next_state_name = 'visualization_navigation'
-                break
 
 
     def update(self):

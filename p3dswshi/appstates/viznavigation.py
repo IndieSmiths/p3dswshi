@@ -61,7 +61,6 @@ class VisualizationNavigation:
             ):
 
                 self.next_state_name = 'controls_navigation'
-                break
 
     def update(self):
 
