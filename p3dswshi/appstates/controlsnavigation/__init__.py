@@ -6,11 +6,12 @@ from functools import partial
 
 ### local imports
 
-from ..p3dsetup.constants import (
+from ...p3dsetup.constants import (
     base,
     gui_anchor_np,
     is_key_pressed,
     get_mouse_pos,
+    Layers2D,
 )
 
 from ..sharedresources import taskbar
@@ -32,8 +33,6 @@ Oh, I remember!
 """.strip()
 
 
-TEXT_ORIGIN = (40, 0, -50)
-
 
 class ControlsNavigation:
     """State where users navigate text and widgets to interact with them."""
@@ -43,16 +42,21 @@ class ControlsNavigation:
         self.next_state_name = ''
 
         self.text2d = (
+
             StandinWidgetsShaderInterface(
                 parent=gui_anchor_np,
                 shader_text=text,
             )
+
         )
 
-        text_np = self.text2d.np
-        text_np.set_pos(TEXT_ORIGIN)
+        self.go_to_origin()
 
         ###
+
+        text_np = self.text2d.np
+
+        text_np.set_bin('fixed', int(Layers2D.ONE))
 
         self.key_name_to_movement_op = {
 
@@ -128,7 +132,8 @@ class ControlsNavigation:
         self.text2d.np.hide()
 
     def go_to_origin(self):
-        self.text2d.np.set_pos(TEXT_ORIGIN)
+        self.text2d.pm.left = taskbar.pm.left
+        self.text2d.pm.top = taskbar.pm.bottom - 20
 
     def on_mouse_release(self):
 

@@ -9,7 +9,7 @@ from panda3d.core import TextNode
 
 ### local imports
 
-from ...p3dsetup.constants import gui_anchor_np
+from ...p3dsetup.constants import gui_anchor_np, Layers2D
 
 from ...our3rdlibs.pixel2dutils import (
     NodePath2DPosManager,
@@ -24,6 +24,8 @@ class TaskBar:
 
         taskbar_np = self.np = gui_anchor_np.attachNewNode('taskbar')
         taskbar_pm = self.pm = NodePath2DPosManager(taskbar_np)
+
+        taskbar_np.set_bin('fixed', int(Layers2D.TWO))
 
         button_texts = ("Shader Controls", "Visualization Controls")
         button_key_names = ('shader_controls', 'visualization_controls')

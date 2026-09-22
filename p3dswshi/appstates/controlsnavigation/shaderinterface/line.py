@@ -9,9 +9,9 @@ from panda3d.core import TextNode
 
 ### local imports
 
-from ...p3dsetup.constants import FIXED_WIDTH_FONT
+from ....p3dsetup.constants import FIXED_WIDTH_FONT
 
-from ..pixel2dutils import NodePath2DPosManager
+from ....our3rdlibs.pixel2dutils import NodePath2DPosManager
 
 
 
@@ -40,7 +40,7 @@ class Line:
 
             OnscreenText(
                 parent=text2d.np,
-                text=text if text else '____',
+                text=text if text.strip() else '|',
                 font=FIXED_WIDTH_FONT,
                 fg=(1.,1.,1.,1.),
                 shadowOffset=(.09,.09),
@@ -54,3 +54,6 @@ class Line:
         )
 
         self.pm = NodePath2DPosManager(self.osct)
+
+        if not text.strip():
+            self.osct.hide()

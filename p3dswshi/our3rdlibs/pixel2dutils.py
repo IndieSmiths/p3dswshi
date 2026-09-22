@@ -77,7 +77,7 @@ class NodePath2DPosManager:
             (_, _, top), # topright
         ) = self.gtb()
 
-        diff = top - value
+        diff = value - top
 
         self.np.set_z(self.np, diff)
 
@@ -99,7 +99,7 @@ class NodePath2DPosManager:
             (_, _, _), # topright
         ) = self.gtb()
 
-        diff = bottom - value
+        diff = value - bottom
 
         self.np.set_z(self.np, diff)
 
@@ -121,7 +121,7 @@ class NodePath2DPosManager:
             (_, _, _), # topright
         ) = self.gtb()
 
-        diff = left - value
+        diff = value - left
 
         self.np.set_x(self.np, diff)
 
@@ -143,7 +143,7 @@ class NodePath2DPosManager:
             (right, _, _), # topright
         ) = self.gtb()
 
-        diff = right - value
+        diff = value - right
 
         self.np.set_x(self.np, diff)
 
@@ -196,7 +196,7 @@ class NodePath2DPosManager:
         ) = self.gtb()
 
         centerx = left + ((right - left) / 2)
-        diff = centerx - value
+        diff = value - centerx
 
         self.np.set_x(self.np, diff)
 
@@ -219,7 +219,7 @@ class NodePath2DPosManager:
         ) = self.gtb()
 
         centery = top - ((top - bottom) / 2)
-        diff = centery - value
+        diff = value - centery
 
         self.np.set_z(self.np, diff)
 

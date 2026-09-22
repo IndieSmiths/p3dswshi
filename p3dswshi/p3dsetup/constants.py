@@ -1,7 +1,10 @@
 """Facility with objects/constants for general use."""
 
-### standard library import
+### standard library imports
+
 import builtins
+
+from enum import IntEnum
 
 
 ### third-party imports
@@ -127,3 +130,7 @@ gui_anchor_np = base.pixel2d.attachNewNode('gui_anchor_np')
 
 ## fixed width font
 FIXED_WIDTH_FONT = base.loader.loadFont('models/cmtt12.egg')
+
+
+## IntEnum defining available layers (sort order) for 2D elements
+Layers2D = IntEnum('Layers2D', 'ONE TWO')
