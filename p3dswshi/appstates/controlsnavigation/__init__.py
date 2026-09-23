@@ -132,6 +132,7 @@ class ControlsNavigation:
         self.text2d.np.hide()
 
     def go_to_origin(self):
+
         self.text2d.pm.left = taskbar.pm.left
         self.text2d.pm.top = taskbar.pm.bottom - 20
 

@@ -453,6 +453,17 @@ class NodePath2DPosManager:
             and top >= y >= bottom
         )
 
+    def move_children_as_a_whole(self, pos_name, value):
+
+        np = self.np
+
+        current_pos = getattr(self, pos_name)
+
+        x_diff, z_diff = (a - b for a, b in zip(value, current_pos))
+
+        for child in np.get_children():
+            child.set_pos(child, x_diff, 0, z_diff)
+
 
 
 ### utility functions for manipulating pos managers
