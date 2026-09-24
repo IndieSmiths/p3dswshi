@@ -66,10 +66,7 @@ class TaskBar:
             offset_pos_by=(10, 0),
         )
 
-        taskbar_pm.move_children_as_a_whole(
-            pos_name='topleft',
-            value=(10, -10),
-        )
+        taskbar_pm.topleft = (10, -10)
 
     def get_name_of_colliding(self, x, y):
 

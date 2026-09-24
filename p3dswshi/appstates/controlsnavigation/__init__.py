@@ -14,6 +14,8 @@ from ...p3dsetup.constants import (
     Layers2D,
 )
 
+from ...our3rdlibs.pixel2dutils import move_leaf_nodes
+
 from ..sharedresources import taskbar
 
 from .shaderinterface import StandinWidgetsShaderInterface
@@ -51,6 +53,7 @@ class ControlsNavigation:
         )
 
         self.go_to_origin()
+        self.text2d.np.ls()
 
         ###
 
@@ -58,40 +61,40 @@ class ControlsNavigation:
 
         text_np.set_bin('fixed', int(Layers2D.ONE))
 
+        transform_scale = 20
+
         self.key_name_to_movement_op = {
 
             key_name: (
 
                 partial(
 
-                    ## operation (sets given component)
-                    getattr(text_np, f'set_{component_name}'),
+                    ## operation to move leaf node components
+                    move_leaf_nodes,
 
-                    ## nodepath being first arguments makes it so the operation
-                    ## happens relative to the nodepath
+                    ## nodepath
                     text_np,
 
-                    ## delta (amount to increment/decrement) relative to given
-                    ## nodepath
+                    ## deltas (amount to increment/decrement)
 
-                    (
+                    delta_x * transform_scale,
+                    delta_z * transform_scale,
 
-                        # increment/decrement
-                        (1 if signal == '+' else -1)
-
-                        # how much to move
-                        * scale
-
-                    ),
                 )
 
             )
 
-            for key_name, component_name, signal, scale in zip(
+            for key_name, (delta_x, delta_z) in zip(
+
                 'wasd',
-                'zxzx',
-                '-++-',
-                (20, 20, 20, 20),
+
+                (
+                    (0, -1),
+                    (1, 0),
+                    (0, 1),
+                    (-1, 0),
+                ),
+
             )
 
         }

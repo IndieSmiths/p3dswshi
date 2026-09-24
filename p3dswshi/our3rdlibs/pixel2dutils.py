@@ -8,7 +8,7 @@ attached to pixel2d.
 
 
 class NodePath2DPosManager:
-    """Provides useful properties to manage a nodepath's 2D position."""
+    """Provides useful properties to manage position of nodepath hierarchy."""
 
     def __init__(self, np):
         """Store references to given nodepath and some of its methods.
@@ -79,7 +79,7 @@ class NodePath2DPosManager:
 
         diff = value - top
 
-        self.np.set_z(self.np, diff)
+        move_leaf_nodes(self.np, 0, diff)
 
     @property
     def bottom(self):
@@ -101,7 +101,7 @@ class NodePath2DPosManager:
 
         diff = value - bottom
 
-        self.np.set_z(self.np, diff)
+        move_leaf_nodes(self.np, 0, diff)
 
     @property
     def left(self):
@@ -123,7 +123,7 @@ class NodePath2DPosManager:
 
         diff = value - left
 
-        self.np.set_x(self.np, diff)
+        move_leaf_nodes(self.np, diff, 0)
 
     @property
     def right(self):
@@ -145,7 +145,7 @@ class NodePath2DPosManager:
 
         diff = value - right
 
-        self.np.set_x(self.np, diff)
+        move_leaf_nodes(self.np, diff, 0)
 
     @property
     def center(self):
@@ -175,7 +175,7 @@ class NodePath2DPosManager:
 
         x_diff, z_diff = (a - b for a, b in zip(value, center))
 
-        self.np.set_pos(self.np, x_diff, 0, z_diff)
+        move_leaf_nodes(self.np, x_diff, z_diff)
 
     @property
     def centerx(self):
@@ -198,7 +198,7 @@ class NodePath2DPosManager:
         centerx = left + ((right - left) / 2)
         diff = value - centerx
 
-        self.np.set_x(self.np, diff)
+        move_leaf_nodes(self.np, diff, 0)
 
     @property
     def centery(self):
@@ -221,7 +221,7 @@ class NodePath2DPosManager:
         centery = top - ((top - bottom) / 2)
         diff = value - centery
 
-        self.np.set_z(self.np, diff)
+        move_leaf_nodes(self.np, 0, diff)
 
     @property
     def midleft(self):
@@ -251,7 +251,7 @@ class NodePath2DPosManager:
 
         x_diff, z_diff = (a - b for a, b in zip(value, midleft))
 
-        self.np.set_pos(self.np, x_diff, 0, z_diff)
+        move_leaf_nodes(self.np, x_diff, z_diff)
 
     @property
     def midright(self):
@@ -281,7 +281,7 @@ class NodePath2DPosManager:
 
         x_diff, z_diff = (a - b for a, b in zip(value, midright))
 
-        self.np.set_pos(self.np, x_diff, 0, z_diff)
+        move_leaf_nodes(self.np, x_diff, z_diff)
 
     @property
     def midtop(self):
@@ -311,7 +311,7 @@ class NodePath2DPosManager:
 
         x_diff, z_diff = (a - b for a, b in zip(value, midtop))
 
-        self.np.set_pos(self.np, x_diff, 0, z_diff)
+        move_leaf_nodes(self.np, x_diff, z_diff)
 
     @property
     def midbottom(self):
@@ -341,7 +341,7 @@ class NodePath2DPosManager:
 
         x_diff, z_diff = (a - b for a, b in zip(value, midbottom))
 
-        self.np.set_pos(self.np, x_diff, 0, z_diff)
+        move_leaf_nodes(self.np, x_diff, z_diff)
 
     @property
     def bottomleft(self):
@@ -365,7 +365,7 @@ class NodePath2DPosManager:
 
         x_diff, z_diff = (a - b for a, b in zip(value, bottomleft))
 
-        self.np.set_pos(self.np, x_diff, 0, z_diff)
+        move_leaf_nodes(self.np, x_diff, z_diff)
 
     @property
     def topright(self):
@@ -389,6 +389,8 @@ class NodePath2DPosManager:
 
         x_diff, z_diff = (a - b for a, b in zip(value, topright))
 
+        move_leaf_nodes(self.np, x_diff, z_diff)
+
     @property
     def bottomright(self):
 
@@ -411,7 +413,7 @@ class NodePath2DPosManager:
 
         x_diff, z_diff = (a - b for a, b in zip(value, bottomright))
 
-        self.np.set_pos(self.np, x_diff, 0, z_diff)
+        move_leaf_nodes(self.np, x_diff, z_diff)
 
     @property
     def topleft(self):
@@ -435,7 +437,7 @@ class NodePath2DPosManager:
 
         x_diff, z_diff = (a - b for a, b in zip(value, topleft))
 
-        self.np.set_pos(self.np, x_diff, 0, z_diff)
+        move_leaf_nodes(self.np, x_diff, z_diff)
 
 
     ### other methods
@@ -453,17 +455,16 @@ class NodePath2DPosManager:
             and top >= y >= bottom
         )
 
-    def move_children_as_a_whole(self, pos_name, value):
 
-        np = self.np
+def move_leaf_nodes(np, delta_x, delta_z):
 
-        current_pos = getattr(self, pos_name)
+    if np.children:
 
-        x_diff, z_diff = (a - b for a, b in zip(value, current_pos))
+        for child in np.children:
+            move_leaf_nodes(child, delta_x, delta_z)
 
-        for child in np.get_children():
-            child.set_pos(child, x_diff, 0, z_diff)
-
+    else:
+        np.set_pos(np, delta_x, 0, delta_z)
 
 
 ### utility functions for manipulating pos managers
