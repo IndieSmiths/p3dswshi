@@ -27,8 +27,18 @@ class TaskBar:
 
         taskbar_np.set_bin('fixed', int(Layers2D.TWO))
 
-        button_texts = ("Shader Controls", "Visualization Controls")
-        button_key_names = ('shader_controls', 'visualization_controls')
+        button_texts = (
+            "Vertex Shader Controls",
+            "Fragment Shader Controls",
+            "Visualization Controls",
+        )
+
+        button_key_names = (
+            'vert_shader_controls',
+            'frag_shader_controls',
+            'visualization_controls',
+        )
+
         pos_managers = self.pos_managers = []
 
         buttons_data_map = self.buttons_data_map = {}

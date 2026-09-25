@@ -1,0 +1,29 @@
+/*
+This vignette shader used as the default example for p3dswshi
+was taken from totex at https://github.com/totex/Panda3D-shaders
+and adapted for use here.
+
+It is a very minimalist example and no license was provided by the
+author, so I intend to replace it in the future by a more complex
+shader for learning purposes.
+
+Namely, I'd like to find a shader whose values can be used to instantiate
+at least one of each available stand-in widget (including the ones to be
+created in the future), so that users can use it as a comprehensive
+demonstration of all available widgets and how to pick them.
+*/
+
+#version 330
+
+// Vertex inputs
+in vec4 p3d_Vertex;
+
+
+// Uniform inputs
+uniform mat4 p3d_ModelViewProjectionMatrix;
+
+
+// the main function
+void main() {
+    gl_Position = p3d_ModelViewProjectionMatrix * p3d_Vertex;
+}

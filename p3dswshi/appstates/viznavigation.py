@@ -6,6 +6,8 @@ from functools import partial
 
 ### local imports
 
+from ..config import REFS
+
 from ..p3dsetup.constants import base, get_mouse_pos
 
 from .sharedresources import taskbar
@@ -52,15 +54,21 @@ class VisualizationNavigation:
 
         if (mouse_pos := get_mouse_pos()) is not None:
 
-            ## set the visualization navigation as the next state
-            ## if the mouse pos collides with the respective button
+            button_name = taskbar.get_name_of_colliding(*mouse_pos)
 
-            if (
-                taskbar.get_name_of_colliding(*mouse_pos)
-                == 'shader_controls'
-            ):
+            ## set the shader controls as the next state if the mouse pos
+            ## collides with one of the corresponding buttons
 
+            if button_name == 'frag_shader_controls':
+
+                REFS.shader_controls_key = 'frag'
                 self.next_state_name = 'controls_navigation'
+
+            elif button_name == 'vert_shader_controls':
+
+                REFS.shader_controls_key = 'vert'
+                self.next_state_name = 'controls_navigation'
+
 
     def update(self):
 
