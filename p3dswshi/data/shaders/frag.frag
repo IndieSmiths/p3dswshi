@@ -24,9 +24,6 @@ const float innerRadius = 0.3; // swshi: unit float slider; width=300
 const float intensity = 0.6; // swshi: unit float random button
 
 
-// can be created on one line
-// const float outerRadius = 0.65, innerRadius = 0.3, intensity = 0.6;
-
 void main() {
 
     vec4 color = vec4(1.0, 1.0, 1.0, 1.0); // swshi: rgb

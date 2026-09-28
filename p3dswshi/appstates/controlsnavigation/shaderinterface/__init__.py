@@ -7,6 +7,8 @@ from ....our3rdlibs.pixel2dutils import (
     align_relative_to_each_other,
 )
 
+from .glslanalysis import GLSLInfo
+
 from .line import Line
 
 
@@ -38,7 +40,13 @@ class StandinWidgetsShaderInterface:
         ## ensure text is not empty
 
         if not shader_text:
-            shader_text = '-- provided text was an empty string --'
+            shader_text = '/* provided text was an empty string */'
+
+        ## get info on glsl code in order to make sense of it for 02 purposes:
+        ##
+        ## - for syntax highlighting
+        ## - to correctly isolate values and SWI directives pointing to them
+        glsl_info = self.glsl_info = GLSLInfo(shader_text)
 
 
         ## create lines
