@@ -24,14 +24,14 @@ class GLSLInfo:
 
     def __init__(self, glsl_code):
 
-        span_tags_per_line = (
+        span_tags_per_line = self.span_tags_per_line = (
 
             highlight(shader_text, GLSL_LEXER, HTML_FORMATTER)
             .splitlines()
 
         )
 
-        directives_map = {
+        self.directives_map = {
 
             line_index: directive
 
@@ -40,7 +40,7 @@ class GLSLInfo:
 
         }
 
-        lines_info = (
+        self.lines_info = (
 
             list(
 
@@ -72,7 +72,7 @@ def _yield_directives(span_tags_per_line):
                     span_tag
                     .text
                     .lstrip()
-                    [:SWSHI_DIRECTIVE_CHAR_NUM+1]
+                    [:SWSHI_DIRECTIVE_CHAR_NUM]
                     .lower()
 
                 ) == 'swshi:'
@@ -81,17 +81,11 @@ def _yield_directives(span_tags_per_line):
 
                 yield (
                     line_index,
-                    span_tag.text.strip()[INDEX_AFTER_SWSHI:].lstrip()
+                    span_tag.text.strip()[SWSHI_DIRECTIVE_CHAR_NUM:].lstrip()
                 )
 
 
 
-SWSHIInfo = (
-    namedtuple(
-        'SWSHIInfo',
-        'text_slices standin_slice_index swi_name swi_kwargs'
-    )
-)
 
 UFS = 'unit float slider'
 UFRB = 'unit float random button'
@@ -112,11 +106,11 @@ def _yield_line_info(span_tags_per_line, directives_map):
                 standin_widget_name = UFS
 
                 if lower_directive == UFS:
-                    kwargs = {}
+                    sw_kwargs = {}
 
                 elif lower_directive.removeprefix(UFS)[0] == ';':
 
-                    kwargs = dict(
+                    sw_kwargs = dict(
 
                         tuple(subitem.strip() for subitem in item.split('='))
 
@@ -126,7 +120,7 @@ def _yield_line_info(span_tags_per_line, directives_map):
                     )
 
                 else:
-                    raise ValueError(f"Malformed directive: {directive}")
+                    raise ValueError(f"Malformed directive: {directive!r}")
 
                 ###
 
@@ -138,7 +132,7 @@ def _yield_line_info(span_tags_per_line, directives_map):
             elif lower_directive == UFRB:
 
                 standin_widget_name = UFRB
-                kwargs = {}
+                sw_kwargs = {}
 
                 ###
 
@@ -149,7 +143,7 @@ def _yield_line_info(span_tags_per_line, directives_map):
             elif lower_directive == RGB:
 
                 standin_widget_name = RGBA
-                kwargs = {'alpha': 'False'}
+                sw_kwargs = {'alpha': 'False'}
 
                 ###
 
@@ -157,10 +151,20 @@ def _yield_line_info(span_tags_per_line, directives_map):
                     get_slices_and_index_for_03_commasep_floats(span_tags)
                 )
 
+            else:
+                raise ValueError(f"Malformed directive: {directive!r}")
+
+            yield (
+                text_slices,
+                standin_slice_index,
+                standin_widget_name,
+                sw_kwargs,
+            )
+
         elif content:
 
             yield ''.join(
-                
+
                 get_highlighted_text(span_tag.text)
                 for span_tag in fromstring(f'<line>{content}</line>')
 
@@ -216,19 +220,19 @@ def get_slices_and_index_for_03_commasep_floats
 
     text_slices = []
 
-    floats = 0
+    no_of_floats = 0
     accumulator = ''
 
     slice_index = 0
 
     for span_tag in span_tags:
 
-        if floats == 3:
+        if no_of_floats == 3:
             accumulator += get_highlighted_text(span_tag)
 
         elif span_tag.attrib['class'] == 'mf':
             
-            if floats == 0:
+            if no_of_floats == 0:
 
                 if accumulator:
 
@@ -236,18 +240,36 @@ def get_slices_and_index_for_03_commasep_floats
                     accumulator = ''
                     slice_index += 1
 
-            elif floats == 2:
+                accumulator += get_highlighted_text(span_tag)
+
+            elif no_of_floats == 1:
+                accumulator += get_highlighted_text(span_tag)
+
+            elif no_of_floats == 2:
 
                 accumulator += get_highlighted_text(span_tag)
                 text_slices.append(accumulator)
                 accumulator = ''
 
+            no_of_floats += 1
+
+        elif no_of_floats in {1, 2}:
+
+            class_name = span_tag.attrib['class']
+
+            if class_name == 'w':
+                pass
+
+            elif class_name == 'op' and span_tag.text == ','
+                pass
+
             else:
 
-                floats += 1
-                accumulator += get_highlighted_text(span_tag)
+                raise ValueError(
+                    "There must only be whitespace and commas (',')"
+                    " between floats"
+                )
 
-        elif floats in {1, 2}:
             accumulator += get_highlighted_text(span_tag)
 
         else:
@@ -256,7 +278,7 @@ def get_slices_and_index_for_03_commasep_floats
     if accumulator:
         text_slices.append(accumulator)
 
-    if floats != 3:
+    if no_of_floats != 3:
 
         line_text = ''.join(span_tag.text for span_tag in span_tags)
 
@@ -266,6 +288,7 @@ def get_slices_and_index_for_03_commasep_floats
         )
 
     return text_slices, slice_index
+
 
 text_property_name_map ={
     'c1': 'comment',

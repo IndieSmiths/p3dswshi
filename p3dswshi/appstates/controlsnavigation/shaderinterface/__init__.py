@@ -56,12 +56,12 @@ class StandinWidgetsShaderInterface:
         self.lines = [
 
             Line(
-                self,
-                text=line_text,
+                swshi=self,
+                lines_info=lines_info,
                 scale=scale,
             )
 
-            for line_text in shader_text.splitlines()
+            for line_info in glsl_info.lines_info
 
         ]
 
