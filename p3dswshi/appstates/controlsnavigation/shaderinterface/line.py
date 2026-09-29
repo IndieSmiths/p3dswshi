@@ -1,5 +1,8 @@
 """Facility for single line container/manager."""
 
+### standard library import
+from itertools import takewhile
+
 ### third-party imports
 
 from direct.gui.OnscreenText import OnscreenText
@@ -9,15 +12,16 @@ from panda3d.core import TextNode
 
 ### local imports
 
-from ....p3dsetup.constants import FIXED_WIDTH_FONT
+from ....p3dsetup import FIXED_WIDTH_FONT
 
-from ....our3rdlibs.pixel2dutils import NodePath2DPosManager
+from ....our3rdlibs.pixel2dutils import NodePath2DPosManager, move_leaf_nodes
 
 
 
-CHAR_WIDTH_MAP = {}
+SPACE_OR_TAB = frozenset(' \t')
 
-def _get_char_width(scale):
+is_space_or_tab = lambda c: c in SPACE_OR_TAB
+
 
 
 class Line:
@@ -25,7 +29,7 @@ class Line:
 
     _char_width_map = {}
 
-    def __init__(self, swshi, lines_info, scale):
+    def __init__(self, swshi, line_info, scale):
         """Instantiate, setup and store OnscreenText object.
 
         Parameters
@@ -35,7 +39,7 @@ class Line:
             manager of this line instance; also carries a nodepath to
             use as parent to the OnscreenText instance representing this
             line.
-        lines_info (string)
+        line_info (string)
             initial text used.
         scale (number)
             scale for direct.gui.OnscreenText.OnscreenText constructor.
@@ -44,15 +48,16 @@ class Line:
         self.swshi = swshi
         self.scale = scale
 
-        self.char_width = self.calculate_char_width()
+        self.char_width = self.get_char_width()
+        self.tab_width = self.char_width * 4
 
         get_onscreen_text = self.get_onscreen_text
 
-        if isinstance(lines_info, str):
+        if isinstance(line_info, str):
 
-            text = self.text = lines_info
+            text = self.text = line_info
 
-            text_for_osct = lines_info if lines_info.strip() else '|'
+            text_for_osct = line_info if line_info.strip() else '|'
 
             self.content = (
 
@@ -64,7 +69,7 @@ class Line:
 
             )
 
-        elif isinstance(lines_info, tuple):
+        elif isinstance(line_info, tuple):
 
             (
 
@@ -73,7 +78,7 @@ class Line:
                 standin_widget_name,
                 sw_kwargs,
 
-            ) = lines_info
+            ) = line_info
 
             self.standin_slice_index = standin_slice_index
 
@@ -96,15 +101,32 @@ class Line:
         if not text.strip():
             self.content.hide()
 
-    def calculate_char_width(self):
+    def get_char_width(self):
 
-        cwm = _char_width_map
+        cwm = self._char_width_map
         key = (FIXED_WIDTH_FONT, self.scale)
 
         if key not in cwm:
 
-            width_of_one = self.get_onscreen_text('_')
-            width_of_two = self.get_onscreen_text('__')
+            one_underline_osct = self.get_onscreen_text('_')
+            two_underline_osct = self.get_onscreen_text('__')
+
+            one_under_pm = NodePath2DPosManager(one_underline_osct)
+            two_under_pm = NodePath2DPosManager(two_underline_osct)
+
+            width_of_one = one_under_pm.width
+            width_of_two = two_under_pm.width
+
+            one_underline_osct.destroy()
+            two_underline_osct.destroy()
+
+            for pm, np in (
+                (one_under_pm, one_underline_osct),
+                (two_under_pm, two_underline_osct),
+            ):
+
+                pm.delete_references()
+                np.destroy()
 
             cwm[key] = width_of_two - width_of_one
 
@@ -116,6 +138,7 @@ class Line:
         osct = (
 
             OnscreenText(
+                parent=parent,
                 text=text,
                 font=FIXED_WIDTH_FONT,
                 fg=(1.,1.,1.,1.),
@@ -129,7 +152,25 @@ class Line:
 
         )
 
-        if parent is not None:
-            parent.attachNewNode(osct)
+        if parent is None:
+            osct.detachNode()
 
         return osct
+
+    def check_indentation(self):
+
+        if isinstance(self.content, OnscreenText):
+
+            t = self.text
+
+            if t.lstrip() != t:
+
+                cw = self.char_width
+                tw = self.tab_width
+
+                delta_x = sum(
+                    cw if c == ' ' else tw
+                    for c in takewhile(is_space_or_tab, t)
+                )
+
+                move_leaf_nodes(self.content, delta_x, 0)

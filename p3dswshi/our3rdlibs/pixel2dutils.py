@@ -455,6 +455,17 @@ class NodePath2DPosManager:
             and top >= y >= bottom
         )
 
+    def delete_references(self):
+        """Delete attributes that reference the nodepath.
+
+        Includes attributes that reference it indirectly, like references to
+        bound methods, since they retain a reference to the instance the
+        method belongs to.
+        """
+
+        del self.np
+        del self.gtb
+
 
 def move_leaf_nodes(np, delta_x, delta_z):
 

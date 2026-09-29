@@ -9,7 +9,7 @@ from panda3d.core import TextNode
 
 ### local imports
 
-from ...p3dsetup.constants import gui_anchor_np, Layers2D
+from ...p3dsetup import gui_anchor_np, Layers2D
 
 from ...our3rdlibs.pixel2dutils import (
     NodePath2DPosManager,

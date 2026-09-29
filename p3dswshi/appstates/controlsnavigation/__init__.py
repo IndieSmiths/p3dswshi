@@ -11,7 +11,7 @@ from functools import partial
 
 from ...config import REFS, SHADERS_DIR
 
-from ...p3dsetup.constants import (
+from ...p3dsetup import (
     base,
     gui_anchor_np,
     is_key_pressed,

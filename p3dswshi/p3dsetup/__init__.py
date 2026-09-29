@@ -20,6 +20,8 @@ from ..config import CONFIG_PRC_FILEPATH
 
 from .basesetup import _setup_base_and_get_window_size
 
+from .textpropertiessetup import _setup_text_properties
+
 
 
 ### constants
@@ -128,9 +130,14 @@ def get_mouse_pos():
 ## anchor where to parent other gui anchors and elements
 gui_anchor_np = base.pixel2d.attachNewNode('gui_anchor_np')
 
-## fixed width font
-FIXED_WIDTH_FONT = base.loader.loadFont('models/cmtt12.egg')
-
 
 ## IntEnum defining available layers (sort order) for 2D elements
 Layers2D = IntEnum('Layers2D', 'ONE TWO')
+
+## text-related setups
+
+# fixed width font
+FIXED_WIDTH_FONT = base.loader.loadFont('models/cmtt12.egg')
+
+# text properties
+_setup_text_properties()

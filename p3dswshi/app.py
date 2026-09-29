@@ -10,7 +10,7 @@ from direct.task import Task
 
 ### local imports
 
-from .p3dsetup.constants import base
+from .p3dsetup import base
 
 from .appstates import app_state_mgr
 

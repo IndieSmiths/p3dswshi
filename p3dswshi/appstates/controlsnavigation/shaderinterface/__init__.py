@@ -57,7 +57,7 @@ class StandinWidgetsShaderInterface:
 
             Line(
                 swshi=self,
-                lines_info=lines_info,
+                line_info=line_info,
                 scale=scale,
             )
 
@@ -73,3 +73,6 @@ class StandinWidgetsShaderInterface:
             assign_pos_to='topleft',
             offset_pos_by=(0, -10),
         )
+
+        for line in self.lines:
+            line.check_indentation()

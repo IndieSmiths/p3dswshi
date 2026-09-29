@@ -12,7 +12,7 @@ from pygments.formatters import HtmlFormatter
 
 
 
-GLSL_LEXER = GLShaderLexer
+GLSL_LEXER = GLShaderLexer()
 HTML_FORMATTER = HtmlFormatter(nowrap=True)
 
 
@@ -26,12 +26,12 @@ class GLSLInfo:
 
         span_tags_per_line = self.span_tags_per_line = (
 
-            highlight(shader_text, GLSL_LEXER, HTML_FORMATTER)
+            highlight(glsl_code, GLSL_LEXER, HTML_FORMATTER)
             .splitlines()
 
         )
 
-        self.directives_map = {
+        directives_map = self.directives_map = {
 
             line_index: directive
 
@@ -165,7 +165,7 @@ def _yield_line_info(span_tags_per_line, directives_map):
 
             yield ''.join(
 
-                get_highlighted_text(span_tag.text)
+                get_highlighted_text(span_tag)
                 for span_tag in fromstring(f'<line>{content}</line>')
 
             )
@@ -216,7 +216,7 @@ def get_slices_and_index_for_float(span_tags):
     return text_slices, slice_index
 
 
-def get_slices_and_index_for_03_commasep_floats
+def get_slices_and_index_for_03_commasep_floats(span_tags):
 
     text_slices = []
 
@@ -260,7 +260,7 @@ def get_slices_and_index_for_03_commasep_floats
             if class_name == 'w':
                 pass
 
-            elif class_name == 'op' and span_tag.text == ','
+            elif class_name == 'op' and span_tag.text == ',':
                 pass
 
             else:
@@ -291,7 +291,7 @@ def get_slices_and_index_for_03_commasep_floats
 
 
 text_property_name_map ={
-    'c1': 'comment',
+    'c1': 'single_comment',
     'mf': 'float',
 }
 
@@ -299,8 +299,8 @@ def get_highlighted_text(span_tag):
 
     return (
 
-        f'\1{tpr}\1{span_tag.text}\2'
-        if (tpr := text_property_name_map.get(span_tag.attrib['class'])):
+        f'\1{tpn}\1{span_tag.text}\2'
+        if (tpn := text_property_name_map.get(span_tag.attrib['class']))
 
         else span_tag.text
 

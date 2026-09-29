@@ -8,7 +8,7 @@ from functools import partial
 
 from ..config import REFS
 
-from ..p3dsetup.constants import base, get_mouse_pos
+from ..p3dsetup import base, get_mouse_pos
 
 from .sharedresources import taskbar
 
