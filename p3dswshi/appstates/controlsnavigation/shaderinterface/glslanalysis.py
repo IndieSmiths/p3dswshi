@@ -71,6 +71,7 @@ def _yield_directives(span_tags_per_line):
 
                     span_tag
                     .text
+                    [2:] # this removes the initial '//' chars
                     .lstrip()
                     [:SWSHI_DIRECTIVE_CHAR_NUM]
                     .lower()
@@ -81,7 +82,7 @@ def _yield_directives(span_tags_per_line):
 
                 yield (
                     line_index,
-                    span_tag.text.strip()[SWSHI_DIRECTIVE_CHAR_NUM:].lstrip()
+                    span_tag.text[2:].strip().partition(':')[2].lstrip()
                 )
 
 
@@ -90,6 +91,7 @@ def _yield_directives(span_tags_per_line):
 UFS = 'unit float slider'
 UFRB = 'unit float random button'
 RGB = 'rgb'
+RGBA = 'rgba'
 
 def _yield_line_info(span_tags_per_line, directives_map):
 
@@ -99,7 +101,7 @@ def _yield_line_info(span_tags_per_line, directives_map):
 
             span_tags = fromstring(f'<line>{content}</line>')
 
-            lower_directive = directice.lower()
+            lower_directive = directive.lower()
             
             if lower_directive.startswith(UFS):
 
@@ -260,14 +262,15 @@ def get_slices_and_index_for_03_commasep_floats(span_tags):
             if class_name == 'w':
                 pass
 
-            elif class_name == 'op' and span_tag.text == ',':
+            elif class_name == 'p' and span_tag.text == ',':
                 pass
 
             else:
 
                 raise ValueError(
                     "There must only be whitespace and commas (',')"
-                    " between floats"
+                    f" between floats, but {class_name=} with {span_tag.text=}"
+                    " was found"
                 )
 
             accumulator += get_highlighted_text(span_tag)

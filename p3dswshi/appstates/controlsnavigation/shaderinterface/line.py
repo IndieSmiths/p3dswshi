@@ -14,7 +14,11 @@ from panda3d.core import TextNode
 
 from ....p3dsetup import FIXED_WIDTH_FONT
 
-from ....our3rdlibs.pixel2dutils import NodePath2DPosManager, move_leaf_nodes
+from ....our3rdlibs.pixel2dutils import (
+    NodePath2DPosManager,
+    move_leaf_nodes,
+    align_relative_to_each_other,
+)
 
 
 
@@ -22,6 +26,18 @@ SPACE_OR_TAB = frozenset(' \t')
 
 is_space_or_tab = lambda c: c in SPACE_OR_TAB
 
+def remove_highlighting(text):
+
+    text = text.replace('\2', '')
+
+    while '\1' in text:
+
+        istart = text.index('\1')
+        iend = text.index('\1', istart+1)
+
+        text = text[:istart] + text[iend+1:]
+
+    return text
 
 
 class Line:
@@ -55,8 +71,6 @@ class Line:
 
         if isinstance(line_info, str):
 
-            text = self.text = line_info
-
             text_for_osct = line_info if line_info.strip() else '|'
 
             self.content = (
@@ -69,6 +83,11 @@ class Line:
 
             )
 
+            text = self.text = line_info
+
+            if not text.strip():
+                self.content.hide()
+
         elif isinstance(line_info, tuple):
 
             (
@@ -80,9 +99,8 @@ class Line:
 
             ) = line_info
 
+            self.text_slices = text_slices
             self.standin_slice_index = standin_slice_index
-
-            text = ''.join(text_slices)
 
             content_anchor = self.content = swshi.np.attachNewNode('content')
 
@@ -96,10 +114,19 @@ class Line:
                     parent=content_anchor,
                 )
 
-        self.pm = NodePath2DPosManager(self.content)
+            self.content_pms = [
+                NodePath2DPosManager(child)
+                for child in content_anchor.children
+            ]
 
-        if not text.strip():
-            self.content.hide()
+            align_relative_to_each_other(
+                self.content_pms,
+                retrieve_pos_from='topright',
+                assign_pos_to='topleft',
+                offset_pos_by=(4, 0),
+            )
+
+        self.pm = NodePath2DPosManager(self.content)
 
     def get_char_width(self):
 
@@ -174,3 +201,20 @@ class Line:
                 )
 
                 move_leaf_nodes(self.content, delta_x, 0)
+
+            return
+
+        cw = self.char_width
+        tw = self.tab_width
+
+        offset_sum = 0
+
+        for text_slice, child in zip(self.text_slices, self.content.children):
+
+            offset_sum += sum(
+                cw if c == ' ' else tw
+                for c in takewhile(is_space_or_tab, text_slice)
+            )
+
+            if offset_sum:
+                move_leaf_nodes(child, offset_sum, 0)
