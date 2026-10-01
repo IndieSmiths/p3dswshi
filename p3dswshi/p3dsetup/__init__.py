@@ -1,4 +1,4 @@
-"""Facility with objects/constants for general use."""
+"""Setup for Panda3D and related objects/constants for general use."""
 
 ### standard library imports
 
@@ -20,7 +20,7 @@ from ..config import CONFIG_PRC_FILEPATH
 
 from .basesetup import _setup_base_and_get_window_size
 
-from .textpropertiessetup import _setup_text_properties
+from .syntaxcolorsmanager import SyntaxColorsManager
 
 
 
@@ -139,5 +139,6 @@ Layers2D = IntEnum('Layers2D', 'ONE TWO')
 # fixed width font
 FIXED_WIDTH_FONT = base.loader.loadFont('models/cmtt12.egg')
 
-# text properties
-_setup_text_properties()
+# instantiate and reference custom class to set/reset syntax highlighting
+# text properties as requested
+SYNTAX_COLORS_MANAGER = SyntaxColorsManager()

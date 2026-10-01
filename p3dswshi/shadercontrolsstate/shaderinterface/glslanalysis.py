@@ -3,17 +3,9 @@
 ### standard library import
 from xml.etree.ElementTree import fromstring
 
+### local import
+from ...pygmentssetup import get_tokens_as_span_tags_per_line
 
-### third-party imports
-
-from pygments import highlight
-from pygments.lexers.graphics import GLShaderLexer
-from pygments.formatters import HtmlFormatter
-
-
-
-GLSL_LEXER = GLShaderLexer()
-HTML_FORMATTER = HtmlFormatter(nowrap=True)
 
 
 class GLSLInfo:
@@ -25,10 +17,7 @@ class GLSLInfo:
     def __init__(self, glsl_code):
 
         span_tags_per_line = self.span_tags_per_line = (
-
-            highlight(glsl_code, GLSL_LEXER, HTML_FORMATTER)
-            .splitlines()
-
+            get_tokens_as_span_tags_per_line(glsl_code)
         )
 
         directives_map = self.directives_map = {
