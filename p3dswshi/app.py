@@ -12,26 +12,42 @@ from direct.task import Task
 
 from .p3dsetup import base
 
-from .appstates import app_state_mgr
+from .config import REFS
+
+from .shadercontrolsstate import ShaderControlsState
+from .viznavigationstate import VisualizationNavigationState
 
 
 
 def run():
 
+    ### instantiate and store states
+
+    REFS.states.shader_controls = ShaderControlsState()
+    REFS.states.viz_navigation = VisualizationNavigationState()
+
+    ### assign the current state and enter it
+
+    REFS.state = REFS.states.shader_controls
+    REFS.state.enter()
+
     ### app loop task
 
     def advance_loop(_):
 
-        state = app_state_mgr.state
+        if (next_state_name := REFS.state.update()):
 
-        if (new_state_name := state.update()):
-            app_state_mgr.switch_state(new_state_name)
+            next_state = getattr(REFS.states, next_state_name)
+
+            REFS.state.exit()
+            next_state.enter()
+            REFS.state = next_state
 
         return Task.cont
 
     base.taskMgr.add(advance_loop)
 
-    ### quit on escape
+    ### regardless of state, quit on escape (at least for now)
     base.accept('escape', base.userExit)
 
     ### run

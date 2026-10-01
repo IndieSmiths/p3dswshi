@@ -12,20 +12,12 @@ SHADERS_DIR = DATA_DIR / 'shaders'
 CONFIG_PRC_FILEPATH = DATA_DIR / 'config.prc'
 
 
-## anonymous object to hold app wide references
+## anonymous class
+Object = type('Object', (), {})
 
-REFS = type(
+## object to hold app-wide references
 
-    ## name
-    'Object',
-
-    ## bases
-    (),
-
-    ## attributes
-
-    {
-        'shader_controls_key': 'frag'
-    }
-
-)
+REFS = Object()
+REFS.shader_controls_key = 'frag'
+REFS.current_state = None
+REFS.states = Object()

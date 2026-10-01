@@ -9,9 +9,9 @@ from functools import partial
 
 ### local imports
 
-from ...config import REFS, SHADERS_DIR
+from ..config import REFS, SHADERS_DIR
 
-from ...p3dsetup import (
+from ..p3dsetup import (
     base,
     gui_anchor_np,
     is_key_pressed,
@@ -19,7 +19,7 @@ from ...p3dsetup import (
     Layers2D,
 )
 
-from ...our3rdlibs.pixel2dutils import move_leaf_nodes
+from ..our3rdlibs.pixel2dutils import move_leaf_nodes
 
 from ..sharedresources import taskbar
 
@@ -27,8 +27,8 @@ from .shaderinterface import StandinWidgetsShaderInterface
 
 
 
-class ControlsNavigation:
-    """State where users navigate text and widgets to interact with them."""
+class ShaderControlsState:
+    """State where users navigate shader text and interact w/ widgets."""
 
     def __init__(self):
 
@@ -113,7 +113,7 @@ class ControlsNavigation:
                     setattr,
                     self,
                     'next_state_name',
-                    'visualization_navigation',
+                    'viz_navigation',
                 )
 
             ),
@@ -154,7 +154,7 @@ class ControlsNavigation:
             ## if the mouse pos collides with the respective button
 
             if button_name == 'visualization_controls':
-                self.next_state_name = 'visualization_navigation'
+                self.next_state_name = 'viz_navigation'
 
             elif (
                 button_name == 'vert_shader_controls'

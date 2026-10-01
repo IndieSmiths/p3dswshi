@@ -12,9 +12,9 @@ from panda3d.core import TextNode
 
 ### local imports
 
-from ....p3dsetup import FIXED_WIDTH_FONT
+from ...p3dsetup import FIXED_WIDTH_FONT
 
-from ....our3rdlibs.pixel2dutils import (
+from ...our3rdlibs.pixel2dutils import (
     NodePath2DPosManager,
     move_leaf_nodes,
     align_relative_to_each_other,

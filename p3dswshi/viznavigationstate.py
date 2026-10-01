@@ -6,15 +6,15 @@ from functools import partial
 
 ### local imports
 
-from ..config import REFS
+from .config import REFS
 
-from ..p3dsetup import base, get_mouse_pos
+from .p3dsetup import base, get_mouse_pos
 
 from .sharedresources import taskbar
 
 
 
-class VisualizationNavigation:
+class VisualizationNavigationState:
     """State where users navigate the visualization to inspect it."""
 
     def __init__(self):
@@ -29,7 +29,7 @@ class VisualizationNavigation:
                     setattr,
                     self,
                     'next_state_name',
-                    'controls_navigation',
+                    'shader_controls',
                 )
 
             ),
@@ -62,12 +62,12 @@ class VisualizationNavigation:
             if button_name == 'frag_shader_controls':
 
                 REFS.shader_controls_key = 'frag'
-                self.next_state_name = 'controls_navigation'
+                self.next_state_name = 'shader_controls'
 
             elif button_name == 'vert_shader_controls':
 
                 REFS.shader_controls_key = 'vert'
-                self.next_state_name = 'controls_navigation'
+                self.next_state_name = 'shader_controls'
 
 
     def update(self):
