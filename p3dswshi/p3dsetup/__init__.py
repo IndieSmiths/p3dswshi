@@ -141,4 +141,8 @@ FIXED_WIDTH_FONT = base.loader.loadFont('models/cmtt12.egg')
 
 # instantiate and reference custom class to set/reset syntax highlighting
 # text properties as requested
-SYNTAX_COLORS_MANAGER = SyntaxColorsManager()
+#
+# also set the 'default' style
+
+SYNTAX_COLORS_MANAGER = SyntaxColorsManager(base.setBackgroundColor)
+SYNTAX_COLORS_MANAGER.set_style('default')

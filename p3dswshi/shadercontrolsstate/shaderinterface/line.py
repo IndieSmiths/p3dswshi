@@ -12,7 +12,7 @@ from panda3d.core import TextNode
 
 ### local imports
 
-from ...p3dsetup import FIXED_WIDTH_FONT
+from ...p3dsetup import FIXED_WIDTH_FONT, SYNTAX_COLORS_MANAGER
 
 from ...our3rdlibs.pixel2dutils import (
     NodePath2DPosManager,
@@ -168,9 +168,9 @@ class Line:
                 parent=parent,
                 text=text,
                 font=FIXED_WIDTH_FONT,
-                fg=(1.,1.,1.,1.),
-                shadowOffset=(.09,.09),
-                shadow=(.2,.2,.2,1.),
+                fg=(*SYNTAX_COLORS_MANAGER.fg_color, 1.),
+                #shadowOffset=(.09,.09),
+                #shadow=(.2,.2,.2,1.),
                 scale=self.scale,
                 pos=(0, -0), # bottomleft
                 align=TextNode.ALeft,

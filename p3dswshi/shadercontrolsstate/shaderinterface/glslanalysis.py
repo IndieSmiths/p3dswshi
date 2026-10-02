@@ -3,7 +3,9 @@
 ### standard library import
 from xml.etree.ElementTree import fromstring
 
-### local import
+### local imports
+
+from ...p3dsetup import SYNTAX_COLORS_MANAGER
 from ...pygmentssetup import get_tokens_as_span_tags_per_line
 
 
@@ -282,18 +284,16 @@ def get_slices_and_index_for_03_commasep_floats(span_tags):
     return text_slices, slice_index
 
 
-text_property_name_map ={
-    'c1': 'single_comment',
-    'mf': 'float',
-}
-
 def get_highlighted_text(span_tag):
+
+    property_name = span_tag.attrib['class']
 
     return (
 
-        f'\1{tpn}\1{span_tag.text}\2'
-        if (tpn := text_property_name_map.get(span_tag.attrib['class']))
+        f'\1{property_name}\1{span_tag.text}\2'
+        if SYNTAX_COLORS_MANAGER.property_for_name_exists(property_name)
 
         else span_tag.text
 
     )
+

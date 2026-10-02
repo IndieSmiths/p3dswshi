@@ -1,10 +1,5 @@
 """Facility with manager for text properties used for syntax highlighting."""
 
-### standard library imports
-
-from itertools import chain, takewhile
-
-from string import ascii_letters, digits
 
 
 ### third-party imports
@@ -14,41 +9,35 @@ from panda3d.core import (
     TextProperties,
 )
 
-from ..pygmentssetup.styles import (
+
+### local imports
+
+from ..pygmentssetup import (
     AVAILABLE_STYLES,
-    get_css_rules_for_given_style,
+    get_properties_map_for_given_style,
 )
 
 
 
-is_hex_char = frozenset(
-
-    (
-        *'abcdef',
-        *'ABCDEF',
-        *map(str, range(10)),
-        
-    )
-
-).__contains__
-
-is_letter_or_digit = frozenset(ascii_letters + digits).__contains__
-
-
 
 STYLE_TO_PROPERTIES_MAP = {}
+STYLE_TO_FG_MAP = {}
+STYLE_TO_BG_MAP = {}
 
 
-def SyntaxColorsManager():
+class SyntaxColorsManager():
 
-    def __init__(self):
+    def __init__(self, bg_color_setter):
+
+        self.set_background_color = bg_color_setter
 
         self.style = ''
 
-        tpmgr_pt = TextPropertiesManager.getGlobalPtr()
+        tpmgr_ptr = TextPropertiesManager.getGlobalPtr()
 
-        self.set_properties = tpmgr_pt.setProperties
-        self.clear_properties = tpmgr_pt.clearProperties
+        self.set_properties = tpmgr_ptr.setProperties
+        self.clear_properties = tpmgr_ptr.clearProperties
+        self.property_for_name_exists = tpmgr_ptr.hasProperties
 
     def set_style(self, style_name):
 
@@ -59,7 +48,7 @@ def SyntaxColorsManager():
             self.remove_properties_for_current_style()
 
         self.style = style_name
-        self.set_current_properties()
+        self.set_properties_for_current_style()
 
     def remove_properties_for_current_style(self):
 
@@ -85,62 +74,34 @@ def SyntaxColorsManager():
 
             sp(property_name, text_property)
 
+        ###
+
+        self.fg_color = STYLE_TO_FG_MAP[self.style]
+        self.set_background_color(*STYLE_TO_BG_MAP[self.style])
+
     def create_properties_for_current_style(self):
 
         properties_map = STYLE_TO_PROPERTIES_MAP[self.style] = {}
 
-        rule_lines_generator = get_css_rules_for_given_style(self.style)
+        property_name_to_text_settings, fg_color, bg_color = (
+            get_properties_map_for_given_style(self.style)
+        )
 
-        for line in rule_lines_generator:
+        ## create and store properties
 
-            ### get rule name
-
-            rule_name = ''.join(
-
-                takewhile(is_letter_or_digit, line[1:])
-
-            )
-
-            ### get rgb color components
-
-            after_color = line.index('color:') + 1
-            after_hash = line.index('#', after_color)
-
-            hex_chars = ''.join(
-
-                takewhile(is_hex_char, line[after_hash:])
-
-            )
-
-            length = len(hex_chars)
-
-            if length == 3:
-                hex_chars = ''.join(chain(char * 2 for char in hex_chars))
-
-            elif length != 6:
-
-                raise ValueError(
-                    "Hex color after '#' must be comprised of"
-                    " 3 or 6 characters"
-                )
-
-            hex_chars_iter(iter(hex_chars))
-
-            rgb = tuple(
-
-                int(
-                    hex_chars[i*2:i*2+2]
-                    16 # hex is base 16
-                ) / 255
-
-                for i in range(3)
-            )
-
-            ###
+        for (
+            property_name, text_settings
+        ) in property_name_to_text_settings.items():
 
             tp = TextProperties()
 
+            rgb = text_settings['color']
+
             tp.set_text_color((*rgb, 1.))
 
-            properties_map[rule_name] = tp
+            properties_map[property_name] = tp
 
+        ## store fg and bg colors
+
+        STYLE_TO_FG_MAP[self.style] = fg_color
+        STYLE_TO_BG_MAP[self.style] = bg_color
