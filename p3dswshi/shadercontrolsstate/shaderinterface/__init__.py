@@ -9,7 +9,7 @@ from ...our3rdlibs.pixel2dutils import (
 
 from .glslanalysis import GLSLInfo
 
-from .line import Line
+from .multilinemanagers import get_proper_manager
 
 
 
@@ -53,26 +53,26 @@ class StandinWidgetsShaderInterface:
 
         scale = 20
 
-        self.lines = [
+        self.multilines_managers = [
 
-            Line(
+            get_proper_manager(
                 swshi=self,
-                line_info=line_info,
+                multilines_datum=multilines_datum,
                 scale=scale,
             )
 
-            for line_info in glsl_info.lines_info
+            for multilines_datum in glsl_info.multilines_data
 
         ]
 
-        line_pms = self.line_pms = [line.pm for line in self.lines]
+        mmgrs_pms = self.mmgrs_pms = [mmgr.pm for mmgr in self.multilines_managers]
 
         align_relative_to_each_other(
-            line_pms,
+            mmgrs_pms,
             retrieve_pos_from='bottomleft',
             assign_pos_to='topleft',
             offset_pos_by=(0, -10),
         )
 
-        for line in self.lines:
-            line.check_indentation()
+        for mmgr in self.multilines_managers:
+            mmgr.check_indentation()

@@ -12,9 +12,9 @@ from panda3d.core import TextNode
 
 ### local imports
 
-from ...p3dsetup import FIXED_WIDTH_FONT, SYNTAX_COLORS_MANAGER
+from ....p3dsetup import FIXED_WIDTH_FONT, SYNTAX_COLORS_MANAGER
 
-from ...our3rdlibs.pixel2dutils import (
+from ....our3rdlibs.pixel2dutils import (
     NodePath2DPosManager,
     move_leaf_nodes,
     align_relative_to_each_other,
@@ -40,21 +40,22 @@ def remove_highlighting(text):
     return text
 
 
-class Line:
+class SingleLine:
     """Container/manager for single line of text measured in pixels."""
 
     _char_width_map = {}
 
-    def __init__(self, swshi, line_info, scale):
+    def __init__(self, swshi, parent, line_info, scale):
         """Instantiate, setup and store OnscreenText object.
 
         Parameters
         ==========
 
         swshi (StandinWidgetsShaderInterface instance)
-            manager of this line instance; also carries a nodepath to
-            use as parent to the OnscreenText instance representing this
-            line.
+            manager of this line instance;
+        parent (NodePath instance)
+            nodepath to use as parent to the OnscreenText instance
+            representing this line.
         line_info (string)
             initial text used.
         scale (number)
@@ -78,7 +79,7 @@ class Line:
                 get_onscreen_text(
                     text_for_osct,
                     mayChange=False,
-                    parent=self.swshi.np,
+                    parent=parent,
                 )
 
             )
@@ -102,7 +103,7 @@ class Line:
             self.text_slices = text_slices
             self.standin_slice_index = standin_slice_index
 
-            content_anchor = self.content = swshi.np.attachNewNode('content')
+            content_anchor = self.content = parent.attachNewNode('content')
 
             for index, text_slice in enumerate(text_slices):
 
@@ -218,3 +219,56 @@ class Line:
 
             if offset_sum:
                 move_leaf_nodes(child, offset_sum, 0)
+
+class MultilineComment:
+
+    def __init__(self, swshi, parent, lines_info, scale):
+        """Instantiate, setup and store OnscreenText object.
+
+        Parameters
+        ==========
+
+        swshi (StandinWidgetsShaderInterface instance)
+            manager of this multiline content instance;
+        parent (NodePath instance)
+            use as parent to the single line instances representing this
+            multiline comment.
+        lines_info (string)
+            initial text used.
+        scale (number)
+            scale for direct.gui.OnscreenText.OnscreenText constructor.
+        """
+        self.swshi = swshi
+
+        ### nodepath representing this object
+        self.np = parent.attachNewNode('multiline_comment')
+
+        ### helper object to position this node hierarchy when needed
+        self.pm = NodePath2DPosManager(self.np)
+
+        ###
+
+        range_obj, lines = lines_info
+
+        self.lines = [
+
+            SingleLine(swshi, self.np, line_info=line, scale=scale)
+
+            for line in lines
+
+        ]
+
+        lines_pms = self.lines_pms = [line.pm for line in self.lines]
+
+        align_relative_to_each_other(
+            lines_pms,
+            retrieve_pos_from='topleft',
+            assign_pos_to='topleft',
+            offset_pos_by=(0, -1),
+        )
+
+    def check_indentation(self):
+
+        for line in self.lines:
+            line.check_indentation()
+

@@ -1,7 +1,11 @@
 """Facility for class to analyse and manage GLSL code info."""
 
-### standard library import
+### standard library imports
+
 from xml.etree.ElementTree import fromstring
+
+from collections import deque
+
 
 ### local imports
 
@@ -31,12 +35,14 @@ class GLSLInfo:
 
         }
 
-        self.lines_info = (
+        range_span_tags_lines = divide_in_ranges(span_tags_per_line)
+
+        self.multilines_data = (
 
             list(
 
                 _yield_line_info(
-                    span_tags_per_line,
+                    range_span_tags_lines,
                     directives_map,
                 )
 
@@ -77,6 +83,99 @@ def _yield_directives(span_tags_per_line):
                 )
 
 
+def divide_in_ranges(span_tags_per_line):
+
+    index_line_pairs = deque(enumerate(span_tags_per_line))
+
+    ranges_lines_pairs = []
+
+    multilines = []
+    current_multiline = []
+
+    while index_line_pairs:
+
+        index, content = index_line_pairs.popleft()
+
+        span_tags = list(fromstring(f'<line>{content}</line>'))
+
+        if not current_multiline:
+
+            if (
+                len(span_tags) == 1
+                and span_tags[0].attrib['class'] == 'cm'
+                and not span_tags[0].text.endswith('*/')
+            ):
+                current_multiline.append(index)
+
+        elif not content:
+            current_multiline.append(index)
+
+        elif (
+            len(span_tags) == 1
+            and span_tags[0].attrib['class'] == 'cm'
+        ):
+
+            current_multiline.append(index)
+
+            if span_tags[0].text.endswith('*/'):
+
+                multilines.append(current_multiline.copy())
+                current_multiline.clear()
+
+        else:
+            current_multiline.clear()
+
+    ###
+
+    if not multilines:
+
+        return [
+
+            (range(index, index+1), [line])
+
+            for index, line in enumerate(span_tags_per_line)
+
+        ]
+
+    multiline_ranges = [
+
+        range(multiline[0], multiline[-1]+1)
+        for multiline in multilines
+
+    ]
+
+    index_line_map = dict(enumerate(span_tags_per_line))
+
+    range_lines_pairs = []
+
+    index_line_pairs = deque(enumerate(span_tags_per_line))
+
+    while index_line_pairs:
+
+        index, content = index_line_pairs.popleft()
+
+        for multiline_range in multiline_ranges:
+
+            if index in multiline_range:
+                
+                lines = [content] + [
+                    index_line_pairs.popleft()[1]
+                    for _ in range(len(multiline_range)-1)
+                ]
+
+                range_lines_pairs.append(
+                    (
+                        multiline_range,
+                        lines,
+                    )
+                )
+
+                break
+
+        else:
+            range_lines_pairs.append((range(index, index+1), [content]))
+
+    return range_lines_pairs
 
 
 UFS = 'unit float slider'
@@ -84,9 +183,34 @@ UFRB = 'unit float random button'
 RGB = 'rgb'
 RGBA = 'rgba'
 
-def _yield_line_info(span_tags_per_line, directives_map):
+def _yield_line_info(range_span_tags_lines, directives_map):
 
-    for line_index, content in enumerate(span_tags_per_line):
+    for range_obj, lines in range_span_tags_lines:
+
+        if len(range_obj) > 1:
+
+            yield (
+
+                range_obj, 
+
+                [
+
+                    ''.join(
+
+                        get_highlighted_text(span_tag)
+                        for span_tag in fromstring(f'<line>{content}</line>')
+
+                    )
+
+                    for content in lines
+                ],
+
+            )
+
+            continue
+
+        line_index = range_obj[0]
+        content = lines[0]
 
         if (directive := directives_map.get(line_index)):
 
