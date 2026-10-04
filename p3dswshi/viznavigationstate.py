@@ -19,24 +19,17 @@ class VisualizationNavigationState:
 
     def __init__(self):
 
-        self.next_state_name = ''
+        self.next_state = None
 
         self.event_handler_map = {
 
-            'tab': ( 
-
-                partial(
-                    setattr,
-                    self,
-                    'next_state_name',
-                    'shader_controls',
-                )
-
-            ),
-
+            'tab': self.set_shader_controls_as_next_state,
             'mouse1-up': self.on_mouse_release,
 
         }
+
+    def set_shader_controls_as_next_state(self):
+        self.next_state = REFS.states.shader_controls
 
     def enter(self):
 
@@ -62,19 +55,17 @@ class VisualizationNavigationState:
             if button_name == 'frag_shader_controls':
 
                 REFS.shader_controls_key = 'frag'
-                self.next_state_name = 'shader_controls'
+                self.next_state = REFS.states.shader_controls
 
             elif button_name == 'vert_shader_controls':
 
                 REFS.shader_controls_key = 'vert'
-                self.next_state_name = 'shader_controls'
+                self.next_state = REFS.states.shader_controls
 
 
     def update(self):
 
-        if self.next_state_name:
+        if self.next_state:
 
-            next_state_name = self.next_state_name
-            self.next_state_name = ''
-
-            return next_state_name
+            REFS.state = self.next_state
+            self.next_state = None

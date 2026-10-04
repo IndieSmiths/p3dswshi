@@ -1,7 +1,8 @@
 """Facility for single line container/manager."""
 
-### standard library import
-from itertools import takewhile
+### standard library imports
+from itertools import chain, count, takewhile
+
 
 ### third-party imports
 
@@ -13,6 +14,8 @@ from panda3d.core import TextNode
 ### local imports
 
 from ....p3dsetup import FIXED_WIDTH_FONT, SYNTAX_COLORS_MANAGER
+
+from ....config import REFS
 
 from ....our3rdlibs.pixel2dutils import (
     NodePath2DPosManager,
@@ -267,8 +270,93 @@ class MultilineComment:
             offset_pos_by=(0, -1),
         )
 
+        self.collapsed = True
+
+    def expand(self):
+
+        topleft_range = self.lines[0].pm.height + 10
+        
+        lines_pms = self.lines_pms
+
+        return (
+
+            align_relative_to_each_other(
+                lines_pms,
+                retrieve_pos_from='topleft',
+                assign_pos_to='topleft',
+                offset_pos_by=(0, -delta_y),
+            )
+
+            for delta_y in range(int(topleft_range))
+
+        )
+
+#        align_relative_to_each_other(
+#            self.lines_pms,
+#            retrieve_pos_from='bottomleft',
+#            assign_pos_to='topleft',
+#            offset_pos_by=(0, -10),
+#        )
+
+    def collapse(self):
+
+        topleft_range = self.lines[0].pm.height + 10
+        
+        lines_pms = self.lines_pms
+
+        return (
+
+            align_relative_to_each_other(
+                lines_pms,
+                retrieve_pos_from='topleft',
+                assign_pos_to='topleft',
+                offset_pos_by=(0, -delta_y),
+            )
+
+            for delta_y in reversed(range(int(topleft_range)))
+
+        )
+
     def check_indentation(self):
 
         for line in self.lines:
             line.check_indentation()
 
+    def on_mouse_release(self, mouse_pos):
+
+        if self.collapsed:
+            iterator = self.expand()
+
+        else:
+            iterator = self.collapse()
+
+        self.collapsed = not self.collapsed
+
+        ui_animator = REFS.states.ui_animator
+
+        realign = self.swshi.realign
+
+        ui_animator.set_animation(
+
+            chain(
+
+                zip(
+
+                    iterator,
+
+                    (
+                        realign()
+                        for i in count()
+                    ),
+
+                ),
+
+                (realign() for _ in range(1)),
+            ),
+
+
+            REFS.state,
+
+        )
+
+        REFS.state = ui_animator

@@ -1,12 +1,5 @@
 """Facility with state where users navigate controls (text and widgets)."""
 
-### standard library imports
-
-from pathlib import Path
-
-from functools import partial
-
-
 ### local imports
 
 from ..config import REFS, SHADERS_DIR
@@ -32,7 +25,7 @@ class ShaderControlsState:
 
     def __init__(self):
 
-        self.next_state_name = ''
+        self.next_state = None
 
         swshi_map = self.swshi_map = {
 
@@ -106,21 +99,13 @@ class ShaderControlsState:
         self.event_handler_map = {
 
             'home': self.go_to_origin,
-
-            'tab': ( 
-
-                partial(
-                    setattr,
-                    self,
-                    'next_state_name',
-                    'viz_navigation',
-                )
-
-            ),
-
+            'tab': self.set_viznav_as_next_state,
             'mouse1-up': self.on_mouse_release,
 
         }
+
+    def set_viznav_as_next_state(self):
+        self.next_state = REFS.states.viz_navigation
 
     def enter(self):
 
@@ -144,17 +129,21 @@ class ShaderControlsState:
 
     def on_mouse_release(self):
 
-        ## if we manage to obtain the mouse position...
+        ### return earler if we do not manage to obtain the mouse position
+        if (mouse_pos := get_mouse_pos()) is None: return
 
-        if (mouse_pos := get_mouse_pos()) is not None:
+        ### if mouse collides with a button from taskbar...
 
-            button_name = taskbar.get_name_of_colliding(*mouse_pos)
+        if (button_name := taskbar.get_name_of_colliding(*mouse_pos)):
 
             ## set the visualization navigation as the next state
             ## if the mouse pos collides with the respective button
 
             if button_name == 'visualization_controls':
-                self.next_state_name = 'viz_navigation'
+                self.next_state = REFS.states.viz_navigation
+
+            ## otherwise switch to one of the existing shader interfaces
+            ## (vertex or fragment), according to the button that collides
 
             elif (
                 button_name == 'vert_shader_controls'
@@ -176,15 +165,19 @@ class ShaderControlsState:
                 self.swshi = self.swshi_map[REFS.shader_controls_key]
                 self.swshi.np.show()
 
+        ### otherwise see if the release targeted one of the shader
+        ### interface elements...
+
+        else:
+            self.swshi.on_mouse_release(mouse_pos)
+
 
     def update(self):
 
-        if self.next_state_name:
+        if self.next_state:
 
-            next_state_name = self.next_state_name
-            self.next_state_name = ''
-
-            return next_state_name
+            REFS.state = self.next_state
+            self.next_state = None
 
         ### move text if the wasd keys are pressed
 
