@@ -469,13 +469,18 @@ class NodePath2DPosManager:
 
 def move_leaf_nodes(np, delta_x, delta_z):
 
+    for leaf_np in yield_leaf_nodes(np):
+        leaf_np.set_pos(leaf_np, delta_x, 0, delta_z)
+
+def yield_leaf_nodes(np):
+
     if np.children:
 
         for child in np.children:
-            move_leaf_nodes(child, delta_x, delta_z)
+            yield from yield_leaf_nodes(child)
 
     else:
-        np.set_pos(np, delta_x, 0, delta_z)
+        yield np
 
 
 ### utility functions for manipulating pos managers

@@ -1,12 +1,15 @@
 """Facility for single line container/manager."""
 
 ### standard library imports
-from itertools import chain, count, takewhile
+from itertools import takewhile
 
 
 ### third-party imports
 
 from direct.gui.OnscreenText import OnscreenText
+
+from direct.interval.LerpInterval import LerpPosInterval
+from direct.interval.IntervalGlobal import Parallel
 
 from panda3d.core import TextNode
 
@@ -19,6 +22,7 @@ from ....config import REFS
 
 from ....our3rdlibs.pixel2dutils import (
     NodePath2DPosManager,
+    yield_leaf_nodes,
     move_leaf_nodes,
     align_relative_to_each_other,
 )
@@ -223,6 +227,10 @@ class SingleLine:
             if offset_sum:
                 move_leaf_nodes(child, offset_sum, 0)
 
+    def on_mouse_release(self, mouse_pos):
+        pass
+
+
 class MultilineComment:
 
     def __init__(self, swshi, parent, lines_info, scale):
@@ -274,47 +282,20 @@ class MultilineComment:
 
     def expand(self):
 
-        topleft_range = self.lines[0].pm.height + 10
-        
-        lines_pms = self.lines_pms
-
-        return (
-
-            align_relative_to_each_other(
-                lines_pms,
-                retrieve_pos_from='topleft',
-                assign_pos_to='topleft',
-                offset_pos_by=(0, -delta_y),
-            )
-
-            for delta_y in range(int(topleft_range))
-
+        align_relative_to_each_other(
+            self.lines_pms,
+            retrieve_pos_from='bottomleft',
+            assign_pos_to='topleft',
+            offset_pos_by=(0, -10),
         )
-
-#        align_relative_to_each_other(
-#            self.lines_pms,
-#            retrieve_pos_from='bottomleft',
-#            assign_pos_to='topleft',
-#            offset_pos_by=(0, -10),
-#        )
 
     def collapse(self):
 
-        topleft_range = self.lines[0].pm.height + 10
-        
-        lines_pms = self.lines_pms
-
-        return (
-
-            align_relative_to_each_other(
-                lines_pms,
-                retrieve_pos_from='topleft',
-                assign_pos_to='topleft',
-                offset_pos_by=(0, -delta_y),
-            )
-
-            for delta_y in reversed(range(int(topleft_range)))
-
+        align_relative_to_each_other(
+            self.lines_pms,
+            retrieve_pos_from='topleft',
+            assign_pos_to='topleft',
+            offset_pos_by=(0, -1),
         )
 
     def check_indentation(self):
@@ -324,39 +305,55 @@ class MultilineComment:
 
     def on_mouse_release(self, mouse_pos):
 
+        nodes = [*yield_leaf_nodes(self.swshi.np)]
+
+        start_pos_map = {
+
+            node: node.get_pos()
+            for node in nodes
+
+        }
+
         if self.collapsed:
-            iterator = self.expand()
+            self.expand()
 
         else:
-            iterator = self.collapse()
+            self.collapse()
+
+        self.swshi.realign()
+
+        end_pos_map = {
+
+            node: node.get_pos()
+            for node in nodes
+
+        }
 
         self.collapsed = not self.collapsed
 
-        ui_animator = REFS.states.ui_animator
+        parallel = (
 
-        realign = self.swshi.realign
+            Parallel(
 
-        ui_animator.set_animation(
+                *(
 
-            chain(
+                    LerpPosInterval(
+                        node,
+                        .4, # seconds
+                        end_pos_map[node],
+                        startPos=start_pos_map[node],
+                        blendType='easeInOut',
+                    )
 
-                zip(
+                    for node in nodes
 
-                    iterator,
+                )
 
-                    (
-                        realign()
-                        for i in count()
-                    ),
-
-                ),
-
-                (realign() for _ in range(1)),
-            ),
-
-
-            REFS.state,
+            )
 
         )
 
-        REFS.state = ui_animator
+        interval_state = REFS.states.interval
+
+        interval_state.prepare(interval=parallel, fallback_state=REFS.state)
+        REFS.next_state = interval_state

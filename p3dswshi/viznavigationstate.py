@@ -33,6 +33,8 @@ class VisualizationNavigationState:
 
     def enter(self):
 
+        REFS.states.shader_controls.hide_swshis()
+
         for event_name, handler in self.event_handler_map.items():
             base.accept(event_name, handler)
 
@@ -67,5 +69,5 @@ class VisualizationNavigationState:
 
         if self.next_state:
 
-            REFS.state = self.next_state
+            REFS.next_state = self.next_state
             self.next_state = None

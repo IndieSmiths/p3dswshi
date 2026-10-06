@@ -104,6 +104,11 @@ class ShaderControlsState:
 
         }
 
+    def hide_swshis(self):
+
+        for swshi in self.swshi_map.values():
+            swshi.np.hide()
+
     def set_viznav_as_next_state(self):
         self.next_state = REFS.states.viz_navigation
 
@@ -119,8 +124,6 @@ class ShaderControlsState:
 
         for event_name in self.event_handler_map:
             base.ignore(event_name)
-
-        self.swshi.np.hide()
 
     def go_to_origin(self):
 
@@ -176,7 +179,7 @@ class ShaderControlsState:
 
         if self.next_state:
 
-            REFS.state = self.next_state
+            REFS.next_state = self.next_state
             self.next_state = None
 
         ### move text if the wasd keys are pressed

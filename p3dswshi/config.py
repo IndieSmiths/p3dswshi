@@ -19,5 +19,6 @@ Object = type('Object', (), {})
 
 REFS = Object()
 REFS.shader_controls_key = 'frag'
-REFS.current_state = None
 REFS.states = Object()
+REFS.state = None
+REFS.next_state = None

@@ -16,7 +16,7 @@ from .config import REFS
 
 from .shadercontrolsstate import ShaderControlsState
 from .viznavigationstate import VisualizationNavigationState
-from .uianimator import UIAnimator
+from .intervalstate import IntervalState
 
 
 
@@ -26,7 +26,7 @@ def run():
 
     REFS.states.shader_controls = ShaderControlsState()
     REFS.states.viz_navigation = VisualizationNavigationState()
-    REFS.states.ui_animator = UIAnimator()
+    REFS.states.interval = IntervalState()
 
     ### assign the current state and enter it
 
@@ -37,13 +37,14 @@ def run():
 
     def advance_loop(_):
 
-        current_state = REFS.state
-        current_state.update()
+        if REFS.next_state is not None:
 
-        if REFS.state is not current_state:
-
-            current_state.exit()
+            REFS.state.exit()
+            REFS.state = REFS.next_state
+            REFS.next_state = None
             REFS.state.enter()
+
+        REFS.state.update()
 
         return Task.cont
 
