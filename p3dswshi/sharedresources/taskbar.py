@@ -33,7 +33,7 @@ class TaskBar:
             "Visualization Controls",
         )
 
-        button_key_names = (
+        button_key_names = self.button_key_names = (
             'vert_shader_controls',
             'frag_shader_controls',
             'visualization_controls',
@@ -45,24 +45,40 @@ class TaskBar:
 
         for button_text, key_name in zip(button_texts, button_key_names):
 
-            ost = (
+            button_anchor = taskbar_np.attachNewNode(key_name)
 
-                OnscreenText(
-                    parent=taskbar_np,
-                    text=button_text,
-                    scale=20,
-                    pos=(0, -0), # bottomleft
-                    fg=(.1, .1, .1, 1.),
-                    bg=(.8, .8, .8, 1.),
-                    align=TextNode.ALeft,
+            for fg, bg in (
+
+                (
+                    (.1, .1, .1, 1.),
+                    (.8, .8, .8, 1.),
+                ),
+
+                (
+                    (.9, .9, .9, 1.),
+                    (.3, .3, 1., 1.),
+                ),
+
+            ):
+
+                ost = (
+
+                    OnscreenText(
+                        parent=button_anchor,
+                        text=button_text,
+                        scale=20,
+                        pos=(0, -0), # bottomleft
+                        fg=fg,
+                        bg=bg,
+                        align=TextNode.ALeft,
+                    )
+
                 )
 
-            )
-
-            pos_manager = NodePath2DPosManager(ost)
+            pos_manager = NodePath2DPosManager(button_anchor)
 
             buttons_data_map[key_name] = (
-                ost,
+                button_anchor,
                 pos_manager,
             )
 
@@ -78,11 +94,32 @@ class TaskBar:
 
         taskbar_pm.topleft = (10, -10)
 
+        self.highlight_button(button_key_names[1])
+
+    def highlight_button(self, button_key_name):
+
+        for index, key_name in enumerate(self.button_key_names):
+
+            if button_key_name == key_name:
+                break
+
+        for child_index, child in enumerate(self.np.children):
+
+            if child_index == index:
+                child.children[1].show()
+                child.children[0].hide()
+
+            else:
+                child.children[0].show()
+                child.children[1].hide()
+
     def get_name_of_colliding(self, x, y):
 
         for key_name, (_, pos_manager) in self.buttons_data_map.items():
 
             if pos_manager.collidepoint(x, y):
+
+                self.highlight_button(key_name)
                 return key_name
 
 
