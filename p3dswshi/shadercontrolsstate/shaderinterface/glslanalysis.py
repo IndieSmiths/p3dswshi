@@ -26,6 +26,8 @@ class GLSLInfo:
             get_tokens_as_span_tags_per_line(glsl_code)
         )
 
+        self.max_lineno_digits = len(str(len(span_tags_per_line)))
+
         directives_map = self.directives_map = {
 
             line_index: directive
@@ -272,6 +274,7 @@ def _yield_line_info(range_span_tags_lines, directives_map):
                 raise ValueError(f"Malformed directive: {directive!r}")
 
             yield (
+                line_index,
                 text_slices,
                 standin_slice_index,
                 standin_widget_name,
@@ -280,15 +283,21 @@ def _yield_line_info(range_span_tags_lines, directives_map):
 
         elif content:
 
-            yield ''.join(
+            yield (
 
-                get_highlighted_text(span_tag)
-                for span_tag in fromstring(f'<line>{content}</line>')
+                line_index,
+
+                ''.join(
+
+                    get_highlighted_text(span_tag)
+                    for span_tag in fromstring(f'<line>{content}</line>')
+
+                ),
 
             )
 
         else:
-            yield content
+            yield line_index
 
 
 def get_slices_and_index_for_float(span_tags):

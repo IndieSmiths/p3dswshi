@@ -1,7 +1,7 @@
 """Facility for single line container/manager."""
 
 ### standard library imports
-from itertools import takewhile
+from itertools import islice, takewhile
 
 
 ### third-party imports
@@ -77,62 +77,101 @@ class SingleLine:
 
         get_onscreen_text = self.get_onscreen_text
 
-        if isinstance(line_info, str):
+        max_digits = swshi.glsl_info.max_lineno_digits
 
-            text_for_osct = line_info if line_info.strip() else '|'
+        if isinstance(line_info, int):
+
+            line_index = line_info
+
+            lineno = str(line_index+1).rjust(max_digits, '0')
 
             self.content = (
 
                 get_onscreen_text(
-                    text_for_osct,
+                    lineno,
                     mayChange=False,
                     parent=parent,
                 )
 
             )
 
-            text = self.text = line_info
+            self.text = ''
 
-            if not text.strip():
-                self.content.hide()
+        else:
 
-        elif isinstance(line_info, tuple):
+            length = len(line_info)
 
-            (
+            if length == 2:
 
-                text_slices,
-                standin_slice_index,
-                standin_widget_name,
-                sw_kwargs,
+                line_index, line_text = line_info
 
-            ) = line_info
+                lineno = str(line_index+1).rjust(max_digits, '0')
+                text_for_osct = f'{lineno} {line_text}'
 
-            self.text_slices = text_slices
-            self.standin_slice_index = standin_slice_index
+                self.content = (
 
-            content_anchor = self.content = parent.attachNewNode('content')
+                    get_onscreen_text(
+                        text_for_osct,
+                        mayChange=False,
+                        parent=parent,
+                    )
 
-            for index, text_slice in enumerate(text_slices):
-
-                mayChange = True if index == standin_slice_index else False
-
-                get_onscreen_text(
-                    text_slice,
-                    mayChange=mayChange,
-                    parent=content_anchor,
                 )
 
-            self.content_pms = [
-                NodePath2DPosManager(child)
-                for child in content_anchor.children
-            ]
+                self.text = line_text
 
-            align_relative_to_each_other(
-                self.content_pms,
-                retrieve_pos_from='topright',
-                assign_pos_to='topleft',
-                offset_pos_by=(4, 0),
-            )
+            elif length == 5:
+
+                (
+
+                    line_index,
+                    text_slices,
+                    standin_slice_index,
+                    standin_widget_name,
+                    sw_kwargs,
+
+                ) = line_info
+
+                self.text_slices = text_slices
+
+                self.text = ''.join(text_slices)
+
+                self.standin_slice_index = standin_slice_index
+
+                content_anchor = self.content = parent.attachNewNode('content')
+
+                lineno = str(line_index+1).rjust(max_digits, '0')
+
+                for index, text_slice in enumerate(text_slices):
+
+                    text = (
+
+                        f'{lineno} {text_slice}'
+                        if index == 0
+
+                        else text_slice
+
+                    )
+
+                    mayChange = True if index == standin_slice_index else False
+
+                    get_onscreen_text(
+                        text,
+                        mayChange=mayChange,
+                        parent=content_anchor,
+                    )
+
+                self.content_pms = [
+                    NodePath2DPosManager(child)
+                    for child in content_anchor.children
+                ]
+
+                align_relative_to_each_other(
+                    self.content_pms,
+                    retrieve_pos_from='topright',
+                    assign_pos_to='topleft',
+                    offset_pos_by=(4, 0),
+                )
 
         self.pm = NodePath2DPosManager(self.content)
 
@@ -195,21 +234,6 @@ class SingleLine:
     def check_indentation(self):
 
         if isinstance(self.content, OnscreenText):
-
-            t = self.text
-
-            if t.lstrip() != t:
-
-                cw = self.char_width
-                tw = self.tab_width
-
-                delta_x = sum(
-                    cw if c == ' ' else tw
-                    for c in takewhile(is_space_or_tab, t)
-                )
-
-                move_leaf_nodes(self.content, delta_x, 0)
-
             return
 
         cw = self.char_width
@@ -217,7 +241,18 @@ class SingleLine:
 
         offset_sum = 0
 
-        for text_slice, child in zip(self.text_slices, self.content.children):
+        for text_slice, child in (
+
+            # skip first slice, since we know it doesn't start with
+            # whitespace, because it starts with the line number
+
+            islice(
+                zip(self.text_slices, self.content.children),
+                1,
+                None
+            )
+
+        ):
 
             offset_sum += sum(
                 cw if c == ' ' else tw
@@ -263,9 +298,14 @@ class MultilineComment:
 
         self.lines = [
 
-            SingleLine(swshi, self.np, line_info=line, scale=scale)
+            SingleLine(
+                swshi,
+                self.np,
+                line_info=(index, line),
+                scale=scale,
+            )
 
-            for line in lines
+            for index, line in zip(range_obj, lines)
 
         ]
 
