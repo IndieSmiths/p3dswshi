@@ -20,7 +20,7 @@ from ....p3dsetup import FIXED_WIDTH_FONT, SYNTAX_COLORS_MANAGER
 
 from ....config import REFS
 
-from ....our3rdlibs.pixel2dutils import (
+from ....pixel2dutils import (
     NodePath2DPosManager,
     yield_leaf_nodes,
     move_leaf_nodes,
