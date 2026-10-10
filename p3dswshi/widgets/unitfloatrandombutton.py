@@ -7,14 +7,17 @@ from random import randint
 
 from direct.gui.OnscreenText import OnscreenText
 
-from panda3d.core import CardMaker
+from panda3d.core import TextNode
 
 
 ### local imports
 
+from ..p3dsetup import FIXED_WIDTH_FONT, SYNTAX_COLORS_MANAGER
+
 from ..pixel2dutils import (
     NodePath2DPosManager,
     move_leaf_nodes,
+    yield_leaf_nodes,
     align_relative_to_each_other,
 )
 
@@ -84,70 +87,103 @@ class UnitFloatRandomButton:
 
     def build_visuals(self):
 
-        button_anchor = self.button_anchor = (
+        np = self.np = (
             self
-            .glsl_line.widgets
+            .glsl_line
+            .widgets_np
             .attachNewNode('unit float random button')
-        )
-
-        label_texts = (
-
-            [
-                "random unit float",
-                self.name,
-                str(self.value),
-            ]
-
-            if self.name
-
-            else [
-                "random unit float",
-                str(self.value),
-            ]
-
         )
 
         self.pms = pms = []
 
+        title_text = self.name if self.name else "unit float"
 
-        for text in label_texts:
+        title = (
 
-            ost = (
-
-                OnscreenText(
-                    parent=button_anchor,
-                    text=text,
-                    scale=20,
-                    pos=(0, -0), # bottomleft
-                    fg=(),
-                    bg=(),
-                    align=TextNode.ALeft,
-                )
-
+            OnscreenText(
+                parent=np,
+                text=title_text,
+                font=FIXED_WIDTH_FONT,
+                scale=20,
+                pos=(0, -0), # bottomleft
+                fg=(*SYNTAX_COLORS_MANAGER.fg_color, 1.),
+                align=TextNode.ALeft,
+                mayChange=False,
             )
 
-            pms.append(NodePath2DPosManager(ost))
+        )
+
+        pms.append(NodePath2DPosManager(title))
+
+        random_button = (
+
+            OnscreenText(
+                parent=np,
+                text="RANDOM",
+                font=FIXED_WIDTH_FONT,
+                scale=20,
+                pos=(0, -0), # bottomleft
+                fg=(1., 1., 1., 1.),
+                bg=(1., 0., 0., 1.),
+                align=TextNode.ALeft,
+                mayChange=True,
+            )
+
+        )
+
+
+        pms.append(NodePath2DPosManager(random_button))
+        self.random_button_pm = pms[-1]
 
         ###
+
+        value_osct = (
+
+            OnscreenText(
+                parent=np,
+                text=str(self.value),
+                font=FIXED_WIDTH_FONT,
+                scale=20,
+                pos=(0, -0), # bottomleft
+                fg=(*SYNTAX_COLORS_MANAGER.fg_color, 1.),
+                align=TextNode.ALeft,
+                mayChange=True,
+            )
+
+        )
+
+        pms.append(NodePath2DPosManager(value_osct))
+
+        self.value_osct = value_osct
+
         ###
 
         align_relative_to_each_other(
             pms,
-            retrieve_pos_from='bottomleft',
-            assign_pos_to='topleft',
-            offset_pos_by=(0, -5),
+            retrieve_pos_from='midright',
+            assign_pos_to='midleft',
+            offset_pos_by=(5, 0),
         )
+
+        ###
+        self.pm = NodePath2DPosManager(self.np)
 
     def on_mouse_release(self, mouse_pos):
         """Generate and assign and new value."""
 
-        self.value = (
+        if self.random_button_pm.collidepoint(*mouse_pos):
 
-            round(
-                randint(0, self.precision) / self.precision,
-                self.ndigits,
+            value = (
+
+                round(
+                    randint(0, self.precision) / self.precision,
+                    self.ndigits,
+                )
+
             )
 
-        )
+            self.value = value
 
-        self.glsl_line.set_value(self.value)
+            self.value_osct.setText(str(value))
+
+            self.glsl_line.set_value(self.value)

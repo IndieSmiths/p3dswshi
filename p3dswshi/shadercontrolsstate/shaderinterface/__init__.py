@@ -102,5 +102,3 @@ class StandinWidgetsShaderInterface:
             offset_pos_by=(0, -10),
         )
 
-        for mmgr in self.multilines_managers:
-            mmgr.check_indentation()

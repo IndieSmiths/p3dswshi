@@ -27,6 +27,8 @@ from ....pixel2dutils import (
     align_relative_to_each_other,
 )
 
+from ....widgets.unitfloatrandombutton import UnitFloatRandomButton
+
 
 
 SPACE_OR_TAB = frozenset(' \t')
@@ -85,7 +87,7 @@ class SingleLine:
 
             lineno = str(line_index+1).rjust(max_digits, '0')
 
-            self.content = (
+            self.np = (
 
                 get_onscreen_text(
                     lineno,
@@ -108,7 +110,7 @@ class SingleLine:
                 lineno = str(line_index+1).rjust(max_digits, '0')
                 text_for_osct = f'{lineno} {line_text}'
 
-                self.content = (
+                self.np = (
 
                     get_onscreen_text(
                         text_for_osct,
@@ -128,9 +130,19 @@ class SingleLine:
                     text_slices,
                     standin_slice_index,
                     standin_widget_name,
-                    sw_kwargs,
+                    standin_widget_kwargs,
 
                 ) = line_info
+
+                ###
+
+                lineno = str(line_index+1).rjust(max_digits, '0')
+                text_slices.insert(0, f"{lineno}")
+                text_slices[1] = " " + text_slices[1]
+
+                standin_slice_index += 1
+
+                ###
 
                 self.text_slices = text_slices
 
@@ -138,42 +150,64 @@ class SingleLine:
 
                 self.standin_slice_index = standin_slice_index
 
-                content_anchor = self.content = parent.attachNewNode('content')
+                self.np = parent.attachNewNode('content')
 
-                lineno = str(line_index+1).rjust(max_digits, '0')
+                slices_np = self.slices_np = self.np.attachNewNode('text slices')
+                slice_pms = self.slice_pms = []
+
+                if standin_widget_name == 'unit float random button':
+                    self.widgets_np = self.np.attachNewNode('widgets')
 
                 for index, text_slice in enumerate(text_slices):
 
-                    text = (
-
-                        f'{lineno} {text_slice}'
-                        if index == 0
-
-                        else text_slice
-
-                    )
-
                     mayChange = True if index == standin_slice_index else False
 
-                    get_onscreen_text(
-                        text,
-                        mayChange=mayChange,
-                        parent=content_anchor,
+                    osct = (
+
+                        get_onscreen_text(
+                            text_slice,
+                            mayChange=mayChange,
+                            parent=slices_np,
+                        )
+
                     )
 
-                self.content_pms = [
-                    NodePath2DPosManager(child)
-                    for child in content_anchor.children
-                ]
+                    osct_pm = NodePath2DPosManager(osct)
+
+                    slice_pms.append(osct_pm)
+
+                    if index == standin_slice_index:
+
+                        self.value_osct = osct
+                        self.value_osct_pm = osct_pm
+
 
                 align_relative_to_each_other(
-                    self.content_pms,
+                    self.slice_pms,
                     retrieve_pos_from='topright',
                     assign_pos_to='topleft',
                     offset_pos_by=(4, 0),
                 )
 
-        self.pm = NodePath2DPosManager(self.content)
+                ###
+
+                if standin_widget_name == 'unit float random button':
+
+                    button = self.widget = (
+
+                        UnitFloatRandomButton(
+                            glsl_line=self,
+                            **standin_widget_kwargs,
+                        )
+
+                    )
+
+                    button.pm.topleft = (
+                        self.value_osct_pm.left,
+                        self.value_osct_pm.bottom - 20,
+                    )
+
+        self.pm = NodePath2DPosManager(self.np)
 
     def get_char_width(self):
 
@@ -233,7 +267,7 @@ class SingleLine:
 
     def check_indentation(self):
 
-        if isinstance(self.content, OnscreenText):
+        if isinstance(self.np, OnscreenText):
             return
 
         cw = self.char_width
@@ -247,7 +281,7 @@ class SingleLine:
             # whitespace, because it starts with the line number
 
             islice(
-                zip(self.text_slices, self.content.children),
+                zip(self.text_slices, self.slices_np.children),
                 1,
                 None
             )
@@ -263,7 +297,28 @@ class SingleLine:
                 move_leaf_nodes(child, offset_sum, 0)
 
     def on_mouse_release(self, mouse_pos):
-        pass
+
+        if not hasattr(self, 'widget'):
+            return
+
+        if self.widget.pm.collidepoint(*mouse_pos):
+            self.widget.on_mouse_release(mouse_pos)
+
+    def get_value(self):
+        return self.value_osct.getText()
+
+    def set_value(self, new_value):
+
+        self.value_osct.setText(str(new_value))
+
+        align_relative_to_each_other(
+            self.slice_pms,
+            retrieve_pos_from='topright',
+            assign_pos_to='topleft',
+            offset_pos_by=(4, 0),
+        )
+
+        self.check_indentation()
 
 
 class MultilineComment:
