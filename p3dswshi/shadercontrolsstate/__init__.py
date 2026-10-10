@@ -101,6 +101,7 @@ class ShaderControlsState:
             'home': self.go_to_origin,
             'tab': self.set_viznav_as_next_state,
             'mouse1-up': self.on_mouse_release,
+            'mouse1': self.on_mouse_click,
 
         }
 
@@ -137,7 +138,10 @@ class ShaderControlsState:
 
         ### if mouse collides with a button from taskbar...
 
-        if (button_name := taskbar.get_name_of_colliding(*mouse_pos)):
+        if (
+            button_name
+            := taskbar.get_name_of_colliding(*mouse_pos, action='release')
+        ):
 
             ## set the visualization navigation as the next state
             ## if the mouse pos collides with the respective button
@@ -173,6 +177,26 @@ class ShaderControlsState:
 
         else:
             self.swshi.on_mouse_release(mouse_pos)
+
+    def on_mouse_click(self):
+
+        ### return earler if we do not manage to obtain the mouse position
+        if (mouse_pos := get_mouse_pos()) is None: return
+
+        ### if mouse collides with a button from taskbar...
+
+        if (
+            button_name
+            := taskbar.get_name_of_colliding(*mouse_pos, action='press')
+        ):
+            pass
+
+
+        ### otherwise see if the release targeted one of the shader
+        ### interface elements...
+
+        else:
+            pass#self.swshi.on_mouse_click(mouse_pos)
 
 
     def update(self):

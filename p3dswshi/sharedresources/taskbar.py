@@ -9,7 +9,7 @@ from panda3d.core import TextNode
 
 ### local imports
 
-from ..p3dsetup import gui_anchor_np, Layers2D
+from ..p3dsetup import base, get_mouse_pos, gui_anchor_np, Layers2D
 
 from ..pixel2dutils import (
     NodePath2DPosManager,
@@ -49,10 +49,20 @@ class TaskBar:
 
             for fg, bg in (
 
+                ## normal
                 (
                     (.1, .1, .1, 1.),
                     (.8, .8, .8, 1.),
                 ),
+
+                ## pressed
+
+                (
+                    (.2, .2, .2, 1.),
+                    (.5, .5, .5, 1.),
+                ),
+
+                ## highlighted
 
                 (
                     (.9, .9, .9, 1.),
@@ -106,21 +116,86 @@ class TaskBar:
         for child_index, child in enumerate(self.np.children):
 
             if child_index == index:
-                child.children[1].show()
                 child.children[0].hide()
+                child.children[1].hide()
+                child.children[2].show()
 
             else:
                 child.children[0].show()
                 child.children[1].hide()
+                child.children[2].hide()
 
-    def get_name_of_colliding(self, x, y):
+    def press_button(self, button_key_name):
 
-        for key_name, (_, pos_manager) in self.buttons_data_map.items():
+        for index, key_name in enumerate(self.button_key_names):
+
+            if button_key_name == key_name:
+                break
+
+        button_np = self.np.children[index]
+
+        if not button_np.children[2].isHidden():
+            return
+
+        else:
+
+            for child in button_np.children:
+                child.hide()
+
+            button_np.children[1].show()
+
+            base.taskMgr.add(self.watch_mouse, "Watch Mouse")
+
+
+    def get_name_of_colliding(self, x, y, action='release'):
+
+        for key_name, (button_np, pos_manager) in self.buttons_data_map.items():
 
             if pos_manager.collidepoint(x, y):
 
-                self.highlight_button(key_name)
+                if action == 'release':
+
+                    if button_np.children[1].isHidden():
+                        return None
+
+                    self.highlight_button(key_name)
+
+                elif action == 'press':
+                    self.press_button(key_name)
+
                 return key_name
+
+    def watch_mouse(self, task):
+
+        if (mouse_pos := get_mouse_pos()) is None:
+
+            for child in self.np.children:
+
+                if not child.children[1].isHidden():
+
+                    child.children[1].hide()
+                    child.children[0].show()
+
+                    break
+
+            return task.done
+
+        ###
+
+        for child, pm in zip(self.np.children, self.pos_managers):
+
+            if not child.children[1].isHidden():
+
+                if not pm.collidepoint(*mouse_pos):
+
+                    child.children[1].hide()
+                    child.children[0].show()
+
+                    return task.done
+
+        ###
+        return task.cont
+                
 
 
 taskbar = TaskBar()

@@ -25,6 +25,7 @@ class VisualizationNavigationState:
 
             'tab': self.set_shader_controls_as_next_state,
             'mouse1-up': self.on_mouse_release,
+            'mouse1': self.on_mouse_click,
 
         }
 
@@ -63,6 +64,13 @@ class VisualizationNavigationState:
 
                 REFS.shader_controls_key = 'vert'
                 self.next_state = REFS.states.shader_controls
+
+    def on_mouse_click(self):
+
+        ## if we manage to obtain the mouse position...
+
+        if (mouse_pos := get_mouse_pos()) is not None:
+            taskbar.get_name_of_colliding(*mouse_pos, action='press')
 
 
     def update(self):

@@ -105,3 +105,6 @@ class SyntaxColorsManager():
 
         STYLE_TO_FG_MAP[self.style] = fg_color
         STYLE_TO_BG_MAP[self.style] = bg_color
+
+    def wrap_float(self, text):
+        return f"\1mf\1{text}\2"

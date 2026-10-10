@@ -309,7 +309,8 @@ class SingleLine:
 
     def set_value(self, new_value):
 
-        self.value_osct.setText(str(new_value))
+        new_text = SYNTAX_COLORS_MANAGER.wrap_float(str(new_value))
+        self.value_osct.setText(str(new_text))
 
         align_relative_to_each_other(
             self.slice_pms,
