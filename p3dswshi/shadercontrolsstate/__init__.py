@@ -192,11 +192,11 @@ class ShaderControlsState:
             pass
 
 
-        ### otherwise see if the release targeted one of the shader
+        ### otherwise see if the click targeted one of the shader
         ### interface elements...
 
         else:
-            pass#self.swshi.on_mouse_click(mouse_pos)
+            self.swshi.on_mouse_click(mouse_pos)
 
 
     def update(self):

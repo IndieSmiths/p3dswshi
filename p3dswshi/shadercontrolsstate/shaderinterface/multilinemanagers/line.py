@@ -16,7 +16,12 @@ from panda3d.core import TextNode
 
 ### local imports
 
-from ....p3dsetup import FIXED_WIDTH_FONT, SYNTAX_COLORS_MANAGER
+from ....p3dsetup import (
+    base,
+    get_mouse_pos,
+    FIXED_WIDTH_FONT,
+    SYNTAX_COLORS_MANAGER,
+)
 
 from ....config import REFS
 
@@ -296,6 +301,14 @@ class SingleLine:
             if offset_sum:
                 move_leaf_nodes(child, offset_sum, 0)
 
+    def on_mouse_click(self, mouse_pos):
+
+        if not hasattr(self, 'widget'):
+            return
+
+        if self.widget.pm.collidepoint(*mouse_pos):
+            self.widget.on_mouse_click(mouse_pos)
+
     def on_mouse_release(self, mouse_pos):
 
         if not hasattr(self, 'widget'):
@@ -340,6 +353,7 @@ class MultilineComment:
         scale (number)
             scale for direct.gui.OnscreenText.OnscreenText constructor.
         """
+        self.pressed = False
         self.swshi = swshi
 
         ### nodepath representing this object
@@ -399,7 +413,54 @@ class MultilineComment:
         for line in self.lines:
             line.check_indentation()
 
+    def on_mouse_click(self, mouse_pos):
+
+        self.pressed = True
+        base.taskMgr.add(self.watch_mouse, "Watch Mouse (multiline comment)")
+
+    def watch_mouse(self, task):
+
+        ### if the pressed flag is off, it means the task is done
+
+        if not self.pressed:
+            return task.done
+
+        ### if mouse is out of screen, task is done
+        ###
+        ### we just turn off the pressed flag before being done with the task
+
+        if (mouse_pos := get_mouse_pos()) is None:
+
+            self.pressed = False
+            return task.done
+
+        ### if the mouse does not collide with the pressed visual anymore,
+        ### the task is done
+        ###
+        ### we just turn off the pressed flag before being done with the task
+
+        if not self.pm.collidepoint(*mouse_pos):
+
+            self.pressed = False
+            return task.done
+
+        ### otherwise, the task goes on
+        return task.cont
+
     def on_mouse_release(self, mouse_pos):
+
+        ### if flag is on, turn it off
+
+        if self.pressed:
+            self.pressed = False
+
+        ### if it is off, leave the method
+        ### (we must only execute this method if
+        ### this multiline comment was previously
+        ### "pressed")
+        else:
+            return
+
 
         nodes = [*yield_leaf_nodes(self.swshi.np)]
 

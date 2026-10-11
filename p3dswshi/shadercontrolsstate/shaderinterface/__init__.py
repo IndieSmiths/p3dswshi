@@ -77,6 +77,22 @@ class StandinWidgetsShaderInterface:
         for mmgr in self.multilines_managers:
             mmgr.check_indentation()
 
+    def on_mouse_click(self, mouse_pos):
+
+        x, y = mouse_pos
+
+        colliding_mmgr = None
+
+        for mmgr in self.multilines_managers:
+
+            if mmgr.pm.collidepoint(x, y):
+
+                colliding_mmgr = mmgr
+                break
+
+        if colliding_mmgr:
+            colliding_mmgr.on_mouse_click(mouse_pos)
+
     def on_mouse_release(self, mouse_pos):
 
         x, y = mouse_pos

@@ -12,7 +12,12 @@ from panda3d.core import TextNode
 
 ### local imports
 
-from ..p3dsetup import FIXED_WIDTH_FONT, SYNTAX_COLORS_MANAGER
+from ..p3dsetup import (
+    base,
+    get_mouse_pos,
+    FIXED_WIDTH_FONT,
+    SYNTAX_COLORS_MANAGER,
+)
 
 from ..pixel2dutils import (
     NodePath2DPosManager,
@@ -115,24 +120,43 @@ class UnitFloatRandomButton:
 
         pms.append(NodePath2DPosManager(title))
 
-        random_button = (
+        random_button_np = self.random_button_np = (
+            np.attachNewNode('button visual')
+        )
+
+        for fg, bg in (
+
+            # normal visual
+
+            (
+                (1., 1., 1., 1.),
+                (1., 0., 0., 1.),
+            ),
+
+            # pressed visual
+
+            (
+                (1., 1., 1., 1.),
+                (.5, 0., 0., 1.),
+            ),
+
+        ):
 
             OnscreenText(
-                parent=np,
+                parent=random_button_np,
                 text="RANDOM",
                 font=FIXED_WIDTH_FONT,
                 scale=20,
                 pos=(0, -0), # bottomleft
-                fg=(1., 1., 1., 1.),
-                bg=(1., 0., 0., 1.),
+                fg=fg,
+                bg=bg,
                 align=TextNode.ALeft,
                 mayChange=True,
             )
 
-        )
+        random_button_np.children[1].hide()
 
-
-        pms.append(NodePath2DPosManager(random_button))
+        pms.append(NodePath2DPosManager(random_button_np))
         self.random_button_pm = pms[-1]
 
         ###
@@ -168,10 +192,71 @@ class UnitFloatRandomButton:
         ###
         self.pm = NodePath2DPosManager(self.np)
 
+    def on_mouse_click(self, mouse_pos):
+
+        if self.random_button_pm.collidepoint(*mouse_pos):
+
+            children = self.random_button_np.children
+
+            children[0].hide()
+            children[1].show()
+
+            base.taskMgr.add(self.watch_mouse, "Watch mouse (random button)")
+
+    def watch_mouse(self, task):
+
+        children = self.random_button_np.children
+
+        ### if mouse is out of screen, task is done
+        ###
+        ### we just revert the random button to the normal visual
+        ### before being done with the task
+
+        if (mouse_pos := get_mouse_pos()) is None:
+
+            children[0].show()
+            children[1].hide()
+
+            return task.done
+
+        ### if mouse does not collide with button, the task is done
+        ###
+        ### we revert the button to the normal visual
+        if not self.random_button_pm.collidepoint(*mouse_pos):
+
+            children[0].show()
+            children[1].hide()
+
+            return task.done
+
+        ### otherwise, the task goes on
+        return task.cont
+
     def on_mouse_release(self, mouse_pos):
         """Generate and assign and new value."""
 
         if self.random_button_pm.collidepoint(*mouse_pos):
+
+            children = self.random_button_np.children
+
+            ### if button isn't pressed, return
+            ### (we must only execute this button on release
+            ### if it is pressed)
+
+            if children[1].isHidden():
+                return
+
+            ### otherwise, no need to return
+            ###
+            ### just revert the button to its normal visual
+            ### and execute rest of method
+
+            else:
+
+                children[0].show()
+                children[1].hide()
+
+            ###
 
             value = (
 

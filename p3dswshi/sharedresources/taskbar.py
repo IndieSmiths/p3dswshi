@@ -144,7 +144,7 @@ class TaskBar:
 
             button_np.children[1].show()
 
-            base.taskMgr.add(self.watch_mouse, "Watch Mouse")
+            base.taskMgr.add(self.watch_mouse, "Watch Mouse (taskbar)")
 
 
     def get_name_of_colliding(self, x, y, action='release'):
@@ -167,6 +167,11 @@ class TaskBar:
 
     def watch_mouse(self, task):
 
+        ### if mouse is out of screen, task is done
+        ###
+        ### we just revert the button with the pressed visual
+        ### to the normal visual before being done with the task
+
         if (mouse_pos := get_mouse_pos()) is None:
 
             for child in self.np.children:
@@ -180,11 +185,19 @@ class TaskBar:
 
             return task.done
 
+        ### if the mouse does not collide with the pressed visual anymore,
+        ### the task is done
         ###
+        ### we revert the button with the pressed visual to the normal visual
+        ### before being done
+
+        pressed_child = None
 
         for child, pm in zip(self.np.children, self.pos_managers):
 
             if not child.children[1].isHidden():
+
+                pressed_child = child
 
                 if not pm.collidepoint(*mouse_pos):
 
@@ -193,7 +206,15 @@ class TaskBar:
 
                     return task.done
 
-        ###
+        ### if we actually didn't find a pressed visual in the previous
+        ### for-loop, it means regardless of whether the mouse collides
+        ### with it or not, it was released already, so the task is also
+        ### done
+
+        if pressed_child is None:
+            return task.done
+
+        ### otherwise, the task goes on
         return task.cont
                 
 
