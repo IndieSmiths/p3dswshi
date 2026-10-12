@@ -1,3 +1,4 @@
+"""Facility for widget that sets a random unit float number."""
 
 ### standard library import
 from random import randint
@@ -21,10 +22,9 @@ from ..p3dsetup import (
 
 from ..pixel2dutils import (
     NodePath2DPosManager,
-    move_leaf_nodes,
-    yield_leaf_nodes,
     align_relative_to_each_other,
 )
+
 
 
 class UnitFloatRandomButton:
@@ -40,8 +40,8 @@ class UnitFloatRandomButton:
         # widget settings
 
         precision=1000,
-        ndigits = 4,
-        name = '',
+        ndigits=4,
+        name='unit float',
 
     ):
         """Perform setups, store settings.
@@ -52,8 +52,8 @@ class UnitFloatRandomButton:
         glsl_line (instance of SingleLine)
 
             contains data regarding line of GLSL code related to this widget;
-            more precisely, with the excerpt of that line that this widget
-            stands in for.
+            more precisely, the excerpt of that line that this widget stands in
+            for.
 
         precision (integer >= 1)
 
@@ -77,8 +77,8 @@ class UnitFloatRandomButton:
             the parameter of same name of the round() built-in function.
 
         name (str)
-            option name for the widget; if given, it is added as an extra
-            label on the widget.
+            optional name for the widget; if not given, a default text is used
+            instead.
         """
 
         self.glsl_line = glsl_line

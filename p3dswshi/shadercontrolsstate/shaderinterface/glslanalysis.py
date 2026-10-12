@@ -261,7 +261,7 @@ def _yield_line_info(range_span_tags_lines, directives_map):
 
             elif lower_directive == RGB:
 
-                standin_widget_name = RGBA
+                standin_widget_name = RGB
                 sw_kwargs = {'alpha': 'False'}
 
                 ###

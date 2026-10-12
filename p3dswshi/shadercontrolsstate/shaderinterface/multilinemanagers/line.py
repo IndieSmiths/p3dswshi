@@ -33,6 +33,7 @@ from ....pixel2dutils import (
 )
 
 from ....widgets.unitfloatrandombutton import UnitFloatRandomButton
+from ....widgets.colorselector import ColorSelector
 
 
 
@@ -160,7 +161,10 @@ class SingleLine:
                 slices_np = self.slices_np = self.np.attachNewNode('text slices')
                 slice_pms = self.slice_pms = []
 
-                if standin_widget_name == 'unit float random button':
+                if standin_widget_name in (
+                    'unit float random button',
+                    'rgb',
+                ):
                     self.widgets_np = self.np.attachNewNode('widgets')
 
                 for index, text_slice in enumerate(text_slices):
@@ -208,6 +212,22 @@ class SingleLine:
                     )
 
                     button.pm.topleft = (
+                        self.value_osct_pm.left,
+                        self.value_osct_pm.bottom - 20,
+                    )
+
+                elif standin_widget_name == 'rgb':
+
+                    selector = self.widget = (
+
+                        ColorSelector(
+                            glsl_line=self,
+                            **standin_widget_kwargs,
+                        )
+
+                    )
+
+                    selector.pm.topleft = (
                         self.value_osct_pm.left,
                         self.value_osct_pm.bottom - 20,
                     )
