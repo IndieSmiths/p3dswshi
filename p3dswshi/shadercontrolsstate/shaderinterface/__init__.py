@@ -2,7 +2,7 @@
 
 ### local imports
 
-from ...pixel2dutils import (
+from ...pixel2dutils.nodepathpositioning import (
     NodePath2DPosManager,
     align_relative_to_each_other,
 )

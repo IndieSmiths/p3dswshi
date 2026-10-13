@@ -11,7 +11,7 @@ from panda3d.core import TextNode
 
 from ..p3dsetup import base, get_mouse_pos, gui_anchor_np, Layers2D
 
-from ..pixel2dutils import (
+from ..pixel2dutils.nodepathpositioning import (
     NodePath2DPosManager,
     align_relative_to_each_other,
 )

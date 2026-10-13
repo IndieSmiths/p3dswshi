@@ -12,7 +12,7 @@ from ..p3dsetup import (
     Layers2D,
 )
 
-from ..pixel2dutils import move_leaf_nodes
+from ..pixel2dutils.nodepathpositioning import move_leaf_nodes
 
 from ..sharedresources import taskbar
 

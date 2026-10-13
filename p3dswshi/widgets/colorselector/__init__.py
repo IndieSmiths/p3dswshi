@@ -7,6 +7,7 @@ from direct.gui.OnscreenText import OnscreenText
 from panda3d.core import (
     CardMaker,
     TextNode,
+    Texture,
 )
 
 
@@ -19,7 +20,9 @@ from ..p3dsetup import (
     SYNTAX_COLORS_MANAGER,
 )
 
-from ..pixel2dutils import NodePath2DPosManager
+from ..pixel2dutils.nodepathpositioning import NodePath2DPosManager
+
+from .hueslidercard import hue_slider_card
 
 
 
@@ -27,7 +30,7 @@ from ..pixel2dutils import NodePath2DPosManager
 
 ## needle card: used to generate needles that serve as indicators of
 ## color value within sliders (they follow the mouse the user drags the
-## mouse over one of the sliders
+## mouse over one of the sliders)
 
 _needle_card = CardMaker("needle")
 
@@ -41,6 +44,13 @@ _slider_card = CardMaker("slider")
 
 _slider_card.setColor(.5, .5, .5, .1)
 _slider_card.setFrame(0, 359, -25, 0)
+
+## hue slider
+
+def _get_hue_slider():
+
+    hue_texture = Texture("hue slider")
+    hue_texture.load(hue_slider_image)
 
 
 ### class definition
@@ -129,13 +139,18 @@ class ColorSelector:
             title_pm.bottom - 10,
         )
 
-        for component_key in (
-            "hue",
-            "lightness",
-            "saturation",
+        for component_key, use_custom_slider in (
+            ("hue", True),
+            ("lightness", False),
+            ("saturation", False),
         ):
 
-            slider = np.attachNewNode(_slider_card.generate())
+            if use_custom_slider:
+                pass
+
+            else:
+                slider = np.attachNewNode(_slider_card.generate())
+
             needle = np.attachNewNode(_needle_card.generate())
 
             slider_pm = NodePath2DPosManager(slider)

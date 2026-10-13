@@ -25,7 +25,7 @@ from ....p3dsetup import (
 
 from ....config import REFS
 
-from ....pixel2dutils import (
+from ....pixel2dutils.nodepathpositioning import (
     NodePath2DPosManager,
     yield_leaf_nodes,
     move_leaf_nodes,
