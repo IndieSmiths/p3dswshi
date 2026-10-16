@@ -4,7 +4,7 @@ from panda3d.core import PNMImage
 
 
 ### local import
-from ...pixel2dutils.cardfromimage import NODEPATH_MAKER_MAP
+from ...pixel2dutils.nodepathmaker import NODEPATH_MAKER_MAP
 
 
 def _get_hue_slider_pnm_image():

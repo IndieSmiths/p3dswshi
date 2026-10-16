@@ -17,9 +17,8 @@ from ...p3dsetup import (
 )
 
 from ...pixel2dutils.nodepathpositioning import NodePath2DPosManager
-from ...pixel2dutils.cardfromimage import get_pixel2d_card_from_pnmimage
 
-from .hueslider import hue_slider_pnm_image
+from .hueslider import hue_slider_maker
 
 
 
@@ -41,9 +40,6 @@ _slider_card = CardMaker("slider")
 
 _slider_card.setColor(.5, .5, .5, .1)
 _slider_card.setFrame(0, 359, -25, 0)
-
-## hue slider
-_hue_slider = get_pixel2d_card_from_pnmimage(hue_slider_pnm_image)
 
 
 
@@ -139,7 +135,7 @@ class ColorSelector:
         ):
 
             if use_custom_slider:
-                slider = np.attachNewNode(_hue_slider.node())
+                slider = hue_slider_maker.attach_new_node_to_parent(np)
 
             else:
                 slider = np.attachNewNode(_slider_card.generate())

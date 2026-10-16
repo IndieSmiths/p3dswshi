@@ -17,6 +17,7 @@ from math import log, ceil
 
 from panda3d.core import (
     CardMaker,
+    GeomNode,
     NodePath,
     PNMImage,
     Texture,
@@ -66,18 +67,18 @@ class _ReusableNodePathMaker:
         visual_source = self.path_str_or_pnm_image
 
         if isinstance(visual_source, str):
-            self.set_data_for_visuals_from_image_file(img_path=visual_source)
+            self._set_data_for_visuals_from_image_file(img_path=visual_source)
 
         elif isinstance(visual_source, PNMImage):
-            self.set_data_for_visual_from_pnm_image(pnm_image=visual_source)
+            self._set_data_for_visual_from_pnm_image(pnm_image=visual_source)
 
-    def set_data_for_visuals_from_image_file(self, img_path):
+    def _set_data_for_visuals_from_image_file(self, img_path):
         """Create/calculate objects/values for reuse of image from path."""
 
         pnm_image = PNMImage()
 
         if pnm_image.read(img_path):
-            set_data_for_visual_from_pnm_image(pnm_image)
+            self._set_data_for_visual_from_pnm_image(pnm_image)
 
         else:
 
@@ -85,7 +86,7 @@ class _ReusableNodePathMaker:
                 f"Couldn't read image from given path {img_path!r}"
             )
 
-    def set_data_for_visual_from_pnm_image(self, pnm_image):
+    def _set_data_for_visual_from_pnm_image(self, pnm_image):
         """Create/calculate objects/values for reuse of given pnm image."""
 
         old_width = pnm_image.getXSize()
@@ -110,8 +111,6 @@ class _ReusableNodePathMaker:
 
         ### create and set card maker, calculating needed values
 
-        # TODO wouldn't storing the Geom from CardMaker.generate() suffice?
-        # check it;
         card_maker = CardMaker(self.__class__.__name__ + '.card_maker')
 
         card_maker.setFrame(0, old_width, 0, old_height)
@@ -123,30 +122,60 @@ class _ReusableNodePathMaker:
         # default setting
         card_maker.setUvRange(Point2(0, 0), Point2(fU, fV))
 
+
         ### store objects/values for reuse
 
+
+        ## store geom for reuse
+
+        geom_node = card_maker.generate()
+
+        # XXX using getGeom() wouldn't work here, because a "const" reference
+        # would be returned, and GeomNode.addGeom() (which we use when
+        # instantiating a new geom node) doesn't accept it;
+        #
+        # schedule some time to confirm on the forum whether this is really
+        # the best approach to reusing a geom; I think it is, but it is best
+        # to confirm with more experienced users
+        self.geom = geom_node.modifyGeom(0)
+
+        # we won't need the original geom anymore (doing this seems to cause
+        # no issues)
+        geom_node.removeAllGeoms()
+
+
+        ## other objects/values
+
         self.has_alpha = has_alpha
-        self.texture = self.texture
-        self.card_maker = card_maker
+        self.texture = texture
+
         self.fV = fV
 
     def get_new_nodepath(self):
-        """Create, set and return new nodepath with stored visuals."""
+        """Create, set and return new nodepath w/ visuals."""
 
-        np = NodePath(self.card_maker.generate())
-        self.set_np(np)
-
-        return np
-
-    def attach_new_nodepath(self, parent):
-        """Create parented np, set and return it with stored visuals."""
-
-        np = parent.attachNewNode(self.card_maker.generate())
-        self.set_np(np)
+        np = NodePath(self._get_geom_node())
+        self._set_np(np)
 
         return np
 
-    def set_np(self, np):
+    def attach_new_node_to_parent(self, parent):
+        """Create parented node, set and return nodepath w/ visuals."""
+
+        np = parent.attachNewNode(self._get_geom_node())
+        self._set_np(np)
+
+        return np
+
+    def _get_geom_node(self):
+
+        geom_node = GeomNode(self.__class__.__name__ + '.geom_node')
+        geom_node.addGeom(self.geom)
+
+        return geom_node
+
+
+    def _set_np(self, np):
         """Perform setups so visual are shown properly in np."""
 
         np.setTexture(self.texture)
