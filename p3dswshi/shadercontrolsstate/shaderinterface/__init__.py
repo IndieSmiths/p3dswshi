@@ -65,6 +65,9 @@ class StandinWidgetsShaderInterface:
 
         ]
 
+        for mmgr in self.multilines_managers:
+            mmgr.check_indentation()
+
         mmgrs_pms = self.mmgrs_pms = [mmgr.pm for mmgr in self.multilines_managers]
 
         align_relative_to_each_other(
@@ -73,9 +76,6 @@ class StandinWidgetsShaderInterface:
             assign_pos_to='topleft',
             offset_pos_by=(0, -10),
         )
-
-        for mmgr in self.multilines_managers:
-            mmgr.check_indentation()
 
     def on_mouse_click(self, mouse_pos):
 

@@ -211,11 +211,6 @@ class SingleLine:
 
                     )
 
-                    button.pm.topleft = (
-                        self.value_osct_pm.left,
-                        self.value_osct_pm.bottom - 20,
-                    )
-
                 elif standin_widget_name == 'rgb':
 
                     selector = self.widget = (
@@ -225,11 +220,6 @@ class SingleLine:
                             **standin_widget_kwargs,
                         )
 
-                    )
-
-                    selector.pm.topleft = (
-                        self.value_osct_pm.left,
-                        self.value_osct_pm.bottom - 20,
                     )
 
         self.pm = NodePath2DPosManager(self.np)
@@ -320,6 +310,15 @@ class SingleLine:
 
             if offset_sum:
                 move_leaf_nodes(child, offset_sum, 0)
+
+        ###
+
+        if hasattr(self, 'widget'):
+
+            self.widget.pm.topleft = (
+                self.value_osct_pm.left,
+                self.value_osct_pm.bottom - 20,
+            )
 
     def on_mouse_click(self, mouse_pos):
 

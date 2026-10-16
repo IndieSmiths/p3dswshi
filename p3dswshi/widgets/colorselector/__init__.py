@@ -4,25 +4,22 @@
 
 from direct.gui.OnscreenText import OnscreenText
 
-from panda3d.core import (
-    CardMaker,
-    TextNode,
-    Texture,
-)
+from panda3d.core import CardMaker, TextNode
 
 
 ### local imports
 
-from ..p3dsetup import (
+from ...p3dsetup import (
     base,
     get_mouse_pos,
     FIXED_WIDTH_FONT,
     SYNTAX_COLORS_MANAGER,
 )
 
-from ..pixel2dutils.nodepathpositioning import NodePath2DPosManager
+from ...pixel2dutils.nodepathpositioning import NodePath2DPosManager
+from ...pixel2dutils.cardfromimage import get_pixel2d_card_from_pnmimage
 
-from .hueslidercard import hue_slider_card
+from .hueslider import hue_slider_pnm_image
 
 
 
@@ -46,11 +43,8 @@ _slider_card.setColor(.5, .5, .5, .1)
 _slider_card.setFrame(0, 359, -25, 0)
 
 ## hue slider
+_hue_slider = get_pixel2d_card_from_pnmimage(hue_slider_pnm_image)
 
-def _get_hue_slider():
-
-    hue_texture = Texture("hue slider")
-    hue_texture.load(hue_slider_image)
 
 
 ### class definition
@@ -93,7 +87,6 @@ class ColorSelector:
         self.name = name
 
         self.value = self.glsl_line.get_value()
-        print(self.value)
 
         self.build_visuals()
 
@@ -146,7 +139,7 @@ class ColorSelector:
         ):
 
             if use_custom_slider:
-                pass
+                slider = np.attachNewNode(_hue_slider.node())
 
             else:
                 slider = np.attachNewNode(_slider_card.generate())
