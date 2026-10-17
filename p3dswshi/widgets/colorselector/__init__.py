@@ -18,7 +18,11 @@ from ...p3dsetup import (
 
 from ...pixel2dutils.nodepathpositioning import NodePath2DPosManager
 
-from .hueslider import hue_slider_maker
+from .sliders import (
+    hue_slider_maker,
+    lightness_slider_maker,
+    saturation_slider_maker,
+)
 
 
 
@@ -32,14 +36,6 @@ _needle_card = CardMaker("needle")
 
 _needle_card.setColor(.0, .0, .0, .1)
 _needle_card.setFrame(0, 3, -20, 0)
-
-
-## slider card: used to represent sliders
-
-_slider_card = CardMaker("slider")
-
-_slider_card.setColor(.5, .5, .5, .1)
-_slider_card.setFrame(0, 359, -25, 0)
 
 
 
@@ -128,18 +124,15 @@ class ColorSelector:
             title_pm.bottom - 10,
         )
 
-        for component_key, use_custom_slider in (
-            ("hue", True),
-            ("lightness", False),
-            ("saturation", False),
+        for component_key, slider_maker in (
+
+            ("hue", hue_slider_maker),
+            ("lightness", lightness_slider_maker),
+            ("saturation", saturation_slider_maker),
+
         ):
 
-            if use_custom_slider:
-                slider = hue_slider_maker.attach_new_node_to_parent(np)
-
-            else:
-                slider = np.attachNewNode(_slider_card.generate())
-
+            slider = slider_maker.attach_new_node_to_parent(np)
             needle = np.attachNewNode(_needle_card.generate())
 
             slider_pm = NodePath2DPosManager(slider)

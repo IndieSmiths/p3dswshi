@@ -109,14 +109,27 @@ class _ReusableNodePathMaker:
         texture = Texture()
         texture.load(new_pnm_image)
 
+        ## extra texture setups
+
+        # set the texture wrap mode;
+        #
+        # check the _set_np() method for more info on these calls to
+        # setWrapU/V; more specifically, the call to setTexOffset
+        # within that method
+
+        texture.setWrapU(Texture.WM_clamp)
+        texture.setWrapV(Texture.WM_clamp)
+
+        self.half_a_pixel_for_U = .5 / new_width
+
         ### create and set card maker, calculating needed values
 
-        card_maker = CardMaker(self.__class__.__name__ + '.card_maker')
+        card_maker = CardMaker('temp card')
 
         card_maker.setFrame(0, old_width, 0, old_height)
 
-        fU = float(old_width) / new_width
-        fV = float(old_height) / new_height
+        fU = old_width / new_width
+        fV = old_height / new_height
 
         # no need for card_maker.setHasUvs(True) in advance, as it is the
         # default setting
@@ -148,7 +161,6 @@ class _ReusableNodePathMaker:
 
         self.has_alpha = has_alpha
         self.texture = texture
-
         self.fV = fV
 
     def get_new_nodepath(self):
@@ -179,7 +191,22 @@ class _ReusableNodePathMaker:
         """Perform setups so visual are shown properly in np."""
 
         np.setTexture(self.texture)
-        np.setTexOffset(TextureStage.getDefault(), 0, 1-self.fV)
+
+        np.setTexOffset(
+
+            TextureStage.getDefault(),
+
+            # in the original solution, this was value was 0 rather than
+            # minus-half-a-pixel but, in addition to setting the WM_clamp
+            # wrap mode for the texture after creating it, this measure
+            # helps preventing what seems to be a texture wrapping problem
+            # or UV setting problem (most likely on our end);
+            -self.half_a_pixel_for_U,
+
+
+            1-self.fV,
+
+        )
 
         if self.has_alpha:
             np.setTransparency(TransparencyAttrib.MAlpha)

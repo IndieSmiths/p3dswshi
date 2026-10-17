@@ -77,7 +77,9 @@ class SyntaxColorsManager():
         ###
 
         self.fg_color = STYLE_TO_FG_MAP[self.style]
-        self.set_background_color(*STYLE_TO_BG_MAP[self.style])
+        self.bg_color = STYLE_TO_BG_MAP[self.style]
+
+        self.set_background_color(*self.bg_color)
 
     def create_properties_for_current_style(self):
 
