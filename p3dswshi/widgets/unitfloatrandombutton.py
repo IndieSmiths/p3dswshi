@@ -222,6 +222,7 @@ class UnitFloatRandomButton:
         ### if mouse does not collide with button, the task is done
         ###
         ### we revert the button to the normal visual
+
         if not self.random_button_pm.collidepoint(*mouse_pos):
 
             children[0].show()

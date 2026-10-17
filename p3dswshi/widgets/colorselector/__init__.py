@@ -78,6 +78,8 @@ class ColorSelector:
         self.alpha = alpha
         self.name = name
 
+        self.active_component = None
+
         self.value = self.glsl_line.get_value()
 
         self.build_visuals()
@@ -153,3 +155,91 @@ class ColorSelector:
 
         ###
         self.pm = NodePath2DPosManager(self.np)
+
+    def on_mouse_click(self, mouse_pos):
+        
+        mouse_x, mouse_y = mouse_pos
+
+        for component_key, (slider, slider_pm) in self.slider_map.items():
+
+            if slider_pm.collidepoint(mouse_x, mouse_y):
+
+                self.active_component = component_key
+
+                self.update_value(component_key, slider_pm, mouse_x)
+
+                base.taskMgr.add(
+                    self.watch_mouse,
+                    "Watch mouse (color selector)"
+                )
+
+    def watch_mouse(self, task):
+
+        ### if mouse is out of screen, task is done
+        ###
+        ### we just set the active_component as None before being done with the
+        ### task
+
+        if (mouse_pos := get_mouse_pos()) is None:
+
+            self.active_component = None
+            return task.done
+
+        ### if there's no active component, task is done
+        if self.active_component is None:
+            return task.done
+
+        ### if mouse does not collide with the slider, the task is done
+        ###
+        ### we just set the active_component as None before being done with the
+        ### task
+
+        slider, slider_pm = self.slider_map[self.active_component]
+
+        if not slider_pm.collidepoint(*mouse_pos):
+
+            self.activate_component = None
+            return task.done
+
+        ### otherwise, we update the value based on mouse position
+        ### and the task goes on
+
+        self.update_value(self.active_component, slider_pm, mouse_pos[0])
+        return task.cont
+
+    def update_value(self, cpkey, slider_pm, mouse_x):
+
+        left_boundary = slider_pm.left + 21
+        right_boundary = slider_pm.right - 21
+
+        _, needle_pm = self.needle_map[cpkey] 
+
+        if mouse_x <= left_boundary:
+
+            value = 0.
+
+            needle_pm.midbottom = (
+                left_boundary,
+                slider_pm.centery,
+            )
+
+        elif mouse_x >= right_boundary:
+
+            value = 1.
+
+            needle_pm.midbottom = (
+                right_boundary,
+                slider_pm.centery,
+            )
+
+        else:
+
+            value = (mouse_x - left_boundary) / 360
+
+            needle_pm.midbottom = (
+                mouse_x,
+                slider_pm.centery,
+            )
+
+    def on_mouse_release(self, mouse_pos):
+        self.active_component = None
