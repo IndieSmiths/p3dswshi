@@ -54,6 +54,71 @@ def _get_next_power_of_2(n):
 ### class definition
 
 class _ReusableNodePathMaker:
+    """Manages data and operations needed to reuse visuals in nodepaths.
+
+    More specifically, in nodepaths with 2D visual meant for use under the
+    pixel2d branch.
+
+
+    Note on unwanted "seams" on texture
+    ===================================
+
+    Due to the change in UV range in the texture (because we only use a portion
+    of the texture area), or at least that seems to be the cause, unwanted
+    "seams" appear at the edges of the visual in some cases.
+
+    The current measure of using...
+
+    texture.setMinfilter(Texture.FT_nearest)
+    texture.setMagfilter(Texture.FT_nearest)
+
+    ...solves the problem.
+
+    However, other measures were attempted before and although they did not
+    solve all instances where visuals had unwanted seams, they did succeed in
+    some of them, thus, I thought it was important to document such measures
+    here in case new related problems arise or simply because they may still
+    be useful in other specific similar cases.
+
+    One of such measures was setting the texture wrap mode like this:
+
+    texture.setWrapU(Texture.WM_clamp)
+    texture.setWrapV(Texture.WM_clamp)
+
+    Another one (which was actually used in conjunction with the previous one),
+    was to slightly shift the texture offset on the nodepath itself, which was
+    done in a later step in this pipeline, more specifically within the
+    _set_np() method, it was like this (the accompanying comment used then was
+    also included here for further context):
+
+    np.setTexOffset(
+
+        TextureStage.getDefault(),
+
+        # in the original solution, this value was 0 rather than
+        # minus-half-a-pixel but, in addition to setting the WM_clamp
+        # wrap mode for the texture after creating it, this measure
+        # helps preventing what seems to be a texture wrapping problem
+        # or UV setting problem (most likely on our end);
+        -self.half_a_pixel_for_U,
+
+
+        1-self.fV,
+
+    )
+
+    This "half-a-pixel" was calculated like this in a previous step:
+
+    for U: self.half_a_pixel_for_U = .5 / new_width
+
+    For V we would do something similar:
+
+    self.half_a_pixel_for_V = .5 / new_height
+
+    But although we tried, we didn't find useful shifting the V value on the
+    call above (for the "1-self.fV" argument), so we never actually calculated
+    or used that value.
+    """
 
     def __init__(self, path_str_or_pnm_image):
         """Perform setups to promote reuse of visuals from given image."""
@@ -109,18 +174,11 @@ class _ReusableNodePathMaker:
         texture = Texture()
         texture.load(new_pnm_image)
 
-        ## extra texture setups
+        ## set the texture filter types to "nearest" for both
+        ## minification and magnification
 
-        # set the texture wrap mode;
-        #
-        # check the _set_np() method for more info on these calls to
-        # setWrapU/V; more specifically, the call to setTexOffset
-        # within that method
-
-        texture.setWrapU(Texture.WM_clamp)
-        texture.setWrapV(Texture.WM_clamp)
-
-        self.half_a_pixel_for_U = .5 / new_width
+        texture.setMinfilter(Texture.FT_nearest)
+        texture.setMagfilter(Texture.FT_nearest)
 
         ### create and set card maker, calculating needed values
 
@@ -191,22 +249,7 @@ class _ReusableNodePathMaker:
         """Perform setups so visual are shown properly in np."""
 
         np.setTexture(self.texture)
-
-        np.setTexOffset(
-
-            TextureStage.getDefault(),
-
-            # in the original solution, this was value was 0 rather than
-            # minus-half-a-pixel but, in addition to setting the WM_clamp
-            # wrap mode for the texture after creating it, this measure
-            # helps preventing what seems to be a texture wrapping problem
-            # or UV setting problem (most likely on our end);
-            -self.half_a_pixel_for_U,
-
-
-            1-self.fV,
-
-        )
+        np.setTexOffset(TextureStage.getDefault(), 0, 1-self.fV)
 
         if self.has_alpha:
             np.setTransparency(TransparencyAttrib.MAlpha)
