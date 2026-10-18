@@ -120,6 +120,7 @@ class ColorSelector:
 
         smap = self.slider_map = {}
         nmap = self.needle_map = {}
+        omap = self.osct_map = {}
 
         left, top = (
             title_pm.left,
@@ -128,25 +129,47 @@ class ColorSelector:
 
         for component_key, slider_maker in (
 
-            ("hue", hue_slider_maker),
-            ("lightness", lightness_slider_maker),
-            ("saturation", saturation_slider_maker),
+            ('hue', hue_slider_maker),
+            ('lightness', lightness_slider_maker),
+            ('saturation', saturation_slider_maker),
 
         ):
 
             slider = slider_maker.attach_new_node_to_parent(np)
             needle = np.attachNewNode(_needle_card.generate())
 
+            value_osct = (
+
+                OnscreenText(
+                    parent=np,
+                    text="0.000",
+                    font=FIXED_WIDTH_FONT,
+                    scale=20,
+                    pos=(0, -0), # bottomleft
+                    fg=(*SYNTAX_COLORS_MANAGER.fg_color, 1.),
+                    align=TextNode.ALeft,
+                    mayChange=True,
+                )
+
+            )
+
             slider_pm = NodePath2DPosManager(slider)
             needle_pm = NodePath2DPosManager(needle)
+            value_osct_pm = NodePath2DPosManager(value_osct)
 
             smap[component_key] = (slider, slider_pm)
             nmap[component_key] = (needle, needle_pm)
+            omap[component_key] = (value_osct, value_osct_pm)
 
             slider_pm.topleft = (left, top)
             needle_pm.midbottom = slider_pm.center
 
-            pms.extend((slider_pm, needle_pm))
+            value_osct_pm.midleft = (
+                slider_pm.right + 10,
+                slider_pm.centery,
+            )
+
+            pms.extend((slider_pm, needle_pm, value_osct_pm))
 
             left, top = (
                 slider_pm.left,
@@ -240,6 +263,8 @@ class ColorSelector:
                 mouse_x,
                 slider_pm.centery,
             )
+
+        self.osct_map[cpkey][0].setText(str(round(value, 3)))
 
     def on_mouse_release(self, mouse_pos):
         self.active_component = None
