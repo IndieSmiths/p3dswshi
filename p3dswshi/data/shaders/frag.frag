@@ -20,7 +20,7 @@ uniform vec2 resolution;
 out vec4 outColor;
 
 const float outerRadius = 0.65; // swshi: unit float slider
-const float innerRadius = 0.3; // swshi: unit float slider; width=300
+const float innerRadius = 0.3; // swshi: unit float slider; value_range=300
 const float intensity = 0.6; // swshi: unit float random button
 
 

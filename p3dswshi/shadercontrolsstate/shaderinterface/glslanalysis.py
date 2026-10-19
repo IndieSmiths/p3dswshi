@@ -238,6 +238,9 @@ def _yield_line_info(range_span_tags_lines, directives_map):
 
                     )
 
+                    if 'value_range' in sw_kwargs:
+                        sw_kwargs['value_range'] = int(sw_kwargs['value_range'])
+
                 else:
                     raise ValueError(f"Malformed directive: {directive!r}")
 

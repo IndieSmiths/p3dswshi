@@ -33,6 +33,7 @@ from ....pixel2dutils.nodepathpositioning import (
 )
 
 from ....widgets.unitfloatrandombutton import UnitFloatRandomButton
+from ....widgets.unitfloatslider import UnitFloatSlider
 from ....widgets.colorselector import ColorSelector
 
 
@@ -149,6 +150,7 @@ class SingleLine:
                 slice_pms = self.slice_pms = []
 
                 if standin_widget_name in (
+                    'unit float slider',
                     'unit float random button',
                     'rgb',
                 ):
@@ -189,7 +191,7 @@ class SingleLine:
 
                 if standin_widget_name == 'unit float random button':
 
-                    button = self.widget = (
+                    self.widget = (
 
                         UnitFloatRandomButton(
                             glsl_line=self,
@@ -200,9 +202,20 @@ class SingleLine:
 
                 elif standin_widget_name == 'rgb':
 
-                    selector = self.widget = (
+                    self.widget = (
 
                         ColorSelector(
+                            glsl_line=self,
+                            **standin_widget_kwargs,
+                        )
+
+                    )
+
+                elif standin_widget_name == 'unit float slider':
+
+                    self.widget = (
+
+                        UnitFloatSlider(
                             glsl_line=self,
                             **standin_widget_kwargs,
                         )

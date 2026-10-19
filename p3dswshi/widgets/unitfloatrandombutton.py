@@ -39,7 +39,7 @@ class UnitFloatRandomButton:
 
         # widget settings
 
-        precision=1000,
+        value_range=1000,
         ndigits=4,
         name='unit float',
 
@@ -55,16 +55,20 @@ class UnitFloatRandomButton:
             more precisely, the excerpt of that line that this widget stands in
             for.
 
-        precision (integer >= 1)
+        value_range (integer >= 1)
 
-            it does - not - represent the number of decimal places of
-            the given float (that would be the "ndigits" parameter;
+            it represents how many equal steps are needed for 0.0 to reach
+            1.0;
 
-            instead, it represents how many possible values this button can
-            generate, which is actually the precision plus one; this is so
-            because we actually obtain floats by generating random integers
-            with random.randint(0, precision), then dividing the value by
-            the precision;
+            for instance, if only one step is needed (value_range=1), then
+            the only values possible are 0.0 and 1.0, because we can only
+            take 1 step from 0.0 to reach 1.0; if value_range=10, though,
+            there are 10 steps, so possible values are 0.0, 0.1, 0.2 and so
+            on until 1.0;
+
+            we use this measure because we actually obtain floats by generating
+            random integers with random.randint(0, value_range), then dividing
+            the value by the value_range;
 
             we do it like that because random.random() does not includes
             1.0 in the possible return values and random.uniform()
@@ -82,11 +86,20 @@ class UnitFloatRandomButton:
         """
 
         self.glsl_line = glsl_line
-        self.precision = precision
+        self.value_range = value_range
         self.ndigits = ndigits
         self.name = name
 
-        self.value = self.glsl_line.get_value()
+        self.value = (
+
+            float(
+
+                SYNTAX_COLORS_MANAGER
+                .remove_highlighting(self.glsl_line.get_value())
+
+            )
+
+        )
 
         self.build_visuals()
 
@@ -161,11 +174,11 @@ class UnitFloatRandomButton:
 
         ###
 
-        value_osct = (
+        value_osct = self.value_osct = (
 
             OnscreenText(
                 parent=np,
-                text=str(self.value),
+                text=SYNTAX_COLORS_MANAGER.wrap_float(str(self.value)),
                 font=FIXED_WIDTH_FONT,
                 scale=20,
                 pos=(0, -0), # bottomleft
@@ -177,8 +190,6 @@ class UnitFloatRandomButton:
         )
 
         pms.append(NodePath2DPosManager(value_osct))
-
-        self.value_osct = value_osct
 
         ###
 
@@ -262,7 +273,7 @@ class UnitFloatRandomButton:
             value = (
 
                 round(
-                    randint(0, self.precision) / self.precision,
+                    randint(0, self.value_range) / self.value_range,
                     self.ndigits,
                 )
 
@@ -274,3 +285,4 @@ class UnitFloatRandomButton:
             self.value_osct.setText(new_text)
 
             self.glsl_line.set_value(self.value)
+
