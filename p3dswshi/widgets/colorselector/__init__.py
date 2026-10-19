@@ -314,9 +314,11 @@ class ColorSelector:
             )
 
 
-        self.value_map[cpkey] = value
-        self.osct_map[cpkey][0].setText(str(round(value, 3)))
-        self.update_stored_value()
+        if value != self.value_map[cpkey]:
+
+            self.value_map[cpkey] = value
+            self.osct_map[cpkey][0].setText(str(round(value, 3)))
+            self.update_stored_value()
 
     def on_mouse_release(self, mouse_pos):
         self.active_component = None
