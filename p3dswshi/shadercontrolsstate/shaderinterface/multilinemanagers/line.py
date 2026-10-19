@@ -41,19 +41,6 @@ SPACE_OR_TAB = frozenset(' \t')
 
 is_space_or_tab = lambda c: c in SPACE_OR_TAB
 
-def remove_highlighting(text):
-
-    text = text.replace('\2', '')
-
-    while '\1' in text:
-
-        istart = text.index('\1')
-        iend = text.index('\1', istart+1)
-
-        text = text[:istart] + text[iend+1:]
-
-    return text
-
 
 class SingleLine:
     """Container/manager for single line of text measured in pixels."""

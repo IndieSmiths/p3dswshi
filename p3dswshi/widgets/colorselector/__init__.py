@@ -1,5 +1,8 @@
 """Facility for widget to pick color."""
 
+### standard library import
+from colorsys import rgb_to_hls, hls_to_rgb
+
 ### third-party imports
 
 from direct.gui.OnscreenText import OnscreenText
@@ -81,6 +84,44 @@ class ColorSelector:
         self.active_component = None
 
         self.value = self.glsl_line.get_value()
+
+        rgb = self.get_floats_from_value()
+
+        self.value_map = {
+
+            component_key: value
+
+            for component_key, value in zip(
+
+                (
+                    'red',
+                    'green',
+                    'blue',
+                ),
+
+                rgb,
+            )
+
+        }
+
+        hls = rgb_to_hls(*rgb)
+
+        self.value_map.update(
+
+            (component_key, value)
+
+            for component_key, value in zip(
+
+                (
+                    'hue',
+                    'lightness',
+                    'saturation',
+                ),
+
+                rgb,
+            )
+
+        )
 
         self.build_visuals()
 
@@ -177,6 +218,9 @@ class ColorSelector:
             )
 
         ###
+        self.update_all_sliders_with_value()
+
+        ###
         self.pm = NodePath2DPosManager(self.np)
 
     def on_mouse_click(self, mouse_pos):
@@ -189,14 +233,14 @@ class ColorSelector:
 
                 self.active_component = component_key
 
-                self.update_value(component_key, slider_pm, mouse_x)
+                self.update_component_value(component_key, slider_pm, mouse_x)
 
                 base.taskMgr.add(
-                    self.watch_mouse,
-                    "Watch mouse (color selector)"
+                    self.watch_mouse_on_slider,
+                    "Watch mouse on slider (color selector)"
                 )
 
-    def watch_mouse(self, task):
+    def watch_mouse_on_slider(self, task):
 
         ### if mouse is out of screen, task is done
         ###
@@ -227,10 +271,15 @@ class ColorSelector:
         ### otherwise, we update the value based on mouse position
         ### and the task goes on
 
-        self.update_value(self.active_component, slider_pm, mouse_pos[0])
+        self.update_component_value(
+            self.active_component,
+            slider_pm,
+            mouse_pos[0]
+        )
+
         return task.cont
 
-    def update_value(self, cpkey, slider_pm, mouse_x):
+    def update_component_value(self, cpkey, slider_pm, mouse_x):
 
         left_boundary = slider_pm.left + 21
         right_boundary = slider_pm.right - 21
@@ -264,7 +313,92 @@ class ColorSelector:
                 slider_pm.centery,
             )
 
+
+        self.value_map[cpkey] = value
         self.osct_map[cpkey][0].setText(str(round(value, 3)))
+        self.update_stored_value()
 
     def on_mouse_release(self, mouse_pos):
         self.active_component = None
+
+    def update_all_sliders_with_value(self):
+
+        h, l, s = rgb_to_hls(*self.get_floats_from_value())
+
+        smap = self.slider_map
+        nmap = self.needle_map
+        omap = self.osct_map
+
+        for component_key, value in (
+            ('hue', h),
+            ('lightness', l),
+            ('saturation', s),
+        ):
+
+            slider_pm = smap[component_key][1]
+            needle_pm = nmap[component_key][1]
+
+            left_boundary = slider_pm.left + 21
+
+            offset = round(value * 360)
+
+            x = left_boundary + offset
+
+            needle_pm.midbottom = (
+                x,
+                slider_pm.centery,
+            )
+
+            omap[component_key][0].setText(str(round(value, 3)))
+
+    def get_floats_from_value(self):
+
+        return (
+
+            tuple(
+
+                map(
+                    float,
+
+                    (
+                        SYNTAX_COLORS_MANAGER.remove_highlighting(self.value)
+                    ).split(', ')
+                )
+
+            )
+
+        )
+
+    def update_stored_value(self):
+
+        vmap = self.value_map
+
+        hls = tuple(
+            vmap[cpkey]
+            for cpkey in ('hue', 'lightness', 'saturation')
+        )
+
+        rgb = hls_to_rgb(*hls)
+
+        self.value = ', '.join(
+
+            map(
+
+                SYNTAX_COLORS_MANAGER.wrap_float,
+
+                map(
+
+                    str,
+
+                    (
+                        round(i, 3)
+                        for i in rgb
+                    ),
+
+                ),
+
+            )
+
+        )
+
+        self.glsl_line.set_value(self.value)

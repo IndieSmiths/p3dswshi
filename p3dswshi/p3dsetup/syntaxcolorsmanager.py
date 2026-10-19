@@ -1,7 +1,5 @@
 """Facility with manager for text properties used for syntax highlighting."""
 
-
-
 ### third-party imports
 
 from panda3d.core import (
@@ -110,3 +108,18 @@ class SyntaxColorsManager():
 
     def wrap_float(self, text):
         return f"\1mf\1{text}\2"
+
+
+    @staticmethod
+    def remove_highlighting(text):
+
+        text = text.replace('\2', '')
+
+        while '\1' in text:
+
+            istart = text.index('\1')
+            iend = text.index('\1', istart+1)
+
+            text = text[:istart] + text[iend+1:]
+
+        return text
