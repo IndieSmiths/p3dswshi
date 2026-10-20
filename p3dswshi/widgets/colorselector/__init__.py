@@ -1,7 +1,11 @@
 """Facility for widget to pick color."""
 
-### standard library import
+### standard library imports
+
 from colorsys import rgb_to_hls, hls_to_rgb
+
+from ast import literal_eval
+
 
 ### third-party imports
 
@@ -83,9 +87,13 @@ class ColorSelector:
 
         self.active_component = None
 
-        self.value = self.glsl_line.get_value()
+        slice_text = (
+            SYNTAX_COLORS_MANAGER.remove_highlighting(
+                self.glsl_line.get_slice_text()
+            )
+        )
 
-        rgb = self.get_floats_from_value()
+        self.value = literal_eval(f"({slice_text})")
 
         self.value_map = {
 
@@ -99,12 +107,12 @@ class ColorSelector:
                     'blue',
                 ),
 
-                rgb,
+                self.value,
             )
 
         }
 
-        hls = rgb_to_hls(*rgb)
+        hls = rgb_to_hls(*self.value)
 
         self.value_map.update(
 
@@ -118,7 +126,7 @@ class ColorSelector:
                     'saturation',
                 ),
 
-                rgb,
+                hls,
             )
 
         )
@@ -290,34 +298,29 @@ class ColorSelector:
 
             value = 0.
 
-            needle_pm.midbottom = (
-                left_boundary,
-                slider_pm.centery,
-            )
+            needle_pm.centerx = left_boundary
 
         elif mouse_x >= right_boundary:
 
             value = 1.
 
-            needle_pm.midbottom = (
-                right_boundary,
-                slider_pm.centery,
-            )
+            needle_pm.centerx = right_boundary
 
         else:
 
             value = (mouse_x - left_boundary) / 360
 
-            needle_pm.midbottom = (
-                mouse_x,
-                slider_pm.centery,
-            )
+            needle_pm.centerx = mouse_x
 
 
         if value != self.value_map[cpkey]:
 
             self.value_map[cpkey] = value
-            self.osct_map[cpkey][0].setText(str(round(value, 3)))
+            self.osct_map[cpkey][0].setText(
+                SYNTAX_COLORS_MANAGER.wrap_float(
+                    str(round(value, 3))
+                )
+            )
             self.update_stored_value()
 
     def on_mouse_release(self, mouse_pos):
@@ -325,7 +328,7 @@ class ColorSelector:
 
     def update_all_sliders_with_value(self):
 
-        h, l, s = rgb_to_hls(*self.get_floats_from_value())
+        h, l, s = rgb_to_hls(*self.value)
 
         smap = self.slider_map
         nmap = self.needle_map
@@ -346,30 +349,15 @@ class ColorSelector:
 
             x = left_boundary + offset
 
-            needle_pm.midbottom = (
-                x,
-                slider_pm.centery,
-            )
+            needle_pm.centerx = x
 
-            omap[component_key][0].setText(str(round(value, 3)))
+            omap[component_key][0].setText(
 
-    def get_floats_from_value(self):
-
-        return (
-
-            tuple(
-
-                map(
-                    float,
-
-                    (
-                        SYNTAX_COLORS_MANAGER.remove_highlighting(self.value)
-                    ).split(', ')
+                SYNTAX_COLORS_MANAGER.wrap_float(
+                    str(round(value, 3))
                 )
 
             )
-
-        )
 
     def update_stored_value(self):
 
@@ -380,27 +368,13 @@ class ColorSelector:
             for cpkey in ('hue', 'lightness', 'saturation')
         )
 
-        rgb = hls_to_rgb(*hls)
+        self.value = hls_to_rgb(*hls)
 
-        self.value = ', '.join(
+        slice_text = ', '.join(
 
-            map(
-
-                SYNTAX_COLORS_MANAGER.wrap_float,
-
-                map(
-
-                    str,
-
-                    (
-                        round(i, 3)
-                        for i in rgb
-                    ),
-
-                ),
-
-            )
+            SYNTAX_COLORS_MANAGER.wrap_float(str(round(i, 3)))
+            for i in self.value
 
         )
 
-        self.glsl_line.set_value(self.value)
+        self.glsl_line.set_slice_text(slice_text)

@@ -311,7 +311,7 @@ class SingleLine:
             if offset_sum:
                 move_leaf_nodes(child, offset_sum, 0)
 
-        ###
+    def position_widget(self):
 
         if hasattr(self, 'widget'):
 
@@ -336,10 +336,10 @@ class SingleLine:
         if self.widget.pm.collidepoint(*mouse_pos):
             self.widget.on_mouse_release(mouse_pos)
 
-    def get_value(self):
+    def get_slice_text(self):
         return self.value_osct.getText()
 
-    def set_value(self, new_value):
+    def set_slice_text(self, new_value):
 
         new_text = SYNTAX_COLORS_MANAGER.wrap_float(str(new_value))
         self.value_osct.setText(str(new_text))
@@ -431,6 +431,9 @@ class MultilineComment:
 
         for line in self.lines:
             line.check_indentation()
+
+    def position_widget(self):
+        pass
 
     def on_mouse_click(self, mouse_pos):
 

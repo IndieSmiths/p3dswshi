@@ -114,7 +114,7 @@ class UnitFloatSlider:
             float(
 
                 SYNTAX_COLORS_MANAGER
-                .remove_highlighting(self.glsl_line.get_value())
+                .remove_highlighting(self.glsl_line.get_slice_text())
 
             )
 
@@ -287,28 +287,19 @@ class UnitFloatSlider:
 
             value = 0.
 
-            indi_pm.center = (
-                left_boundary,
-                onode_pm.centery,
-            )
+            indi_pm.centerx = left_boundary
 
         elif mouse_x >= right_boundary:
 
             value = 1.
 
-            indi_pm.center = (
-                right_boundary,
-                onode_pm.centery,
-            )
+            indi_pm.centerx = right_boundary
 
         else:
 
             value = (mouse_x - left_boundary) / self.value_range
 
-            indi_pm.center = (
-                mouse_x,
-                onode_pm.centery,
-            )
+            indi_pm.centerx = mouse_x
 
 
         value = round(value, self.ndigits)
@@ -320,7 +311,7 @@ class UnitFloatSlider:
             new_text = SYNTAX_COLORS_MANAGER.wrap_float(str(value))
             self.value_osct.setText(new_text)
 
-            self.glsl_line.set_value(self.value)
+            self.glsl_line.set_slice_text(self.value)
 
     def on_mouse_release(self, mouse_pos):
         self.is_tracking_mouse = False
@@ -334,10 +325,7 @@ class UnitFloatSlider:
 
         x = left_boundary + offset
 
-        self.indi_pm.center = (
-            x,
-            self.onode_pm.centery,
-        )
+        self.indi_pm.centerx = x
 
         self.value_osct.setText(
             SYNTAX_COLORS_MANAGER.wrap_float(str(self.value))

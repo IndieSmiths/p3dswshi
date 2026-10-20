@@ -95,7 +95,7 @@ class UnitFloatRandomButton:
             float(
 
                 SYNTAX_COLORS_MANAGER
-                .remove_highlighting(self.glsl_line.get_value())
+                .remove_highlighting(self.glsl_line.get_slice_text())
 
             )
 
@@ -284,5 +284,5 @@ class UnitFloatRandomButton:
             new_text = SYNTAX_COLORS_MANAGER.wrap_float(str(value))
             self.value_osct.setText(new_text)
 
-            self.glsl_line.set_value(self.value)
+            self.glsl_line.set_slice_text(new_text)
 

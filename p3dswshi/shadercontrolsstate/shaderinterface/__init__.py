@@ -66,7 +66,9 @@ class StandinWidgetsShaderInterface:
         ]
 
         for mmgr in self.multilines_managers:
+
             mmgr.check_indentation()
+            mmgr.position_widget()
 
         mmgrs_pms = self.mmgrs_pms = [mmgr.pm for mmgr in self.multilines_managers]
 
