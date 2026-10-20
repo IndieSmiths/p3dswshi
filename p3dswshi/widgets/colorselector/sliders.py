@@ -20,12 +20,19 @@ from ...pnmdraw import draw_border
 
 
 
+VALUE_RANGE = 360
+HEIGHT = 32
+LEFT_PADDING = 80
+RIGHT_PADDING = 80
+BORDER_WIDTH = 1
+
+
 def _get_hue_slider_pnm_image():
 
     ### make actual slider
 
-    width = 362
-    height = 25
+    width = VALUE_RANGE + (BORDER_WIDTH * 2)
+    height = 32
 
     img = PNMImage(width, height)
 
@@ -34,9 +41,17 @@ def _get_hue_slider_pnm_image():
     lightness = 0.5
     saturation = 1.0
 
-    for x in range(1, width):
+    start = BORDER_WIDTH
 
-        hue_degree = x-1
+    stop = (
+        width
+        - BORDER_WIDTH
+        + 1 # we add 1 because range()'s "stop" argument is non-inclusive
+    )
+
+    for x in range(start, stop):
+
+        hue_degree = x-BORDER_WIDTH
         hue = hue_degree / 360
 
         r, g, b = hls_to_rgb(hue, lightness, saturation)
@@ -49,12 +64,11 @@ def _get_hue_slider_pnm_image():
 
     ### expand horizontally for extra padding
 
-    left_padding = right_padding = 20
     bottom_padding = top_padding = 0
 
     img.expandBorder(
-        left_padding,
-        right_padding,
+        LEFT_PADDING,
+        RIGHT_PADDING,
         bottom_padding,
         top_padding,
         LVecBase4f(*SYNTAX_COLORS_MANAGER.bg_color, 1.)
@@ -70,8 +84,8 @@ def _get_lightness_slider_pnm_image():
 
     ### make actual slider
 
-    width = 362
-    height = 25
+    width = VALUE_RANGE + (BORDER_WIDTH * 2)
+    height = 32
 
     img = PNMImage(width, height)
 
@@ -80,9 +94,17 @@ def _get_lightness_slider_pnm_image():
     hue = 0.0
     saturation = 0.0
 
-    for x in range(1, width):
+    start = BORDER_WIDTH
 
-        lightness = (x-1) / 360
+    stop = (
+        width
+        - BORDER_WIDTH
+        + 1 # we add 1 because range()'s "stop" argument is non-inclusive
+    )
+
+    for x in range(start, stop):
+
+        lightness = (x-BORDER_WIDTH) / 360
         r, g, b = hls_to_rgb(hue, lightness, saturation)
 
         for y in range(height):
@@ -93,12 +115,11 @@ def _get_lightness_slider_pnm_image():
 
     ### expand horizontally for extra padding
 
-    left_padding = right_padding = 20
     bottom_padding = top_padding = 0
 
     img.expandBorder(
-        left_padding,
-        right_padding,
+        LEFT_PADDING,
+        RIGHT_PADDING,
         bottom_padding,
         top_padding,
         LVecBase4f(*SYNTAX_COLORS_MANAGER.bg_color, 1.)
@@ -115,8 +136,8 @@ def _get_saturation_slider_pnm_image():
 
     ### make actual slider
 
-    width = 362
-    height = 25
+    width = VALUE_RANGE + (BORDER_WIDTH * 2)
+    height = 32
 
     img = PNMImage(width, height)
 
@@ -124,9 +145,17 @@ def _get_saturation_slider_pnm_image():
 
     hue = 0.0
 
-    for x in range(1, width):
+    start = BORDER_WIDTH
 
-        saturation = (x-1) / 360
+    stop = (
+        width
+        - BORDER_WIDTH
+        + 1 # we add 1 because range()'s "stop" argument is non-inclusive
+    )
+
+    for x in range(start, stop):
+
+        saturation = (x-BORDER_WIDTH) / 360
         lightness = 1 - (saturation / 2)
 
         r, g, b = hls_to_rgb(hue, lightness, saturation)
@@ -140,12 +169,11 @@ def _get_saturation_slider_pnm_image():
 
     ### expand horizontally for extra padding
 
-    left_padding = right_padding = 20
     bottom_padding = top_padding = 0
 
     img.expandBorder(
-        left_padding,
-        right_padding,
+        LEFT_PADDING,
+        RIGHT_PADDING,
         bottom_padding,
         top_padding,
         LVecBase4f(*SYNTAX_COLORS_MANAGER.bg_color, 1.)

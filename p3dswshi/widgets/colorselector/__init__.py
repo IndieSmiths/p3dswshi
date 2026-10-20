@@ -26,6 +26,10 @@ from ...p3dsetup import (
 from ...pixel2dutils.nodepathpositioning import NodePath2DPosManager
 
 from .sliders import (
+    VALUE_RANGE,
+    LEFT_PADDING,
+    RIGHT_PADDING,
+    BORDER_WIDTH,
     hue_slider_maker,
     lightness_slider_maker,
     saturation_slider_maker,
@@ -214,7 +218,7 @@ class ColorSelector:
             needle_pm.midbottom = slider_pm.center
 
             value_osct_pm.midleft = (
-                slider_pm.right + 10,
+                slider_pm.right - RIGHT_PADDING + 15,
                 slider_pm.centery,
             )
 
@@ -289,8 +293,8 @@ class ColorSelector:
 
     def update_component_value(self, cpkey, slider_pm, mouse_x):
 
-        left_boundary = slider_pm.left + 21
-        right_boundary = slider_pm.right - 21
+        left_boundary = slider_pm.left + LEFT_PADDING + BORDER_WIDTH
+        right_boundary = slider_pm.right - (RIGHT_PADDING + BORDER_WIDTH)
 
         _, needle_pm = self.needle_map[cpkey] 
 
@@ -308,7 +312,7 @@ class ColorSelector:
 
         else:
 
-            value = (mouse_x - left_boundary) / 360
+            value = (mouse_x - left_boundary) / VALUE_RANGE
 
             needle_pm.centerx = mouse_x
 
@@ -343,9 +347,9 @@ class ColorSelector:
             slider_pm = smap[component_key][1]
             needle_pm = nmap[component_key][1]
 
-            left_boundary = slider_pm.left + 21
+            left_boundary = slider_pm.left + LEFT_PADDING + BORDER_WIDTH
 
-            offset = round(value * 360)
+            offset = round(value * VALUE_RANGE)
 
             x = left_boundary + offset
 
