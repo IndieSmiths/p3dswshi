@@ -4,7 +4,13 @@
 
 from direct.gui.OnscreenText import OnscreenText
 
-from panda3d.core import CardMaker, TextNode, GeomNode
+from panda3d.core import (
+    CardMaker,
+    PNMImage,
+    TextNode,
+    GeomNode,
+    LVecBase4f,
+)
 
 
 ### local imports
@@ -16,7 +22,10 @@ from ..p3dsetup import (
     SYNTAX_COLORS_MANAGER,
 )
 
+from ..pixel2dutils.nodepathmaker import NODEPATH_MAKER_MAP
 from ..pixel2dutils.nodepathpositioning import NodePath2DPosManager
+
+from ..pnmdraw import draw_border
 
 from ..factorydict import FactoryDict
 
@@ -28,24 +37,63 @@ _cm = CardMaker("unit float slider card maker")
 
 _cm.setFrame(0, 7, -7, 0)
 
-
 _indicator_geom = _cm.generate().modifyGeom(0)
 
 
-def _get_geoms(value_range):
+HEIGHT = 32
+LEFT_PADDING_OUTER = 80
+LEFT_PADDING_INNER = 20
+RIGHT_PADDING_OUTER = 80
+RIGHT_PADDING_INNER = 20
+BORDER_WIDTH = 1
 
-    _cm.setFrame(0, value_range+1, -3, 0)
 
-    inner_geom = _cm.generate().modifyGeom(0)
+def _value_range_to_nodepath_maker(value_range):
 
-    _cm.setFrame(0, value_range+41, -25, 0)
+    ### make actual slider
 
-    outer_geom = _cm.generate().modifyGeom(0)
+    thin_height = 3
 
-    return outer_geom, inner_geom
+    thin_line_img = PNMImage(value_range, thin_height)
+    thin_line_img.fill(.6)
 
-_VALUE_RANGE_TO_GEOMS_MAP = FactoryDict(_get_geoms)
+    width = (
+        LEFT_PADDING_INNER
+        + value_range
+        + RIGHT_PADDING_INNER
+        + (BORDER_WIDTH * 2)
+    )
 
+    img = PNMImage(width, HEIGHT)
+    img.fill(.9)
+
+    x_to = LEFT_PADDING_INNER + BORDER_WIDTH
+    y_to = (HEIGHT // 2) - (thin_height // 2)
+
+    x_from = 0
+    y_from = 0
+
+    img.copySubImage(thin_line_img, x_to, y_to, x_from, y_from)
+
+    draw_border(img, (.0, .0, .0))
+
+    ### expand horizontally for extra padding
+
+    bottom_padding = top_padding = 0
+
+    img.expandBorder(
+        LEFT_PADDING_OUTER,
+        RIGHT_PADDING_OUTER,
+        bottom_padding,
+        top_padding,
+        LVecBase4f(*SYNTAX_COLORS_MANAGER.bg_color, 1.)
+    )
+
+    ###
+    return NODEPATH_MAKER_MAP[img]
+
+
+SLIDER_MAKER_MAP = FactoryDict(_value_range_to_nodepath_maker)
 
 
 ### class definition
@@ -154,28 +202,18 @@ class UnitFloatSlider:
 
         ###
 
-        outer_geom, inner_geom = _VALUE_RANGE_TO_GEOMS_MAP[self.value_range]
+        np_maker = SLIDER_MAKER_MAP[self.value_range]
 
-        cls_name = self.__class__.__name__
+        slider_np = np_maker.attach_new_node_to_parent(np)
 
-        onode = GeomNode(f"{cls_name}.outer_geom")
-        onode.addGeom(outer_geom)
+        slider_pm = self.slider_pm = NodePath2DPosManager(slider_np)
 
-        inode = GeomNode(f"{cls_name}.inner_geom")
-        inode.addGeom(inner_geom)
-
-        onode_np = np.attachNewNode(onode)
-        onode_pm = self.onode_pm = NodePath2DPosManager(onode_np)
-
-        onode_pm.topleft = (
+        slider_pm.topleft = (
             title_pm.left,
             title_pm.bottom - 10,
         )
 
-        inode_np = np.attachNewNode(inode)
-        inode_pm = NodePath2DPosManager(inode_np)
-
-        inode_pm.center = onode_pm.center
+        cls_name = self.__class__.__name__
 
         indi_geom = GeomNode(f"{cls_name}.indicator_geom")
         indi_geom.addGeom(_indicator_geom)
@@ -184,12 +222,18 @@ class UnitFloatSlider:
         indi_pm = self.indi_pm = NodePath2DPosManager(indi_np)
 
         indi_pm.center = (
-            inode_pm.left,
-            inode_pm.centery,
+
+            (
+                slider_pm.left
+                + LEFT_PADDING_OUTER
+                + LEFT_PADDING_INNER
+                + BORDER_WIDTH
+            ),
+
+            slider_pm.centery,
+
         )
 
-        onode_np.setColor(.9, .9, .9, 1.)
-        inode_np.setColor(.6, .6, .6, 1.)
         indi_np.setColor(.2, .2, .2, 1.)
 
         value_osct = self.value_osct = (
@@ -210,15 +254,14 @@ class UnitFloatSlider:
         value_osct_pm = NodePath2DPosManager(value_osct)
 
         value_osct_pm.midleft = (
-            onode_pm.right + 10,
-            onode_pm.centery,
+            slider_pm.right - RIGHT_PADDING_OUTER + 10,
+            slider_pm.centery,
         )
 
         pms.extend((
 
             title_pm,
-            onode_pm,
-            inode_pm,
+            slider_pm,
             indi_pm,
             value_osct_pm,
 
@@ -232,7 +275,7 @@ class UnitFloatSlider:
 
     def on_mouse_click(self, mouse_pos):
 
-        if self.onode_pm.collidepoint(*mouse_pos):
+        if self.slider_pm.collidepoint(*mouse_pos):
 
             self.is_tracking_mouse = True
 
@@ -262,7 +305,7 @@ class UnitFloatSlider:
         ###
         ### disable flag before removing task
 
-        if not self.onode_pm.collidepoint(*mouse_pos):
+        if not self.slider_pm.collidepoint(*mouse_pos):
 
             self.is_tracking_mouse = False
             return task.done
@@ -276,10 +319,23 @@ class UnitFloatSlider:
 
     def update_value(self, mouse_x):
 
-        onode_pm = self.onode_pm
+        slider_pm = self.slider_pm
 
-        left_boundary = onode_pm.left + 21
-        right_boundary = onode_pm.right - 21
+        left_boundary = (
+            slider_pm.left
+            + LEFT_PADDING_OUTER
+            + LEFT_PADDING_INNER
+            + BORDER_WIDTH
+        )
+
+        right_boundary = (
+            slider_pm.right
+            - (
+                RIGHT_PADDING_OUTER
+                + RIGHT_PADDING_INNER
+                + BORDER_WIDTH
+            )
+        )
 
         indi_pm = self.indi_pm
 
@@ -320,7 +376,13 @@ class UnitFloatSlider:
 
         value = self.value
 
-        left_boundary = self.onode_pm.left + 21
+        left_boundary = (
+            self.slider_pm.left
+            + LEFT_PADDING_OUTER
+            + LEFT_PADDING_INNER
+            + BORDER_WIDTH
+        )
+
         offset = round(value * self.value_range)
 
         x = left_boundary + offset
