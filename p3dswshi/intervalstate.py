@@ -17,7 +17,7 @@ class IntervalState:
 
     def update(self):
 
-        if self.interval.isStopped():
+        if not self.interval.isPlaying():
             REFS.next_state = self.fallback_state
 
     def exit(self):
