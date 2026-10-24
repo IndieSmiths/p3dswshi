@@ -2,7 +2,7 @@
 
 ### local imports
 
-from ..config import REFS, SHADERS_DIR
+from ..config import REFS, EXAMPLES_DIR
 
 from ..p3dsetup import (
     base,
@@ -27,6 +27,8 @@ class ShaderControlsState:
 
         self.next_state = None
 
+        vignette_example_dir = EXAMPLES_DIR / 'vignette' 
+
         swshi_map = self.swshi_map = {
 
             key_name: (
@@ -37,7 +39,7 @@ class ShaderControlsState:
                     shader_text=(
 
                         (
-                            SHADERS_DIR / f'{key_name}.{key_name}'
+                            vignette_example_dir / f'{key_name}.{key_name}'
                         ).read_text(encoding='utf-8')
 
                     ),
@@ -104,6 +106,13 @@ class ShaderControlsState:
             'mouse1': self.on_mouse_click,
 
         }
+
+        ###
+
+        REFS.viz_manager.set_shader(
+            vertex=swshi_map['vert'].get_shader_text(),
+            fragment=swshi_map['frag'].get_shader_text(),
+        )
 
     def hide_swshis(self):
 

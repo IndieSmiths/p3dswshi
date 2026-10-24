@@ -79,6 +79,9 @@ class StandinWidgetsShaderInterface:
             offset_pos_by=(0, -10),
         )
 
+    def get_shader_text(self):
+        """Gather and return shader text from each line."""
+
     def on_mouse_click(self, mouse_pos):
 
         x, y = mouse_pos

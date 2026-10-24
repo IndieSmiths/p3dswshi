@@ -1,6 +1,9 @@
 """Facility with 3D level editor."""
 
-### standard library import
+### standard library imports
+
+from runpy import run_path
+
 from functools import partial
 
 
@@ -12,7 +15,7 @@ from direct.task import Task
 
 from .p3dsetup import base
 
-from .config import REFS
+from .config import REFS, EXAMPLES_DIR
 
 from .shadercontrolsstate import ShaderControlsState
 from .viznavigationstate import VisualizationNavigationState
@@ -21,6 +24,18 @@ from .intervalstate import IntervalState
 
 
 def run():
+
+    ### instantiate and reference the viz manager
+
+    VizManager = (
+
+        run_path(
+            str(EXAMPLES_DIR / 'vignette' / 'vizmanager.py')
+        )['VizManager']
+
+    )
+
+    REFS.viz_manager = VizManager()
 
     ### instantiate and store states
 
