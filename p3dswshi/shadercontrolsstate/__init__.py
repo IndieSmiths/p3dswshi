@@ -108,10 +108,13 @@ class ShaderControlsState:
         }
 
         ###
+        self.update_shader_visualization()
+
+    def update_shader_visualization(self):
 
         REFS.viz_manager.set_shader(
-            vertex=swshi_map['vert'].get_shader_text(),
-            fragment=swshi_map['frag'].get_shader_text(),
+            vert_text=self.swshi_map['vert'].get_shader_text(),
+            frag_text=self.swshi_map['frag'].get_shader_text(),
         )
 
     def hide_swshis(self):

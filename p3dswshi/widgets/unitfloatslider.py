@@ -65,6 +65,7 @@ def _value_range_to_nodepath_maker(value_range):
     )
 
     img = PNMImage(width, HEIGHT)
+    img.alphaFill(1.)
     img.fill(.9)
 
     x_to = LEFT_PADDING_INNER + BORDER_WIDTH
@@ -86,7 +87,7 @@ def _value_range_to_nodepath_maker(value_range):
         RIGHT_PADDING_OUTER,
         bottom_padding,
         top_padding,
-        LVecBase4f(*SYNTAX_COLORS_MANAGER.bg_color, 1.)
+        LVecBase4f(0.)
     )
 
     ###
@@ -365,9 +366,10 @@ class UnitFloatSlider:
             self.value = value
 
             new_text = SYNTAX_COLORS_MANAGER.wrap_float(str(value))
+
             self.value_osct.setText(new_text)
 
-            self.glsl_line.set_slice_text(self.value)
+            self.glsl_line.set_slice_text(new_text)
 
     def on_mouse_release(self, mouse_pos):
         self.is_tracking_mouse = False

@@ -1,7 +1,7 @@
 """Facility for single line container/manager."""
 
 ### standard library imports
-from itertools import islice, takewhile
+from itertools import chain, islice, takewhile
 
 
 ### third-party imports
@@ -128,6 +128,8 @@ class SingleLine:
 
                 ) = line_info
 
+                self.text = ''.join(text_slices)
+
                 ###
 
                 lineno = str(line_index+1).rjust(max_digits, '0')
@@ -139,8 +141,6 @@ class SingleLine:
                 ###
 
                 self.text_slices = text_slices
-
-                self.text = ''.join(text_slices)
 
                 self.standin_slice_index = standin_slice_index
 
@@ -339,10 +339,9 @@ class SingleLine:
     def get_slice_text(self):
         return self.value_osct.getText()
 
-    def set_slice_text(self, new_value):
+    def set_slice_text(self, new_text):
 
-        new_text = SYNTAX_COLORS_MANAGER.wrap_float(str(new_value))
-        self.value_osct.setText(str(new_text))
+        self.value_osct.setText(new_text)
 
         align_relative_to_each_other(
             self.slice_pms,
@@ -352,6 +351,31 @@ class SingleLine:
         )
 
         self.check_indentation()
+
+        ### update stored slice and text
+
+        text_slices = self.text_slices
+        standin_slice_index = self.standin_slice_index
+
+        text_slices[standin_slice_index] = new_text
+
+        self.text = (
+
+            # second slice minus the first character, since it
+            # is a space character used to separate the line number
+            # (on the first slice) and the text on this second slice
+            text_slices[1][1:]
+
+            # plus the remaining slices concatenated
+            + ''.join(text_slices[2:])
+
+        )
+
+        ### update shader
+        REFS.states.shader_controls.update_shader_visualization()
+
+    def get_shader_text(self):
+        return (SYNTAX_COLORS_MANAGER.remove_highlighting(self.text),)
 
 
 class MultilineComment:
@@ -536,3 +560,11 @@ class MultilineComment:
 
         interval_state.prepare(interval=parallel, fallback_state=REFS.state)
         REFS.next_state = interval_state
+
+    def get_shader_text(self):
+
+        return chain.from_iterable(
+            line.get_shader_text()
+            for line in self.lines
+        )
+

@@ -1,5 +1,9 @@
 """Facility with manager/container for multiline text."""
 
+### standard library import
+from itertools import chain
+
+
 ### local imports
 
 from ...pixel2dutils.nodepathpositioning import (
@@ -80,7 +84,18 @@ class StandinWidgetsShaderInterface:
         )
 
     def get_shader_text(self):
-        """Gather and return shader text from each line."""
+        """Gather and return shader text from each multiline_managers."""
+
+        return '\n'.join(
+
+            chain.from_iterable(
+
+                mmgr.get_shader_text()
+                for mmgr in self.multilines_managers
+
+            )
+
+        )
 
     def on_mouse_click(self, mouse_pos):
 

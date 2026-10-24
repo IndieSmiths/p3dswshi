@@ -12,8 +12,6 @@ from panda3d.core import PNMImage, LVecBase4f
 
 ### local imports
 
-from ...p3dsetup import SYNTAX_COLORS_MANAGER
-
 from ...pixel2dutils.nodepathmaker import NODEPATH_MAKER_MAP
 
 from ...pnmdraw import draw_border
@@ -35,6 +33,7 @@ def _get_hue_slider_pnm_image():
     height = 32
 
     img = PNMImage(width, height)
+    img.alphaFill(1.)
 
     set_xel = img.setXel
 
@@ -71,7 +70,7 @@ def _get_hue_slider_pnm_image():
         RIGHT_PADDING,
         bottom_padding,
         top_padding,
-        LVecBase4f(*SYNTAX_COLORS_MANAGER.bg_color, 1.)
+        LVecBase4f(0.)
     )
 
     ###
@@ -88,6 +87,7 @@ def _get_lightness_slider_pnm_image():
     height = 32
 
     img = PNMImage(width, height)
+    img.alphaFill(1.)
 
     set_xel = img.setXel
 
@@ -122,7 +122,7 @@ def _get_lightness_slider_pnm_image():
         RIGHT_PADDING,
         bottom_padding,
         top_padding,
-        LVecBase4f(*SYNTAX_COLORS_MANAGER.bg_color, 1.)
+        LVecBase4f(0.)
     )
 
     ###
@@ -140,6 +140,7 @@ def _get_saturation_slider_pnm_image():
     height = 32
 
     img = PNMImage(width, height)
+    img.alphaFill(1.)
 
     set_xel = img.setXel
 
@@ -176,7 +177,7 @@ def _get_saturation_slider_pnm_image():
         RIGHT_PADDING,
         bottom_padding,
         top_padding,
-        LVecBase4f(*SYNTAX_COLORS_MANAGER.bg_color, 1.)
+        LVecBase4f(1., 1., 1., 0.)
     )
 
     ###

@@ -74,11 +74,10 @@ class VizManager:
         ### suffices
         
         _cm = CardMaker('plane')
+        _cm.setFrameFullscreenQuad()
 
-        plane = self.plane = base.render.attachNewNode(_cm.generate())
-
-        #plane.setColor(0., 0., 0., 1.)
-        base.camera.setPos(-.2, -3, .5)
+        plane = self.plane = base.render2d.attachNewNode(_cm.generate())
+        plane.setX(1)
 
         self.reset_resolution_uniform()
 
