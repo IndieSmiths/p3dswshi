@@ -25,6 +25,8 @@ from ..pixel2dutils.nodepathpositioning import (
     align_relative_to_each_other,
 )
 
+from .common import arrow_maker
+
 
 
 class UnitFloatRandomButton:
@@ -131,6 +133,8 @@ class UnitFloatRandomButton:
 
         )
 
+        title_pm = NodePath2DPosManager(title)
+
         pms.append(NodePath2DPosManager(title))
 
         random_button_np = self.random_button_np = (
@@ -201,7 +205,22 @@ class UnitFloatRandomButton:
         )
 
         ###
+
         self.pm = NodePath2DPosManager(self.np)
+
+        ###
+
+        arrow = arrow_maker.attach_new_node_to_parent(np)
+
+        arrow_pm = NodePath2DPosManager(arrow)
+
+        arrow_pm.bottomright = (
+            self.pm.left - 10,
+            title_pm.bottom,
+        )
+
+        pms.append(arrow_pm)
+
 
     def on_mouse_click(self, mouse_pos):
 

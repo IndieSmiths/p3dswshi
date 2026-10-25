@@ -35,6 +35,8 @@ from .sliders import (
     saturation_slider_maker,
 )
 
+from ..common import arrow_maker
+
 
 
 ### module level objects/constants
@@ -148,6 +150,116 @@ class ColorSelector:
 
         self.pms = pms = []
 
+        ###
+
+        smap = self.slider_map = {}
+        nmap = self.needle_map = {}
+        omap = self.osct_map = {}
+
+        topleft = (0, 0)
+
+        for component_key, label_text, slider_maker in (
+
+            ('hue', "Hue", hue_slider_maker),
+            ('lightness', "Lightness", lightness_slider_maker),
+            ('saturation', "Saturation", saturation_slider_maker),
+
+        ):
+
+            slider = slider_maker.attach_new_node_to_parent(np)
+            needle = np.attachNewNode(_needle_card.generate())
+
+            label_osct = (
+
+                OnscreenText(
+                    parent=np,
+                    text=label_text,
+                    font=FIXED_WIDTH_FONT,
+                    scale=20,
+                    pos=(0, -0), # bottomleft
+                    fg=(*SYNTAX_COLORS_MANAGER.fg_color, 1.),
+                    align=TextNode.ALeft,
+                    mayChange=False,
+                )
+
+            )
+
+            value_osct = (
+
+                OnscreenText(
+                    parent=np,
+                    text="0.000",
+                    font=FIXED_WIDTH_FONT,
+                    scale=20,
+                    pos=(0, -0), # bottomleft
+                    fg=(*SYNTAX_COLORS_MANAGER.fg_color, 1.),
+                    align=TextNode.ALeft,
+                    mayChange=True,
+                )
+
+            )
+
+            slider_pm = NodePath2DPosManager(slider)
+            needle_pm = NodePath2DPosManager(needle)
+
+            label_osct_pm = NodePath2DPosManager(label_osct)
+            value_osct_pm = NodePath2DPosManager(value_osct)
+
+            smap[component_key] = (slider, slider_pm)
+            nmap[component_key] = (needle, needle_pm)
+            omap[component_key] = (value_osct, value_osct_pm)
+
+            slider_pm.topleft = topleft
+            needle_pm.midbottom = slider_pm.center
+
+            label_osct_pm.midright = (
+                slider_pm.left + LEFT_PADDING - 15,
+                slider_pm.centery,
+            )
+
+            value_osct_pm.midleft = (
+                slider_pm.right - RIGHT_PADDING + 15,
+                slider_pm.centery,
+            )
+
+            pms.extend(
+
+                (
+                    slider_pm,
+                    needle_pm,
+                    label_osct_pm,
+                    value_osct_pm,
+                )
+
+            )
+
+            topleft = (
+                slider_pm.left,
+                slider_pm.bottom - 10,
+            )
+
+        ###
+        self.update_all_sliders_with_value()
+
+        ###
+        self.pm = NodePath2DPosManager(self.np)
+
+        ###
+
+        bottomleft = (
+            self.pm.left,
+            self.pm.top + 15,
+        )
+
+        arrow = arrow_maker.attach_new_node_to_parent(np)
+
+        arrow_pm = NodePath2DPosManager(arrow)
+        arrow_pm.bottomleft = bottomleft
+
+        pms.append(arrow_pm)
+
+        ###
+
         title_text = self.name if self.name else "color selector"
 
         title = (
@@ -167,73 +279,13 @@ class ColorSelector:
 
         title_pm = NodePath2DPosManager(title)
 
-        pms.append(title_pm)
-
-        ###
-
-        smap = self.slider_map = {}
-        nmap = self.needle_map = {}
-        omap = self.osct_map = {}
-
-        left, top = (
-            title_pm.left,
-            title_pm.bottom - 10,
+        title_pm.bottomleft = (
+            arrow_pm.right + 10,
+            arrow_pm.bottom,
         )
 
-        for component_key, slider_maker in (
-
-            ('hue', hue_slider_maker),
-            ('lightness', lightness_slider_maker),
-            ('saturation', saturation_slider_maker),
-
-        ):
-
-            slider = slider_maker.attach_new_node_to_parent(np)
-            needle = np.attachNewNode(_needle_card.generate())
-
-            value_osct = (
-
-                OnscreenText(
-                    parent=np,
-                    text="0.000",
-                    font=FIXED_WIDTH_FONT,
-                    scale=20,
-                    pos=(0, -0), # bottomleft
-                    fg=(*SYNTAX_COLORS_MANAGER.fg_color, 1.),
-                    align=TextNode.ALeft,
-                    mayChange=True,
-                )
-
-            )
-
-            slider_pm = NodePath2DPosManager(slider)
-            needle_pm = NodePath2DPosManager(needle)
-            value_osct_pm = NodePath2DPosManager(value_osct)
-
-            smap[component_key] = (slider, slider_pm)
-            nmap[component_key] = (needle, needle_pm)
-            omap[component_key] = (value_osct, value_osct_pm)
-
-            slider_pm.topleft = (left, top)
-            needle_pm.midbottom = slider_pm.center
-
-            value_osct_pm.midleft = (
-                slider_pm.right - RIGHT_PADDING + 15,
-                slider_pm.centery,
-            )
-
-            pms.extend((slider_pm, needle_pm, value_osct_pm))
-
-            left, top = (
-                slider_pm.left,
-                slider_pm.bottom - 10,
-            )
-
+        pms.append(title_pm)
         ###
-        self.update_all_sliders_with_value()
-
-        ###
-        self.pm = NodePath2DPosManager(self.np)
 
     def on_mouse_click(self, mouse_pos):
         

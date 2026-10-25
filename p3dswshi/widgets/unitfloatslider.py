@@ -29,13 +29,15 @@ from ..pnmdraw import draw_border
 
 from ..factorydict import FactoryDict
 
+from .common import arrow_maker
+
 
 
 ### module level objects/constants
 
 _cm = CardMaker("unit float slider card maker")
 
-_cm.setFrame(0, 7, -7, 0)
+_cm.setFrame(0, 7, -7, 7)
 
 _indicator_geom = _cm.generate().modifyGeom(0)
 
@@ -273,6 +275,19 @@ class UnitFloatSlider:
 
         ###
         self.pm = NodePath2DPosManager(self.np)
+
+        ###
+
+        arrow = arrow_maker.attach_new_node_to_parent(np)
+
+        arrow_pm = NodePath2DPosManager(arrow)
+
+        arrow_pm.bottomright = (
+            self.pm.left - 10,
+            title_pm.bottom,
+        )
+
+        pms.append(arrow_pm)
 
     def on_mouse_click(self, mouse_pos):
 
