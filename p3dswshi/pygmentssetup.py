@@ -48,20 +48,6 @@ def get_properties_map_for_given_style(style_name):
             and '/*' in line
             and '*/' in line
 
-            # we are not interested in marking whitespace, so we exclude
-            # the ".w " css rule;
-            #
-            # in fact, our custom solution for properly indenting
-            # lines and parts of the line that start with whitespace
-            # relies on such whitespace not being marked;
-            #
-            # this is so because when it is marked, the "\1" character is
-            # put at the beginning of the line/part of the line and it is not
-            # interpreted as whitespace, even though it is just a marker for
-            # the text properties manager to know how to render that type of
-            # text
-            and not line.startswith('.w ')
-
         )
 
     )

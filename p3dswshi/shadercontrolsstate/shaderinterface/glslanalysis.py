@@ -424,6 +424,9 @@ def get_highlighted_text(span_tag):
 
     property_name = span_tag.attrib['class']
 
+    if property_name == 'w':
+        return span_tag.text
+
     return (
 
         f'\1{property_name}\1{span_tag.text}\2'
