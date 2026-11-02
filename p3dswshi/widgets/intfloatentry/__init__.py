@@ -1,10 +1,33 @@
 """Facility for entry widget to hold/edit integer or floating-point numbers."""
 
 ### standard library import
+
 from functools import partial
 
+from ast import literal_eval
+
+
 ### third-party imports
-from 
+
+from direct.gui.OnscreenText import OnscreenText
+
+from panda3d.core import CardMaker, TextNode
+
+
+### local imports
+
+from ...config import REFS
+
+from ...p3dsetup import (
+    base,
+    get_mouse_pos,
+    FIXED_WIDTH_FONT,
+    SYNTAX_COLORS_MANAGER,
+)
+
+from ...pixel2dutils.nodepathpositioning import NodePath2DPosManager
+
+from .draggingstate import dragging_state
 
 
 
@@ -43,6 +66,8 @@ class IntFloatEntry:
         # widget settings
 
         type_name='integer', # 'integer' or 'floating'
+        width=400,
+        ndigits=None,
         min_value=None,
         max_value=None,
         normal_drag_increment=None,
@@ -53,6 +78,15 @@ class IntFloatEntry:
         name="int float entry",
 
     ):
+
+        ###
+
+        self.glsl_line = glsl_line
+        self.pressing_mouse_while_hovering = False
+        self.last_mouse_x = None
+        self.ndigits = ndigits
+
+        ###
 
         if type_name not in TYPE_NAMES_TO_TYPE:
 
@@ -68,9 +102,16 @@ class IntFloatEntry:
 
         ###
 
+        if not isinstance(width, int) or width < 400:
+            raise RuntimeError("width must be integer >= 400")
+
+        self.width = width
+
+        ###
+
         self.value = (
 
-            self.type(
+            literal_eval(
 
                 SYNTAX_COLORS_MANAGER
                 .remove_highlighting(self.glsl_line.get_slice_text())
@@ -301,18 +342,13 @@ class IntFloatEntry:
                 ## store clamping operation
                 self.clamp_min = partial(max, min_value)
 
-                ## if the value is numeric, but it is
-                ## below the minimum value allowed,
+                ## if the value is #below the minimum value allowed,
                 ## raise an error explaining the problem
 
-                if value is not None and value < min_value:
+                if value < min_value:
 
                     msg = (
-                        (
-                            "value must be None or "
-                            if self.allow_none
-                            else "value must be "
-                        )
+                        "value must be "
                         + ">= "
                         + str(min_value)
                     )
@@ -360,18 +396,13 @@ class IntFloatEntry:
                 ## store clamping operation
                 self.clamp_max = partial(min, max_value)
 
-                ## if the value is numeric, but it is
-                ## above the maximum value allowed,
+                ## if the value is above the maximum value allowed,
                 ## raise an error explaining the problem
 
-                if value is not None and value > max_value:
+                if value > max_value:
 
                     msg = (
-                        (
-                            "value must be None or "
-                            if self.allow_none
-                            else "value must be "
-                        )
+                        "value must be "
                         + "<= "
                         + str(max_value)
                     )
@@ -390,8 +421,232 @@ class IntFloatEntry:
 
         That is, proportional to how much of the possible range the value
         represents, i. e., the percentage.
-
-        For instance, if min_value
         """
 
     def build_visuals(self):
+
+        np = self.np = (
+            self
+            .glsl_line
+            .widgets_np
+            .attachNewNode("int float entry")
+        )
+
+        self.pms = pms = []
+
+        title_text = self.name if self.name else "int float entry"
+
+        title = (
+
+            OnscreenText(
+                parent=np,
+                text=title_text,
+                font=FIXED_WIDTH_FONT,
+                scale=20,
+                pos=(0, -0), # bottomleft
+                fg=(*SYNTAX_COLORS_MANAGER.fg_color, 1.),
+                align=TextNode.ALeft,
+                mayChange=False,
+            )
+
+        )
+
+        title_pm = NodePath2DPosManager(title)
+
+        pms.append(title_pm)
+
+        ###
+
+        _bg_cm = CardMaker("int float entry bg")
+        _bg_cm.setFrame(0, self.width, -20, 0)
+
+        bg_np = np.attachNewNode(_bg_cm.generate())
+        bg_np.setColor(.8, .8, .8, 1.)
+
+        bg_pm = NodePath2DPosManager(bg_np)
+
+        pms.append(bg_pm)
+
+        ###
+        bg_pm.topleft = (title_pm.left, title_pm.bottom - 10)
+
+        ###
+
+        ###
+
+        arrow_oscts = self.arrow_oscts = []
+        arrow_pms = self.arrow_pms = []
+
+        for text in (
+            '<<',
+            '<',
+            '>',
+            '>>',
+        ):
+
+            osct = (
+
+                OnscreenText(
+                    parent=np,
+                    text=text,
+                    font=FIXED_WIDTH_FONT,
+                    scale=20,
+                    pos=(0, -0), # bottomleft
+                    fg=(*SYNTAX_COLORS_MANAGER.fg_color, 1.),
+                    align=TextNode.ALeft,
+                    mayChange=False,
+                )
+
+            )
+
+            arrow_oscts.append(osct)
+            arrow_pms.append(NodePath2DPosManager(osct))
+
+        pms.extend(arrow_pms)
+
+        highleft_pm, lowleft_pm, lowright_pm, highright_pm = arrow_pms
+
+        highleft_pm.midleft = bg_pm.midleft
+
+        lowleft_pm.midleft = (
+            highleft_pm.right + 10,
+            highleft_pm.centery,
+        )
+
+        highright_pm.midright = bg_pm.midright
+        lowright_pm.midright = (
+            highright_pm.left - 10,
+            highright_pm.centery,
+        )
+
+        self.highleft_pm = highleft_pm
+        self.lowleft_pm = lowleft_pm
+        self.lowright_pm = lowright_pm
+        self.highright_pm = highright_pm
+
+
+        ###
+
+        self.increment_values = (
+            -self.normal_click_increment,
+            -self.preciser_click_increment,
+            self.preciser_click_increment,
+            self.normal_click_increment,
+        )
+
+        ###
+        ###
+
+        value_osct = self.value_osct = (
+
+            OnscreenText(
+                parent=np,
+                text=str(self.value),
+                font=FIXED_WIDTH_FONT,
+                scale=20,
+                pos=(0, -0), # bottomleft
+                fg=(0., 0., 0., 1.),
+                align=TextNode.ALeft,
+                mayChange=True,
+            )
+
+        )
+
+        value_osct_pm = NodePath2DPosManager(value_osct)
+
+        pms.append(value_osct_pm)
+
+        value_osct_pm.midleft = (
+            lowleft_pm.right + 20,
+            lowleft_pm.centery,
+        )
+
+        ###
+
+        ###
+        self.pm = NodePath2DPosManager(self.np)
+
+    def on_mouse_click(self, mouse_pos):
+
+        self.pressing_mouse_while_hovering = True
+        self.last_mouse_x = mouse_pos[0]
+
+        base.taskMgr.add(
+            self.watch_next_mouse_movement,
+            "Watch next mouse movement on entry (int float entry)"
+        )
+
+    def watch_next_mouse_movement(self, task):
+
+        ### if mouse not pressed anymore, task is done
+
+        if not self.pressing_mouse_while_hovering:
+            return task.done
+
+        ### if mouse is out of screen, task is done
+        ###
+        ### revert attributes before removing task
+
+        if (mouse_pos := get_mouse_pos()) is None:
+
+            self.pressing_mouse_while_hovering = False
+            self.last_mouse_x = None
+
+            return task.done
+
+        ### if mouse pos is different from last recorded one, we request a
+        ### state switch to one that tracks the mouse horizontal movement
+        ### in order to increment/decrement the entry's value as long as the
+        ### mouse button is held;
+        ###
+        ### also revert attributes and remove task
+
+        if mouse_pos[0] != self.last_mouse_x:
+
+            dragging_state.prepare(self, REFS.states.shader_controls)
+            REFS.next_state = dragging_state
+
+            self.pressing_mouse_while_hovering = False
+            self.last_mouse_x = None
+
+            return task.done
+
+        ### otherwise, the task goes on
+        return task.cont
+
+    def on_mouse_release(self, mouse_pos):
+
+        if not self.pressing_mouse_while_hovering:
+            return
+
+        ###
+
+        self.pressing_mouse_while_hovering = False
+        self.last_mouse_x = None
+
+        x, y = mouse_pos
+
+        if x > self.lowleft_pm.right and x < self.lowright_pm.left:
+            print("edit")
+
+        else:
+
+            for increment, pm in zip(self.increment_values, self.arrow_pms):
+
+                if pm.collidepoint(*mouse_pos):
+
+                    self.update_value(self.value + increment)
+                    return
+
+    def update_value(self, new_value):
+
+        if self.type is float and self.ndigits is not None:
+
+            text = format(new_value, f'.{self.ndigits}f')
+            new_value = round(new_value, self.ndigits)
+
+        else:
+            text = str(new_value)
+
+        self.value = new_value
+        self.value_osct.setText(text)

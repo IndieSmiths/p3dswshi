@@ -6,6 +6,8 @@ from xml.etree.ElementTree import fromstring
 
 from collections import deque
 
+from ast import literal_eval
+
 
 ### local imports
 
@@ -184,6 +186,7 @@ UFS = 'unit float slider'
 UFRB = 'unit float random button'
 RGB = 'rgb'
 RGBA = 'rgba'
+FE = 'float entry'
 
 def _yield_line_info(range_span_tags_lines, directives_map):
 
@@ -271,6 +274,47 @@ def _yield_line_info(range_span_tags_lines, directives_map):
 
                 text_slices, standin_slice_index = (
                     get_slices_and_index_for_03_commasep_floats(span_tags)
+                )
+
+            elif lower_directive.startswith(FE):
+
+                standin_widget_name = 'int float entry'
+
+                if lower_directive == FE:
+                    sw_kwargs = {'type_name': 'floating'}
+
+                elif lower_directive.removeprefix(FE)[0] == ';':
+
+                    sw_kwargs = dict(
+
+                        tuple(subitem.strip() for subitem in item.split('='))
+
+                        for item in
+                        lower_directive.removeprefix(FE+';').split(',')
+
+                    )
+
+                    for param_name in (
+                        'ndigits',
+                        'min_value',
+                        'max_value',
+                        'normal_drag_increment',
+                        'preciser_drag_increment',
+                        'normal_click_increment',
+                        'preciser_click_increment',
+                    ):
+                        if param_name in sw_kwargs:
+                            sw_kwargs[param_name] = literal_eval(sw_kwargs[param_name])
+
+                    sw_kwargs['type_name'] = 'floating'
+
+                else:
+                    raise ValueError(f"Malformed directive: {directive!r}")
+
+                ###
+
+                text_slices, standin_slice_index = (
+                    get_slices_and_index_for_float(span_tags)
                 )
 
             else:

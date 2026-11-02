@@ -35,6 +35,7 @@ from ....pixel2dutils.nodepathpositioning import (
 from ....widgets.unitfloatrandombutton import UnitFloatRandomButton
 from ....widgets.unitfloatslider import UnitFloatSlider
 from ....widgets.colorselector import ColorSelector
+from ....widgets.intfloatentry import IntFloatEntry
 
 
 
@@ -153,6 +154,7 @@ class SingleLine:
                     'unit float slider',
                     'unit float random button',
                     'rgb',
+                    'int float entry',
                 ):
                     self.widgets_np = self.np.attachNewNode('widgets')
 
@@ -216,6 +218,17 @@ class SingleLine:
                     self.widget = (
 
                         UnitFloatSlider(
+                            glsl_line=self,
+                            **standin_widget_kwargs,
+                        )
+
+                    )
+
+                elif standin_widget_name == 'int float entry':
+
+                    self.widget = (
+
+                        IntFloatEntry(
                             glsl_line=self,
                             **standin_widget_kwargs,
                         )

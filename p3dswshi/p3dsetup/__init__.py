@@ -11,7 +11,7 @@ from enum import IntEnum
 
 from direct.showbase.ShowBase import ShowBase
 
-from panda3d.core import loadPrcFile
+from panda3d.core import loadPrcFile, WindowProperties
 
 
 ### local imports
@@ -92,7 +92,7 @@ base.exitFunc = on_exit
 WINDOW_SIZE = _setup_base_and_get_window_size(base, ASPECT_RATIO) 
 
 
-### other constants/references
+### other constants/references/operations
 
 ## check whether key is pressed
 is_key_pressed = base.mouseWatcherNode.is_button_down
@@ -125,6 +125,23 @@ def get_mouse_pos():
         else None 
 
     )
+
+### enabling/disabling relative mouse mode
+
+_active_relmouse_props = WindowProperties()
+_active_relmouse_props.setCursorHidden(True)
+_active_relmouse_props.setMouseMode(WindowProperties.M_relative)
+
+def enable_relative_mouse_mode():
+    base.win.requestProperties(_active_relmouse_props)
+
+
+_inactive_relmouse_props = WindowProperties()
+_inactive_relmouse_props.setCursorHidden(False)
+_inactive_relmouse_props.setMouseMode(WindowProperties.M_absolute)
+
+def disable_relative_mouse_mode():
+    base.win.requestProperties(_inactive_relmouse_props)
 
 
 ## anchor where to parent other gui anchors and elements
