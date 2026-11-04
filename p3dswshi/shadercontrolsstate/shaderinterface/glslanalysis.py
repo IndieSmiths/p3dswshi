@@ -8,6 +8,8 @@ from collections import deque
 
 from ast import literal_eval
 
+from re import search
+
 
 ### local imports
 
@@ -35,12 +37,13 @@ class GLSLInfo:
             line_index: directive
 
             for line_index, directive
-            in _yield_directives(span_tags_per_line)
+            in _yield_simple_directives(span_tags_per_line)
 
         }
 
-        range_span_tags_lines = divide_in_ranges(span_tags_per_line)
+        range_span_tags_lines = _divide_in_ranges(span_tags_per_line)
 
+        _expand_directives_if_needed(range_span_tags_lines, directives_map)
         self.multilines_data = (
 
             list(
@@ -54,9 +57,10 @@ class GLSLInfo:
 
         )
 
-SWSHI_DIRECTIVE_CHAR_NUM = len('swshi:')
+SWSHI_DIRECTIVE_STARTER_STRING = 'swshi:'
+SWSHI_DIRECTIVE_CHAR_NUM = len(SWSHI_DIRECTIVE_STARTER_STRING)
 
-def _yield_directives(span_tags_per_line):
+def _yield_simple_directives(span_tags_per_line):
 
     for line_index, content in enumerate(span_tags_per_line):
 
@@ -77,8 +81,7 @@ def _yield_directives(span_tags_per_line):
                     [:SWSHI_DIRECTIVE_CHAR_NUM]
                     .lower()
 
-                ) == 'swshi:'
-
+                ) == SWSHI_DIRECTIVE_STARTER_STRING
             ):
 
                 yield (
@@ -87,7 +90,7 @@ def _yield_directives(span_tags_per_line):
                 )
 
 
-def divide_in_ranges(span_tags_per_line):
+def _divide_in_ranges(span_tags_per_line):
 
     index_line_pairs = deque(enumerate(span_tags_per_line))
 
@@ -182,6 +185,98 @@ def divide_in_ranges(span_tags_per_line):
     return range_lines_pairs
 
 
+
+SWSHI_DIRECTIVE_EXTRA_ARGS_STRING = 'swshi-extra-args:'
+SWSHI_DIRECTIVE_EXTRA_ARGS_CHAR_NUM = len(SWSHI_DIRECTIVE_EXTRA_ARGS_STRING)
+
+def _expand_directives_if_needed(range_span_tags_lines, directives_map):
+
+    multiline_comments = [
+
+        [
+
+            ''.join(
+
+                span_tag.text
+                for span_tag in fromstring(f'<line>{content}</line>')
+
+            )
+
+            for content in lines
+
+        ]
+
+        for range_obj, lines in range_span_tags_lines
+        if len(range_obj) > 1
+
+    ]
+
+    for first_line, *other_lines in multiline_comments:
+
+        ### if first line doesn't contain extra-args directive, skip
+
+        after_comment_opener = first_line.index('/*') + 2
+
+        if (
+
+            first_line
+            [after_comment_opener:] # only consider what's after comment opener
+            .lstrip()
+            [:SWSHI_DIRECTIVE_EXTRA_ARGS_CHAR_NUM]
+            .lower()
+
+        ) != SWSHI_DIRECTIVE_EXTRA_ARGS_STRING:
+
+            continue
+
+
+        ### otherwise, process extra arguments and expand directive data with
+        ### them
+
+        tag_to_index_map = {
+
+            _get_extra_args_tag(directive_text): line_index
+
+            for line_index, directive_text in directives_map.items()
+            if 'extra-args-tag' in directive_text
+
+        }
+
+        tag = ''
+
+        for line in other_lines:
+
+            ## ignore (skip) empty lines
+
+            if not line:
+                continue
+
+            ## if line doesn't start with whitespace, it defines a tag
+
+            elif line == line.lstrip():
+                tag = line.strip()
+
+            ## if it starts with whitespace, it has key-value pair(s),
+            ## so append it to directive referenced by the tag
+
+            else:
+
+                index = tag_to_index_map[tag]
+                directive_text = directives_map[index]
+
+                contents = line.strip()
+
+                if not directive_text.rstrip().endswith(','):
+                    contents = ',' + contents
+
+                directives_map[index] += contents
+
+TAG_NAME_PATTERN = 'extra-args-tag=(.*)'
+
+def _get_extra_args_tag(directive_text):
+    return search(TAG_NAME_PATTERN, directive_text).groups()[0].strip()
+
+
 UFS = 'unit float slider'
 UFRB = 'unit float random button'
 RGB = 'rgb'
@@ -217,7 +312,7 @@ def _yield_line_info(range_span_tags_lines, directives_map):
         line_index = range_obj[0]
         content = lines[0]
 
-        if (directive := directives_map.get(line_index)):
+        if (directive := directives_map.get(line_index)) is not None:
 
             span_tags = fromstring(f'<line>{content}</line>')
 
@@ -319,6 +414,10 @@ def _yield_line_info(range_span_tags_lines, directives_map):
 
             else:
                 raise ValueError(f"Malformed directive: {directive!r}")
+
+
+            if 'extra-args-tag' in sw_kwargs:
+                sw_kwargs.pop('extra-args-tag')
 
             yield (
                 line_index,

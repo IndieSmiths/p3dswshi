@@ -21,9 +21,7 @@ out vec4 outColor;
 
 const float outerRadius = 0.65; // swshi: unit float slider
 const float innerRadius = 0.3; // swshi: unit float slider; value_range=300
-const float intensity = 0.6; // swshi: unit float random button
-
-const float _temp = 0.6; // swshi: float entry; ndigits=2, min_value=.0, max_value=1.
+const float intensity = 0.6; // swshi: float entry; extra-args-tag=unit float
 
 
 void main() {
@@ -36,3 +34,8 @@ void main() {
 
     outColor = color;
 }
+
+/* swshi-extra-args:
+unit float
+    ndigits=2, min_value=.0, max_value=1.
+*/
