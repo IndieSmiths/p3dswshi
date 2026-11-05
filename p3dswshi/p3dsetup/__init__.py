@@ -126,22 +126,20 @@ def get_mouse_pos():
 
     )
 
-### enabling/disabling relative mouse mode
+### enabling/disabling mouse visibility
 
-_active_relmouse_props = WindowProperties()
-_active_relmouse_props.setCursorHidden(True)
-_active_relmouse_props.setMouseMode(WindowProperties.M_relative)
+_hide_cursor_props = WindowProperties()
+_hide_cursor_props.setCursorHidden(True)
 
-def enable_relative_mouse_mode():
-    base.win.requestProperties(_active_relmouse_props)
+def hide_cursor():
+    base.win.requestProperties(_hide_cursor_props)
 
 
-_inactive_relmouse_props = WindowProperties()
-_inactive_relmouse_props.setCursorHidden(False)
-_inactive_relmouse_props.setMouseMode(WindowProperties.M_absolute)
+_show_cursor_props = WindowProperties()
+_show_cursor_props.setCursorHidden(False)
 
-def disable_relative_mouse_mode():
-    base.win.requestProperties(_inactive_relmouse_props)
+def show_cursor():
+    base.win.requestProperties(_show_cursor_props)
 
 
 ## anchor where to parent other gui anchors and elements

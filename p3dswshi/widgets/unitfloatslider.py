@@ -283,7 +283,7 @@ class UnitFloatSlider:
         arrow_pm = NodePath2DPosManager(arrow)
 
         arrow_pm.bottomright = (
-            self.pm.left - 10,
+            title_pm.left - 10,
             title_pm.bottom,
         )
 

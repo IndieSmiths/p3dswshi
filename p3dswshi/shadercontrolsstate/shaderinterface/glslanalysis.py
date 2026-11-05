@@ -385,7 +385,7 @@ def _yield_line_info(range_span_tags_lines, directives_map):
                         tuple(subitem.strip() for subitem in item.split('='))
 
                         for item in
-                        lower_directive.removeprefix(FE+';').split(',')
+                        filter(bool, lower_directive.removeprefix(FE+';').split(','))
 
                     )
 

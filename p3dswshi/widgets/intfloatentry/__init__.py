@@ -27,6 +27,8 @@ from ...p3dsetup import (
 
 from ...pixel2dutils.nodepathpositioning import NodePath2DPosManager
 
+from ..common import arrow_maker
+
 from .draggingstate import dragging_state
 
 
@@ -566,6 +568,18 @@ class IntFloatEntry:
         ###
         self.pm = NodePath2DPosManager(self.np)
 
+        ###
+        arrow = arrow_maker.attach_new_node_to_parent(np)
+
+        arrow_pm = NodePath2DPosManager(arrow)
+
+        arrow_pm.bottomright = (
+            title_pm.left - 10,
+            title_pm.bottom,
+        )
+
+        pms.append(arrow_pm)
+
     def on_mouse_click(self, mouse_pos):
 
         self.pressing_mouse_while_hovering = True
@@ -640,6 +654,8 @@ class IntFloatEntry:
 
     def update_value(self, new_value):
 
+        new_value = self.clamp_min(self.clamp_max(new_value))
+
         if self.type is float and self.ndigits is not None:
 
             text = format(new_value, f'.{self.ndigits}f')
@@ -650,3 +666,4 @@ class IntFloatEntry:
 
         self.value = new_value
         self.value_osct.setText(text)
+        self.glsl_line.set_slice_text(SYNTAX_COLORS_MANAGER.wrap_float(text))

@@ -37,5 +37,11 @@ void main() {
 
 /* swshi-extra-args:
 unit float
-    ndigits=2, min_value=.0, max_value=1.
+    ndigits=2,
+    min_value=.0,
+    max_value=1.,
+    normal_drag_increment=.1,
+    preciser_drag_increment=.01,
+    normal_click_increment=.1,
+    preciser_click_increment=.01,
 */
