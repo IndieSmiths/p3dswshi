@@ -30,6 +30,7 @@ from ...pixel2dutils.nodepathpositioning import NodePath2DPosManager
 from ..common import arrow_maker
 
 from .draggingstate import dragging_state
+from .typingstate import typing_state
 
 
 
@@ -465,7 +466,7 @@ class IntFloatEntry:
         bg_np = np.attachNewNode(_bg_cm.generate())
         bg_np.setColor(.8, .8, .8, 1.)
 
-        bg_pm = NodePath2DPosManager(bg_np)
+        bg_pm = self.bg_pm = NodePath2DPosManager(bg_np)
 
         pms.append(bg_pm)
 
@@ -640,8 +641,11 @@ class IntFloatEntry:
 
         x, y = mouse_pos
 
-        if x > self.lowleft_pm.right and x < self.lowright_pm.left:
-            print("edit")
+        if self.lowleft_pm.right < x < self.lowright_pm.left:
+
+            typing_state.prepare(self, REFS.states.shader_controls)
+            REFS.next_state = typing_state
+            print('here')
 
         else:
 
@@ -667,3 +671,17 @@ class IntFloatEntry:
         self.value = new_value
         self.value_osct.setText(text)
         self.glsl_line.set_slice_text(SYNTAX_COLORS_MANAGER.wrap_float(text))
+
+    def hide_body_contents(self):
+
+        for arrow in self.arrow_oscts:
+            arrow.hide()
+
+        self.value_osct.hide()
+
+    def show_body_contents(self):
+
+        for arrow in self.arrow_oscts:
+            arrow.show()
+
+        self.value_osct.show()

@@ -126,7 +126,7 @@ def get_mouse_pos():
 
     )
 
-### enabling/disabling mouse visibility
+## enabling/disabling mouse visibility
 
 _hide_cursor_props = WindowProperties()
 _hide_cursor_props.setCursorHidden(True)
@@ -141,6 +141,14 @@ _show_cursor_props.setCursorHidden(False)
 def show_cursor():
     base.win.requestProperties(_show_cursor_props)
 
+
+## enabling/disabling keystroke events (for text input)
+
+def enable_keystroke_events():
+    base.buttonThrowers[0].node().setKeystrokeEvent('keystroke')
+
+def disable_keystroke_events():
+    base.buttonThrowers[0].node().setKeystrokeEvent('')
 
 ## anchor where to parent other gui anchors and elements
 gui_anchor_np = base.pixel2d.attachNewNode('gui_anchor_np')
