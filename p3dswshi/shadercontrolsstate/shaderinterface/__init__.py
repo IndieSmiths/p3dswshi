@@ -6,6 +6,8 @@ from itertools import chain
 
 ### local imports
 
+from ...p3dsetup import FONT_SCALE
+
 from ...pixel2dutils.nodepathpositioning import (
     NodePath2DPosManager,
     align_relative_to_each_other,
@@ -55,7 +57,7 @@ class StandinWidgetsShaderInterface:
 
         ## create lines
 
-        scale = 20
+        scale = FONT_SCALE
 
         self.multilines_managers = [
 

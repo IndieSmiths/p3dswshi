@@ -7,7 +7,9 @@ from pathlib import Path
 _this_folder = Path(__file__).parent
 
 DATA_DIR = _this_folder / 'data'
+
 EXAMPLES_DIR = DATA_DIR / 'examples'
+FONTS_DIR = DATA_DIR / 'fonts'
 
 CONFIG_PRC_FILEPATH = DATA_DIR / 'config.prc'
 

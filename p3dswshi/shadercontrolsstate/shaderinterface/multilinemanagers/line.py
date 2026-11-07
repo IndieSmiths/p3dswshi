@@ -21,6 +21,7 @@ from ....p3dsetup import (
     get_mouse_pos,
     FIXED_WIDTH_FONT,
     SYNTAX_COLORS_MANAGER,
+    FONT_SCALE,
 )
 
 from ....config import REFS
@@ -330,7 +331,7 @@ class SingleLine:
 
             self.widget.pm.topleft = (
                 self.value_osct_pm.left,
-                self.value_osct_pm.bottom - 20,
+                self.value_osct_pm.bottom - FONT_SCALE,
             )
 
     def on_mouse_click(self, mouse_pos):

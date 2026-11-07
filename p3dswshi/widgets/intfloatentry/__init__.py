@@ -23,6 +23,7 @@ from ...p3dsetup import (
     get_mouse_pos,
     FIXED_WIDTH_FONT,
     SYNTAX_COLORS_MANAGER,
+    FONT_SCALE,
 )
 
 from ...pixel2dutils.nodepathpositioning import NodePath2DPosManager
@@ -445,7 +446,7 @@ class IntFloatEntry:
                 parent=np,
                 text=title_text,
                 font=FIXED_WIDTH_FONT,
-                scale=20,
+                scale=FONT_SCALE,
                 pos=(0, -0), # bottomleft
                 fg=(*SYNTAX_COLORS_MANAGER.fg_color, 1.),
                 align=TextNode.ALeft,
@@ -461,7 +462,7 @@ class IntFloatEntry:
         ###
 
         _bg_cm = CardMaker("int float entry bg")
-        _bg_cm.setFrame(0, self.width, -20, 0)
+        _bg_cm.setFrame(0, self.width, -FONT_SCALE, 0)
 
         bg_np = np.attachNewNode(_bg_cm.generate())
         bg_np.setColor(.8, .8, .8, 1.)
@@ -493,7 +494,7 @@ class IntFloatEntry:
                     parent=np,
                     text=text,
                     font=FIXED_WIDTH_FONT,
-                    scale=20,
+                    scale=FONT_SCALE,
                     pos=(0, -0), # bottomleft
                     fg=(*SYNTAX_COLORS_MANAGER.fg_color, 1.),
                     align=TextNode.ALeft,
@@ -546,7 +547,7 @@ class IntFloatEntry:
                 parent=np,
                 text=str(self.value),
                 font=FIXED_WIDTH_FONT,
-                scale=20,
+                scale=FONT_SCALE,
                 pos=(0, -0), # bottomleft
                 fg=(0., 0., 0., 1.),
                 align=TextNode.ALeft,
@@ -560,7 +561,7 @@ class IntFloatEntry:
         pms.append(value_osct_pm)
 
         value_osct_pm.midleft = (
-            lowleft_pm.right + 20,
+            lowleft_pm.right + FONT_SCALE,
             lowleft_pm.centery,
         )
 

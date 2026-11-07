@@ -24,6 +24,7 @@ from ...p3dsetup import (
     disable_keystroke_events,
     Layers2D,
     FIXED_WIDTH_FONT,
+    FONT_SCALE,
 )
 
 from ...pixel2dutils.nodepathpositioning import (
@@ -84,7 +85,7 @@ def _get_text_node_generator(char):
     tn.setText(char)
     tn.setFont(FIXED_WIDTH_FONT)
     tn.setTextColor(.1, .1, .1, 1.)
-    tn.setTextScale(20)
+    tn.setTextScale(FONT_SCALE)
 
     return tn.generate
 
@@ -99,7 +100,7 @@ GENERATE_FUNCTION_MAP = {
 }
 
 _scc = CardMaker("space char card")
-_scc.setFrame(0, 10, -20, 0)
+_scc.setFrame(0, 10, -FONT_SCALE, 0)
 
 GENERATE_FUNCTION_MAP[' '] = _scc.generate
 

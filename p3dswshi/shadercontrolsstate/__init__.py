@@ -10,6 +10,7 @@ from ..p3dsetup import (
     is_key_pressed,
     get_mouse_pos,
     Layers2D,
+    FONT_SCALE,
 )
 
 from ..pixel2dutils.nodepathpositioning import move_leaf_nodes
@@ -61,14 +62,14 @@ class ShaderControlsState:
         for swshi in swshi_map.values():
 
             swshi.pm.left = taskbar.pm.left
-            swshi.pm.top = taskbar.pm.bottom - 20
+            swshi.pm.top = taskbar.pm.bottom - FONT_SCALE
 
             swshi.np.set_bin('fixed', int(Layers2D.ONE))
             swshi.np.hide()
 
         ###
 
-        transform_scale = 20
+        transform_scale = FONT_SCALE
 
         self.key_name_to_deltas = {
 
@@ -141,7 +142,7 @@ class ShaderControlsState:
     def go_to_origin(self):
 
         self.swshi.pm.left = taskbar.pm.left
-        self.swshi.pm.top = taskbar.pm.bottom - 20
+        self.swshi.pm.top = taskbar.pm.bottom - FONT_SCALE
 
     def on_mouse_release(self):
 

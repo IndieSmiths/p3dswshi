@@ -18,6 +18,7 @@ from ..p3dsetup import (
     get_mouse_pos,
     FIXED_WIDTH_FONT,
     SYNTAX_COLORS_MANAGER,
+    FONT_SCALE,
 )
 
 from ..pixel2dutils.nodepathpositioning import (
@@ -124,7 +125,7 @@ class UnitFloatRandomButton:
                 parent=np,
                 text=title_text,
                 font=FIXED_WIDTH_FONT,
-                scale=20,
+                scale=FONT_SCALE,
                 pos=(0, -0), # bottomleft
                 fg=(*SYNTAX_COLORS_MANAGER.fg_color, 1.),
                 align=TextNode.ALeft,
@@ -163,7 +164,7 @@ class UnitFloatRandomButton:
                 parent=random_button_np,
                 text="RANDOM",
                 font=FIXED_WIDTH_FONT,
-                scale=20,
+                scale=FONT_SCALE,
                 pos=(0, -0), # bottomleft
                 fg=fg,
                 bg=bg,
@@ -184,7 +185,7 @@ class UnitFloatRandomButton:
                 parent=np,
                 text=SYNTAX_COLORS_MANAGER.wrap_float(str(self.value)),
                 font=FIXED_WIDTH_FONT,
-                scale=20,
+                scale=FONT_SCALE,
                 pos=(0, -0), # bottomleft
                 fg=(*SYNTAX_COLORS_MANAGER.fg_color, 1.),
                 align=TextNode.ALeft,

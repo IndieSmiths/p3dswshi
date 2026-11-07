@@ -9,7 +9,13 @@ from panda3d.core import TextNode
 
 ### local imports
 
-from ..p3dsetup import base, get_mouse_pos, gui_anchor_np, Layers2D
+from ..p3dsetup import (
+    FONT_SCALE,
+    base,
+    get_mouse_pos,
+    gui_anchor_np,
+    Layers2D,
+)
 
 from ..pixel2dutils.nodepathpositioning import (
     NodePath2DPosManager,
@@ -76,7 +82,7 @@ class TaskBar:
                     OnscreenText(
                         parent=button_anchor,
                         text=button_text,
-                        scale=20,
+                        scale=FONT_SCALE,
                         pos=(0, -0), # bottomleft
                         fg=fg,
                         bg=bg,

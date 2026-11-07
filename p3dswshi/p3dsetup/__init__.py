@@ -11,12 +11,12 @@ from enum import IntEnum
 
 from direct.showbase.ShowBase import ShowBase
 
-from panda3d.core import loadPrcFile, WindowProperties
+from panda3d.core import loadPrcFile, WindowProperties, Filename
 
 
 ### local imports
 
-from ..config import CONFIG_PRC_FILEPATH
+from ..config import CONFIG_PRC_FILEPATH, FONTS_DIR
 
 from .basesetup import _setup_base_and_get_window_size
 
@@ -160,7 +160,13 @@ Layers2D = IntEnum('Layers2D', 'ONE TWO')
 ## text-related setups
 
 # fixed width font
-FIXED_WIDTH_FONT = base.loader.loadFont('models/cmtt12.egg')
+
+SANS_FONT_PATH = FONTS_DIR / 'noto_sans_medium.ttf'
+MONO_SANS_FONT_PATH = FONTS_DIR / 'noto_sans_mono_medium.ttf'
+
+FIXED_WIDTH_FONT = base.loader.loadFont(str(MONO_SANS_FONT_PATH))
+
+FONT_SCALE = 18
 
 # instantiate and reference custom class to set/reset syntax highlighting
 # text properties as requested

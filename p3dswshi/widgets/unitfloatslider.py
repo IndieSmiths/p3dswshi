@@ -20,6 +20,7 @@ from ..p3dsetup import (
     get_mouse_pos,
     FIXED_WIDTH_FONT,
     SYNTAX_COLORS_MANAGER,
+    FONT_SCALE,
 )
 
 from ..pixel2dutils.nodepathmaker import NODEPATH_MAKER_MAP
@@ -192,7 +193,7 @@ class UnitFloatSlider:
                 parent=np,
                 text=title_text,
                 font=FIXED_WIDTH_FONT,
-                scale=20,
+                scale=FONT_SCALE,
                 pos=(0, -0), # bottomleft
                 fg=(*SYNTAX_COLORS_MANAGER.fg_color, 1.),
                 align=TextNode.ALeft,
@@ -245,7 +246,7 @@ class UnitFloatSlider:
                 parent=np,
                 text=SYNTAX_COLORS_MANAGER.wrap_float(str(self.value)),
                 font=FIXED_WIDTH_FONT,
-                scale=20,
+                scale=FONT_SCALE,
                 pos=(0, -0), # bottomleft
                 fg=(*SYNTAX_COLORS_MANAGER.fg_color, 1.),
                 align=TextNode.ALeft,
