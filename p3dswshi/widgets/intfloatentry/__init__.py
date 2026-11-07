@@ -645,7 +645,6 @@ class IntFloatEntry:
 
             typing_state.prepare(self, REFS.states.shader_controls)
             REFS.next_state = typing_state
-            print('here')
 
         else:
 
