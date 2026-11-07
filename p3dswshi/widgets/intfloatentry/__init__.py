@@ -462,7 +462,7 @@ class IntFloatEntry:
         ###
 
         _bg_cm = CardMaker("int float entry bg")
-        _bg_cm.setFrame(0, self.width, -FONT_SCALE, 0)
+        _bg_cm.setFrame(0, self.width, -round(FONT_SCALE * 1.2), 0)
 
         bg_np = np.attachNewNode(_bg_cm.generate())
         bg_np.setColor(.8, .8, .8, 1.)

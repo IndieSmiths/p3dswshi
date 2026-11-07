@@ -10,7 +10,14 @@ from math import inf as INFINITY
 
 
 ### third-party imports
-from panda3d.core import CardMaker, TextNode
+
+from panda3d.core import (
+    CardMaker,
+    PNMImage,
+    PNMTextMaker,
+    Filename,
+    LVecBase4f,
+)
 
 
 ### local imports
@@ -24,6 +31,7 @@ from ...p3dsetup import (
     disable_keystroke_events,
     Layers2D,
     FIXED_WIDTH_FONT,
+    MONO_SANS_FONT_PATH,
     FONT_SCALE,
 )
 
@@ -32,6 +40,8 @@ from ...pixel2dutils.nodepathpositioning import (
     align_relative_to_each_other,
     move_leaf_nodes,
 )
+
+from ...pixel2dutils.nodepathmaker import NODEPATH_MAKER_MAP
 
 
 
@@ -79,36 +89,37 @@ ALLOWED_CHARS = frozenset((
 
 ))
 
-def _get_text_node_generator(char):
-
-    tn = TextNode(f"text node for {char!r} char")
-    tn.setText(char)
-    tn.setFont(FIXED_WIDTH_FONT)
-    tn.setTextColor(.1, .1, .1, 1.)
-    tn.setTextScale(FONT_SCALE)
-
-    return tn.generate
 
 
-GENERATE_FUNCTION_MAP = {
+def _get_char_maker_map():
 
-    char: _get_text_node_generator(char)
+    tm = PNMTextMaker(Filename(str(MONO_SANS_FONT_PATH)), 0)
+    tm.setPixelSize(FONT_SCALE)
+    tm.setFg(LVecBase4f(.1, .1, .1, 1.))
 
-    for char in ALLOWED_CHARS
-    if char != ' '
+    height = round(FONT_SCALE * 1.7)
 
-}
+    char_maker_map = {}
 
-_scc = CardMaker("space char card")
-_scc.setFrame(0, 10, -FONT_SCALE, 0)
+    for char in ALLOWED_CHARS:
 
-GENERATE_FUNCTION_MAP[' '] = _scc.generate
+        img = PNMImage(tm.calcWidth(char), height)
+        img.alphaFill(0.)
+
+        tm.generateInto(char, img, 0, FONT_SCALE)
+        char_maker_map[char] = NODEPATH_MAKER_MAP[img]
+
+    return char_maker_map
+
+
+CHAR_MAKERS_MAP = _get_char_maker_map()
+
 
 ##
 
 _tcc = CardMaker("text cursor card")
 
-_tcc.setFrame(0, 2, -16, 0)
+_tcc.setFrame(0, 2, -FONT_SCALE, 0)
 _tcc.setColor(.0, .0, .0, 1.)
 
 _tcc_node = _tcc.generate()
@@ -189,7 +200,7 @@ class IntFloatEntryTypingState:
 
         for char in chars:
 
-            char_np = np.attachNewNode(GENERATE_FUNCTION_MAP[char]())
+            char_np = CHAR_MAKERS_MAP[char].attach_new_node_to_parent(np)
             char_nps.append(char_np)
             char_pms.append(NodePath2DPosManager(char_np))
 
@@ -205,7 +216,7 @@ class IntFloatEntryTypingState:
         self.cursor_index = len(chars)
         self.reposition_cursor(check_visibility=False)
 
-        pm.bottomleft = (body_pm.left, body_pm.bottom + 2)
+        pm.topleft = (body_pm.left, body_pm.top)
         self.check_char_visibility()
 
         ###
@@ -233,18 +244,18 @@ class IntFloatEntryTypingState:
 
                 char_pm = self.char_pms[cursor_index]
 
-                cursor_pm.bottomright = (
+                cursor_pm.midright = (
                     char_pm.left - 1,
-                    char_pm.bottom,
+                    char_pm.centery,
                 )
 
             else:
 
                 char_pm = self.char_pms[-1]
 
-                cursor_pm.bottomleft = (
+                cursor_pm.midleft = (
                     char_pm.right + 3,
-                    char_pm.bottom,
+                    char_pm.centery,
                 )
 
         ### ensure inside body_pm
@@ -319,12 +330,13 @@ class IntFloatEntryTypingState:
 
         self.chars.insert(cursor_index, keyname)
 
-        char_np = self.np.attachNewNode(GENERATE_FUNCTION_MAP[keyname]())
+        char_np = CHAR_MAKERS_MAP[keyname].attach_new_node_to_parent(self.np)
         char_pm = NodePath2DPosManager(char_np)
 
         cursor_pm = self.cursor_pm
 
-        char_pm.bottomleft = cursor_pm.bottomleft
+        char_pm.left = cursor_pm.left
+        char_pm.top = self.body_pm.top
 
         self.char_nps.insert(cursor_index, char_np)
         self.char_pms.insert(cursor_index, char_pm)
@@ -370,7 +382,7 @@ class IntFloatEntryTypingState:
             offset_pos_by=(3, 0),
         )
 
-        self.pm.bottomleft = (self.body_pm.left, self.body_pm.bottom + 2)
+        self.pm.topleft = (self.body_pm.left, self.body_pm.top)
 
         self.cursor_index = previous_index
         self.reposition_cursor()
