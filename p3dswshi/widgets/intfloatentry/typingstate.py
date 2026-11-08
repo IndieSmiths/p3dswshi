@@ -27,6 +27,7 @@ from ...config import REFS
 from ...p3dsetup import (
     base,
     gui_anchor_np,
+    get_mouse_pos,
     enable_keystroke_events,
     disable_keystroke_events,
     Layers2D,
@@ -136,6 +137,7 @@ class IntFloatEntryTypingState:
 
             'keystroke': self.insert_text,
             'enter': self.finish_editing,
+            'escape': self.finish_editing,
             'backspace': self.remove_previous,
             'backspace-repeat': self.remove_previous,
             'delete': self.remove_next,
@@ -145,6 +147,7 @@ class IntFloatEntryTypingState:
             'end': self.move_cursor_to_end,
             'arrow_left-repeat': self.move_cursor_left,
             'arrow_right-repeat': self.move_cursor_right,
+            'mouse1-up': self.on_mouse_release,
 
         }
 
@@ -185,6 +188,9 @@ class IntFloatEntryTypingState:
             self.cursor_np = self.np.attachNewNode(_tcc_node)
             self.cursor_pm = NodePath2DPosManager(self.cursor_np)
 
+            self.chars_np = self.np.attachNewNode("chars anchor")
+            self.chars_pm = NodePath2DPosManager(self.chars_np)
+
         else:
             gui_anchor_np.attachNewNode(self.np.node())
 
@@ -192,6 +198,7 @@ class IntFloatEntryTypingState:
         pm = self.pm
 
         char_nps = self.char_nps
+        chars_np = self.chars_np
         char_pms = self.char_pms
 
         chars = self.chars
@@ -200,7 +207,7 @@ class IntFloatEntryTypingState:
 
         for char in chars:
 
-            char_np = CHAR_MAKERS_MAP[char].attach_new_node_to_parent(np)
+            char_np = CHAR_MAKERS_MAP[char].attach_new_node_to_parent(chars_np)
             char_nps.append(char_np)
             char_pms.append(NodePath2DPosManager(char_np))
 
@@ -213,11 +220,13 @@ class IntFloatEntryTypingState:
 
         body_pm = self.body_pm = int_float_entry.bg_pm
 
-        self.cursor_index = len(chars)
-        self.reposition_cursor(check_visibility=False)
+        if chars:
+            self.chars_pm.topleft = (body_pm.left + 2, body_pm.top)
 
-        pm.topleft = (body_pm.left, body_pm.top)
-        self.check_char_visibility()
+        self.cursor_pm.centery = body_pm.centery
+
+        self.cursor_index = len(chars)
+        self.reposition_cursor()
 
         ###
 
@@ -232,9 +241,11 @@ class IntFloatEntryTypingState:
         for event_name, handler in self.event_handler_map.items():
             base.accept(event_name, handler)
 
-    def reposition_cursor(self, check_visibility=True):
+    def reposition_cursor(self):
 
         cursor_pm = self.cursor_pm
+
+        body_left = self.body_pm.left
 
         if self.chars:
 
@@ -243,54 +254,55 @@ class IntFloatEntryTypingState:
             if cursor_index < len(self.chars):
 
                 char_pm = self.char_pms[cursor_index]
-
-                cursor_pm.midright = (
-                    char_pm.left - 1,
-                    char_pm.centery,
-                )
+                cursor_pm.right = char_pm.left - 1
 
             else:
+                cursor_pm.left = self.char_pms[-1].right + 3
 
-                char_pm = self.char_pms[-1]
+        else:
+            cursor_pm.left = body_left + 2
 
-                cursor_pm.midleft = (
-                    char_pm.right + 3,
-                    char_pm.centery,
-                )
+        ###
+        body_right = self.body_pm.right
 
         ### ensure inside body_pm
 
         x_diff = 0
 
-        if cursor_pm.left < self.body_pm.left:
-            x_diff = self.body_pm.left - cursor_pm.left + 2
+        if cursor_pm.left < body_left:
+            x_diff = body_left - cursor_pm.left + 2
 
-        elif cursor_pm.right > self.body_pm.right:
-            x_diff = self.body_pm.right - cursor_pm.right - 2
+        elif cursor_pm.right > body_right:
+            x_diff = body_right - cursor_pm.right - 2
 
         if x_diff:
             move_leaf_nodes(self.np, x_diff, 0)
 
         ###
 
-        if check_visibility:
-            self.check_char_visibility()
-
-
-    def check_char_visibility(self):
-
-        body_pm = self.body_pm
-
         for np, pm in zip(self.char_nps, self.char_pms):
 
             if (
-                pm.left < body_pm.left
-                or pm.right > body_pm.right
+                pm.left < body_left
+                or pm.right > body_right
             ):
                 np.hide()
 
             else:
                 np.show()
+
+    def yield_visible_chars_np_pm_pairs(self):
+
+        body_left = self.body_pm.left
+        body_right = self.body_pm.right
+
+        for np, pm in zip(self.char_nps, self.char_pms):
+
+            if not (
+                pm.left < body_left
+                or pm.right > body_right
+            ):
+                yield (np, pm)
 
     def exit(self):
 
@@ -330,7 +342,10 @@ class IntFloatEntryTypingState:
 
         self.chars.insert(cursor_index, keyname)
 
-        char_np = CHAR_MAKERS_MAP[keyname].attach_new_node_to_parent(self.np)
+        char_np = (
+            CHAR_MAKERS_MAP[keyname].attach_new_node_to_parent(self.chars_np)
+        )
+
         char_pm = NodePath2DPosManager(char_np)
 
         cursor_pm = self.cursor_pm
@@ -348,10 +363,7 @@ class IntFloatEntryTypingState:
             offset_pos_by=(3, 0),
         )
 
-        cursor_pm.bottomleft = (
-            char_pm.right + 3,
-            char_pm.bottom,
-        )
+        cursor_pm.left = char_pm.right + 3
 
         self.cursor_index += 1
         self.reposition_cursor()
@@ -375,24 +387,49 @@ class IntFloatEntryTypingState:
         char_pm.delete_references()
         char_np.removeNode()
 
-        align_relative_to_each_other(
-            self.char_pms,
-            retrieve_pos_from='bottomright',
-            assign_pos_to='bottomleft',
-            offset_pos_by=(3, 0),
-        )
+        if self.chars:
 
-        self.pm.topleft = (self.body_pm.left, self.body_pm.top)
+            align_relative_to_each_other(
+                self.char_pms,
+                retrieve_pos_from='bottomright',
+                assign_pos_to='bottomleft',
+                offset_pos_by=(3, 0),
+            )
 
         self.cursor_index = previous_index
         self.reposition_cursor()
-
 
     def finish_editing(self):
         REFS.next_state = self.fallback_state
 
     def remove_next(self):
-        pass
+
+        if not self.chars or self.cursor_index == len(self.chars):
+            return
+
+        cursor_index = self.cursor_index
+
+        self.chars.pop(cursor_index)
+
+        char_pm = self.char_pms.pop(cursor_index)
+        char_np = self.char_nps.pop(cursor_index)
+
+        char_pm.delete_references()
+        char_np.removeNode()
+
+        if self.chars:
+
+            align_relative_to_each_other(
+                self.char_pms,
+                retrieve_pos_from='bottomright',
+                assign_pos_to='bottomleft',
+                offset_pos_by=(3, 0),
+            )
+
+            if cursor_index == 0:
+                self.chars_pm.left = self.cursor_pm.right + 1
+
+        self.reposition_cursor()
 
     def update(self):
         pass
@@ -447,6 +484,52 @@ class IntFloatEntryTypingState:
     move_cursor_right = partialmethod(move_cursor, 1)
     move_cursor_to_beginning = partialmethod(move_cursor, -INFINITY)
     move_cursor_to_end = partialmethod(move_cursor, INFINITY)
+
+    def on_mouse_release(self):
+
+        if (
+            (mouse_pos := get_mouse_pos()) is None
+            or not self.body_pm.collidepoint(*mouse_pos)
+        ):
+            REFS.next_state = self.fallback_state
+
+        if not self.chars:
+            return
+
+        x = mouse_pos[0]
+
+        closest_centerx_pm = (
+
+            sorted(
+                self.yield_visible_chars_np_pm_pairs(),
+                key=lambda pair: abs(pair[1].centerx - x),
+            )
+
+        )[0][1]
+
+        index = (
+
+            next(
+
+                i
+
+                for i, pm in enumerate(self.char_pms)
+
+                if pm is closest_centerx_pm
+
+            )
+
+        )
+
+        self.cursor_index = (
+            index
+            if closest_centerx_pm.centerx > x
+            else index + 1
+        )
+
+        self.reposition_cursor()
+            
+
 
 
 typing_state = IntFloatEntryTypingState()

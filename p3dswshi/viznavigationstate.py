@@ -26,6 +26,7 @@ class VisualizationNavigationState:
             'tab': self.set_shader_controls_as_next_state,
             'mouse1-up': self.on_mouse_release,
             'mouse1': self.on_mouse_click,
+            'escape': base.userExit,
 
         }
 

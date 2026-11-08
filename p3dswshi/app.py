@@ -65,9 +65,6 @@ def run():
 
     base.taskMgr.add(advance_loop)
 
-    ### regardless of state, quit on escape (at least for now)
-    base.accept('escape', base.userExit)
-
     ### run
     base.run()
 

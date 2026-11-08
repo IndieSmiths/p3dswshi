@@ -105,6 +105,7 @@ class ShaderControlsState:
             'tab': self.set_viznav_as_next_state,
             'mouse1-up': self.on_mouse_release,
             'mouse1': self.on_mouse_click,
+            'escape': base.userExit,
 
         }
 
