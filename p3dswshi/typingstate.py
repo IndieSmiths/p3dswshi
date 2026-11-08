@@ -2,8 +2,6 @@
 
 ### standard library imports
 
-from string import digits, ascii_letters
-
 from functools import partialmethod
 
 from math import inf as INFINITY
@@ -22,9 +20,9 @@ from panda3d.core import (
 
 ### local imports
 
-from ...config import REFS
+from .config import REFS
 
-from ...p3dsetup import (
+from .p3dsetup import (
     base,
     gui_anchor_np,
     get_mouse_pos,
@@ -36,85 +34,37 @@ from ...p3dsetup import (
     FONT_SCALE,
 )
 
-from ...pixel2dutils.nodepathpositioning import (
+from .pixel2dutils.nodepathpositioning import (
     NodePath2DPosManager,
     align_relative_to_each_other,
     move_leaf_nodes,
 )
 
-from ...pixel2dutils.nodepathmaker import NODEPATH_MAKER_MAP
+from .pixel2dutils.nodepathmaker import NODEPATH_MAKER_MAP
+
+from .factorydict import FactoryDict
 
 
 
-## allowed characters
-
-ALLOWED_CHARS = frozenset((
-
-    ### digits so users can form any number
-    *digits,
-
-    ### ascii letters for more complex expressions
-    *ascii_letters,
-
-    ### characters used to type operators
-    *"=+-/*%<>",
-
-    ### '.' dot to mark the decimal point of floats
-    ".",
-
-    ### parentheses to help form complex numerical expressions,
-    ### including some function calls
-    *"()",
-
-    ### brackets representing sequences (for instance:
-    ### 'mean([33, 47, 22])'
-    *"[]",
-
-    ### comma to also help with function calls with multiple
-    ### arguments
-    ",",
-
-    ### space character, to improve readability when
-    ### writing complex expressions
-    " ",
-
-    ### underscore to allow for the usage of underscore in
-    ### numerical literals which is possible since Python
-    ### 3.6 (for instance: 100_000, 0x_FF_FF_FF_FF)
-    "_",
-
-    ### quotes are also needed in order to type expressions
-    ### like "int('0xff', 16)", "int('0b011', 2)", etc.
-    "'",
-    '"',
-
-))
+_tm = PNMTextMaker(Filename(str(MONO_SANS_FONT_PATH)), 0)
+_tm.setPixelSize(FONT_SCALE)
+_tm.setFg(LVecBase4f(.1, .1, .1, 1.))
+_char_height = round(FONT_SCALE * 1.7)
 
 
+def _get_nodepath_maker_for_given_char(char):
 
-def _get_char_maker_map():
+    img = PNMImage(_tm.calcWidth(char), _char_height)
+    img.alphaFill(0.)
 
-    tm = PNMTextMaker(Filename(str(MONO_SANS_FONT_PATH)), 0)
-    tm.setPixelSize(FONT_SCALE)
-    tm.setFg(LVecBase4f(.1, .1, .1, 1.))
+    _tm.generateInto(char, img, 0, FONT_SCALE)
 
-    height = round(FONT_SCALE * 1.7)
+    char_maker = NODEPATH_MAKER_MAP[img]
 
-    char_maker_map = {}
-
-    for char in ALLOWED_CHARS:
-
-        img = PNMImage(tm.calcWidth(char), height)
-        img.alphaFill(0.)
-
-        tm.generateInto(char, img, 0, FONT_SCALE)
-        char_maker_map[char] = NODEPATH_MAKER_MAP[img]
-
-    return char_maker_map
+    return char_maker
 
 
-CHAR_MAKERS_MAP = _get_char_maker_map()
-
+CHAR_MAKERS_MAP = FactoryDict(_get_nodepath_maker_for_given_char)
 
 ##
 
@@ -127,7 +77,7 @@ _tcc_node = _tcc.generate()
 
 
 
-class IntFloatEntryTypingState:
+class TypingState:
     """Allows user to type value/expressions inside the entry."""
 
     def __init__(self):
@@ -141,12 +91,13 @@ class IntFloatEntryTypingState:
             'backspace': self.remove_previous,
             'backspace-repeat': self.remove_previous,
             'delete': self.remove_next,
+            'delete-repeat': self.remove_next,
             'arrow_left': self.move_cursor_left,
             'arrow_right': self.move_cursor_right,
-            'home': self.move_cursor_to_beginning,
-            'end': self.move_cursor_to_end,
             'arrow_left-repeat': self.move_cursor_left,
             'arrow_right-repeat': self.move_cursor_right,
+            'home': self.move_cursor_to_beginning,
+            'end': self.move_cursor_to_end,
             'mouse1-up': self.on_mouse_release,
 
         }
@@ -160,23 +111,35 @@ class IntFloatEntryTypingState:
         self.char_nps = []
         self.char_pms = []
 
-    def prepare(self, int_float_entry, fallback_state):
+    def prepare(
 
-        self.int_float_entry = int_float_entry
-        self.base_value = int_float_entry.value
+        self,
 
-        self.clamp_max = int_float_entry.clamp_max
-        self.clamp_min = int_float_entry.clamp_min
+        text,
+        body_pm,
+        fallback_state,
+        text_receiver_func,
 
+        text_filter=lambda text: text,
+        on_entry=lambda: None,
+        on_exit=lambda: None,
+
+    ):
+
+        self.text = text
+        self.body_pm = body_pm
         self.fallback_state = fallback_state
+        self.text_receiver_func = text_receiver_func
+
+        self.text_filter = text_filter
+        self.on_entry = on_entry
+        self.on_exit = on_exit
 
     def enter(self):
 
-        int_float_entry = self.int_float_entry
+        self.on_entry()
 
         ###
-
-        int_float_entry.hide_body_contents()
 
         if self.np is None:
 
@@ -203,7 +166,7 @@ class IntFloatEntryTypingState:
 
         chars = self.chars
 
-        chars.extend(str(int_float_entry.value))
+        chars.extend(self.text)
 
         for char in chars:
 
@@ -218,7 +181,7 @@ class IntFloatEntryTypingState:
             offset_pos_by=(3, 0),
         )
 
-        body_pm = self.body_pm = int_float_entry.bg_pm
+        body_pm = self.body_pm
 
         if chars:
             self.chars_pm.topleft = (body_pm.left + 2, body_pm.top)
@@ -232,10 +195,14 @@ class IntFloatEntryTypingState:
 
         enable_keystroke_events()
 
-        base.taskMgr.doMethodLater(
-            .5,
-            self.blink_text_cursor,
-            'Blink text cursor',
+        self.blinking_task = (
+
+            base.taskMgr.doMethodLater(
+                .5,
+                self.blink_text_cursor,
+                'Blink text cursor',
+            )
+
         )
 
         for event_name, handler in self.event_handler_map.items():
@@ -326,47 +293,59 @@ class IntFloatEntryTypingState:
 
         disable_keystroke_events()
 
-        self.int_float_entry.show_body_contents()
-
         for event_name in self.event_handler_map:
             base.ignore(event_name)
 
-    def insert_text(self, keyname):
+        self.on_exit()
 
-        if keyname not in ALLOWED_CHARS:
+    def insert_text(self, text):
+
+        text = self.text_filter(text)
+
+        if not text:
             return
 
         ###
 
-        cursor_index = self.cursor_index
-
-        self.chars.insert(cursor_index, keyname)
-
-        char_np = (
-            CHAR_MAKERS_MAP[keyname].attach_new_node_to_parent(self.chars_np)
-        )
-
-        char_pm = NodePath2DPosManager(char_np)
-
+        chars = self.chars
+        chars_np = self.chars_np
+        char_nps = self.char_nps
+        char_pms = self.char_pms
+        body_top = self.body_pm.top
         cursor_pm = self.cursor_pm
+        reposition_cursor = self.reposition_cursor
 
-        char_pm.left = cursor_pm.left
-        char_pm.top = self.body_pm.top
+        for char in text:
 
-        self.char_nps.insert(cursor_index, char_np)
-        self.char_pms.insert(cursor_index, char_pm)
+            cursor_index = self.cursor_index
 
-        align_relative_to_each_other(
-            self.char_pms,
-            retrieve_pos_from='bottomright',
-            assign_pos_to='bottomleft',
-            offset_pos_by=(3, 0),
-        )
+            chars.insert(cursor_index, char)
 
-        cursor_pm.left = char_pm.right + 3
+            char_np = (
+                CHAR_MAKERS_MAP[char]
+                .attach_new_node_to_parent(chars_np)
+            )
 
-        self.cursor_index += 1
-        self.reposition_cursor()
+            char_pm = NodePath2DPosManager(char_np)
+
+            char_pm.left = cursor_pm.left
+            char_pm.top = body_top
+
+            char_nps.insert(cursor_index, char_np)
+            char_pms.insert(cursor_index, char_pm)
+
+            align_relative_to_each_other(
+                char_pms,
+                retrieve_pos_from='bottomright',
+                assign_pos_to='bottomleft',
+                offset_pos_by=(3, 0),
+            )
+
+            cursor_pm.left = char_pm.right + 3
+
+            self.cursor_index += 1
+
+            reposition_cursor()
 
     def remove_previous(self):
 
@@ -400,6 +379,8 @@ class IntFloatEntryTypingState:
         self.reposition_cursor()
 
     def finish_editing(self):
+
+        self.text_receiver_func(''.join(self.chars))
         REFS.next_state = self.fallback_state
 
     def remove_next(self):
@@ -528,8 +509,4 @@ class IntFloatEntryTypingState:
         )
 
         self.reposition_cursor()
-            
 
-
-
-typing_state = IntFloatEntryTypingState()

@@ -20,6 +20,7 @@ from .config import REFS, EXAMPLES_DIR
 from .shadercontrolsstate import ShaderControlsState
 from .viznavigationstate import VisualizationNavigationState
 from .intervalstate import IntervalState
+from .typingstate import TypingState
 
 
 
@@ -42,6 +43,7 @@ def run():
     REFS.states.shader_controls = ShaderControlsState()
     REFS.states.viz_navigation = VisualizationNavigationState()
     REFS.states.interval = IntervalState()
+    REFS.states.typing = TypingState()
 
     ### assign the current state and enter it
 

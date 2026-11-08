@@ -31,7 +31,10 @@ from ...pixel2dutils.nodepathpositioning import NodePath2DPosManager
 from ..common import arrow_maker
 
 from .draggingstate import dragging_state
-from .typingstate import typing_state
+
+from .numeval import numeric_evaluation
+
+from .constants import ALLOWED_CHARS
 
 
 
@@ -56,6 +59,11 @@ empty_function = lambda: None
 
 ## custom formatter
 RANGE_ERROR_FORMATTER = "{} argument must be of the following type: {}".format
+
+## text filter (for when typing text on the widget)
+text_filter = (
+    lambda text: ''.join(char for char in text if char in ALLOWED_CHARS)
+)
 
 
 class IntFloatEntry:
@@ -644,8 +652,19 @@ class IntFloatEntry:
 
         if self.lowleft_pm.right < x < self.lowright_pm.left:
 
-            typing_state.prepare(self, REFS.states.shader_controls)
-            REFS.next_state = typing_state
+            REFS.states.typing.prepare(
+
+                text=str(self.value),
+                body_pm=self.bg_pm,
+                fallback_state=REFS.states.shader_controls,
+                text_receiver_func=self.process_typed_text,
+                text_filter=text_filter,
+                on_entry=self.hide_body_contents,
+                on_exit=self.show_body_contents,
+
+            )
+
+            REFS.next_state = REFS.states.typing
 
         else:
 
@@ -655,6 +674,17 @@ class IntFloatEntry:
 
                     self.update_value(self.value + increment)
                     return
+
+    def process_typed_text(self, text):
+
+        try:
+            value = numeric_evaluation(text)
+
+        except Exception as err:
+            print(err)
+
+        if isinstance(value, (int, float)):
+            self.update_value(self.ensure_num_type(value))
 
     def update_value(self, new_value):
 
@@ -685,3 +715,4 @@ class IntFloatEntry:
             arrow.show()
 
         self.value_osct.show()
+
