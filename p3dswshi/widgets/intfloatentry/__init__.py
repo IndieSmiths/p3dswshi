@@ -26,9 +26,9 @@ from ...p3dsetup import (
     FONT_SCALE,
 )
 
-from ...pixel2dutils.nodepathpositioning import NodePath2DPosManager
+from ...pixel2dnputils.posmgmt import NodePath2DPosManager
 
-from ..common import arrow_maker
+from ..common import arrow_visuals_manager
 
 from .draggingstate import dragging_state
 
@@ -579,7 +579,7 @@ class IntFloatEntry:
         self.pm = NodePath2DPosManager(self.np)
 
         ###
-        arrow = arrow_maker.attach_new_node_to_parent(np)
+        arrow = arrow_visuals_manager.attach_new_node_to_parent(np)
 
         arrow_pm = NodePath2DPosManager(arrow)
 

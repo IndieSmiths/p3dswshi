@@ -12,7 +12,7 @@ from panda3d.core import PNMImage, LVecBase4f
 
 ### local imports
 
-from ...pixel2dutils.nodepathmaker import NODEPATH_MAKER_MAP
+from ...pixel2dnputils.visualsmgmt import NodePath2DVisualsManager
 
 from ...pnmdraw import draw_border
 
@@ -76,7 +76,9 @@ def _get_hue_slider_pnm_image():
     ###
     return img
 
-hue_slider_maker = NODEPATH_MAKER_MAP[_get_hue_slider_pnm_image()]
+hue_slider_maker = (
+    NodePath2DVisualsManager(_get_hue_slider_pnm_image())
+)
 
 
 def _get_lightness_slider_pnm_image():
@@ -129,7 +131,9 @@ def _get_lightness_slider_pnm_image():
 
     return img
 
-lightness_slider_maker = NODEPATH_MAKER_MAP[_get_lightness_slider_pnm_image()]
+lightness_slider_maker = (
+    NodePath2DVisualsManager(_get_lightness_slider_pnm_image())
+)
 
 
 def _get_saturation_slider_pnm_image():
@@ -183,5 +187,7 @@ def _get_saturation_slider_pnm_image():
     ###
     return img
 
-saturation_slider_maker = NODEPATH_MAKER_MAP[_get_saturation_slider_pnm_image()]
+saturation_slider_maker = (
+    NodePath2DVisualsManager(_get_saturation_slider_pnm_image())
+)
 

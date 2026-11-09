@@ -17,7 +17,7 @@ from ..p3dsetup import (
     Layers2D,
 )
 
-from ..pixel2dutils.nodepathpositioning import (
+from ..pixel2dnputils.posmgmt import (
     NodePath2DPosManager,
     align_relative_to_each_other,
 )

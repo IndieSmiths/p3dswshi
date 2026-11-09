@@ -34,13 +34,13 @@ from .p3dsetup import (
     FONT_SCALE,
 )
 
-from .pixel2dutils.nodepathpositioning import (
+from .pixel2dnputils.posmgmt import (
     NodePath2DPosManager,
     align_relative_to_each_other,
     move_leaf_nodes,
 )
 
-from .pixel2dutils.nodepathmaker import NODEPATH_MAKER_MAP
+from .pixel2dnputils.visualsmgmt import NodePath2DVisualsManager
 
 from .factorydict import FactoryDict
 
@@ -52,19 +52,21 @@ _tm.setFg(LVecBase4f(.1, .1, .1, 1.))
 _char_height = round(FONT_SCALE * 1.7)
 
 
-def _get_nodepath_maker_for_given_char(char):
+def _get_nodepath_visuals_manager_for_given_char(char):
 
     img = PNMImage(_tm.calcWidth(char), _char_height)
     img.alphaFill(0.)
 
     _tm.generateInto(char, img, 0, FONT_SCALE)
 
-    char_maker = NODEPATH_MAKER_MAP[img]
+    char_visual_manager = NodePath2DVisualsManager(img)
 
-    return char_maker
+    return char_visual_manager
 
 
-CHAR_MAKERS_MAP = FactoryDict(_get_nodepath_maker_for_given_char)
+CHAR_VISUALS_MANAGER_MAP = (
+    FactoryDict(_get_nodepath_visuals_manager_for_given_char)
+)
 
 ##
 
@@ -170,7 +172,11 @@ class TypingState:
 
         for char in chars:
 
-            char_np = CHAR_MAKERS_MAP[char].attach_new_node_to_parent(chars_np)
+            char_np = (
+                CHAR_VISUALS_MANAGER_MAP[char]
+                .attach_new_node_to_parent(chars_np)
+            )
+
             char_nps.append(char_np)
             char_pms.append(NodePath2DPosManager(char_np))
 
@@ -322,7 +328,7 @@ class TypingState:
             chars.insert(cursor_index, char)
 
             char_np = (
-                CHAR_MAKERS_MAP[char]
+                CHAR_VISUALS_MANAGER_MAP[char]
                 .attach_new_node_to_parent(chars_np)
             )
 

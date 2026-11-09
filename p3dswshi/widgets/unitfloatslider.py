@@ -23,14 +23,14 @@ from ..p3dsetup import (
     FONT_SCALE,
 )
 
-from ..pixel2dutils.nodepathmaker import NODEPATH_MAKER_MAP
-from ..pixel2dutils.nodepathpositioning import NodePath2DPosManager
+from ..pixel2dnputils.visualsmgmt import NodePath2DVisualsManager
+from ..pixel2dnputils.posmgmt import NodePath2DPosManager
 
 from ..pnmdraw import draw_border
 
 from ..factorydict import FactoryDict
 
-from .common import arrow_maker
+from .common import arrow_visuals_manager
 
 
 
@@ -94,10 +94,10 @@ def _value_range_to_nodepath_maker(value_range):
     )
 
     ###
-    return NODEPATH_MAKER_MAP[img]
+    return NodePath2DVisualsManager(img)
 
 
-SLIDER_MAKER_MAP = FactoryDict(_value_range_to_nodepath_maker)
+SLIDER_VISUALS_MANAGER_MAP = FactoryDict(_value_range_to_nodepath_maker)
 
 
 ### class definition
@@ -206,9 +206,9 @@ class UnitFloatSlider:
 
         ###
 
-        np_maker = SLIDER_MAKER_MAP[self.value_range]
+        np_vis_manager = SLIDER_VISUALS_MANAGER_MAP[self.value_range]
 
-        slider_np = np_maker.attach_new_node_to_parent(np)
+        slider_np = np_vis_manager.attach_new_node_to_parent(np)
 
         slider_pm = self.slider_pm = NodePath2DPosManager(slider_np)
 
@@ -279,7 +279,7 @@ class UnitFloatSlider:
 
         ###
 
-        arrow = arrow_maker.attach_new_node_to_parent(np)
+        arrow = arrow_visuals_manager.attach_new_node_to_parent(np)
 
         arrow_pm = NodePath2DPosManager(arrow)
 

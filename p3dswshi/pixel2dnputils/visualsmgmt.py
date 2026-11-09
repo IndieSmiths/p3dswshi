@@ -6,7 +6,7 @@ It can be found on this forum thread:
 
 https://discourse.panda3d.org/t/a-non-power-of-2-pixel-centric-texture-loader-for-directgui/7442
 
-The code was then refactored/adapted again for usage here.
+The code was then refactored/adapted again for usage in this app.
 """
 
 ### standard library imports
@@ -27,10 +27,6 @@ from panda3d.core import (
 )
 
 
-### local import
-from ..factorydict import FactoryDict
-
-
 
 ### utility function
 
@@ -38,26 +34,23 @@ def _get_next_power_of_2(n):
     return 2**int(ceil(log(n, 2)))
 
 
-### class that uses the builder pattern (instances of this class exist solely
-### to create and set up a new instance of another class);
-###
-### in this case, the instances are used to create geometry for a new nodepath,
-### attach it to a given parent and set up the resulting nodepath further;
-###
-### each instance is meant to create the geom for a specific visual based on
-### a filename (which is loaded as a PNMImage instance) or an existing PNMImage
-### instance, promoting reuse of such visual and preventing needless
-### recalculations;
-###
-### rather than instantiated directly, it is meant to be used as an factory
-### for a collections.defaultdict-like custom dict instance right below the
-### class definition
-
-class _ReusableNodePathMaker:
+class NodePath2DVisualsManager:
     """Manages data and operations needed to reuse visuals in nodepaths.
 
-    More specifically, in nodepaths with 2D visual meant for use under the
+    More specifically, in nodepaths with 2D visuals meant for use under the
     pixel2d branch.
+
+    The instances of this class are used to create geometry for a new nodepath,
+    attach it to a given parent and set up the resulting nodepath further.
+    
+    Each instance is meant to create the geom for a specific visual based on
+    a filename (which is loaded as a PNMImage instance) or an existing PNMImage
+    instance, promoting reuse of such visual and preventing needless
+    recalculations.
+
+    By default we only keep a reference to the texture created so we can
+    reuse it, but if requested we can also keep references to the PNMImage
+    instances in order to update them and then the texture if needed.
 
 
     Note on unwanted "seams" on texture
@@ -109,21 +102,24 @@ class _ReusableNodePathMaker:
 
     This "half-a-pixel" was calculated like this in a previous step:
 
-    for U: self.half_a_pixel_for_U = .5 / new_width
+    for U: self.half_a_pixel_for_U = .5 / scaled_width
 
     For V we would do something similar:
 
-    self.half_a_pixel_for_V = .5 / new_height
+    self.half_a_pixel_for_V = .5 / scaled_height
 
     But although we tried, we didn't find useful shifting the V value on the
     call above (for the "1-self.fV" argument), so we never actually calculated
     or used that value.
     """
 
-    def __init__(self, path_str_or_pnm_image):
-        """Perform setups to promote reuse of visuals from given image."""
+    def __init__(self, path_str_or_pnm_image, keep_images=False):
+        """Perform setups to promote reuse of visuals from given image.
+        """
 
         self.path_str_or_pnm_image = path_str_or_pnm_image
+        self.keep_images = keep_images
+
         self.set_data_for_visual()
 
     def set_data_for_visual(self):
@@ -157,22 +153,22 @@ class _ReusableNodePathMaker:
         old_width = pnm_image.getXSize()
         old_height = pnm_image.getYSize()
 
-        new_width = _get_next_power_of_2(old_width)
-        new_height = _get_next_power_of_2(old_height)
+        scaled_width = _get_next_power_of_2(old_width)
+        scaled_height = _get_next_power_of_2(old_height)
 
         ###
 
-        new_pnm_image = PNMImage(new_width, new_height)
+        scaled_pnm_image = PNMImage(scaled_width, scaled_height)
 
         if (has_alpha := pnm_image.hasAlpha()):
-            new_pnm_image.addAlpha()
+            scaled_pnm_image.addAlpha()
 
-        new_pnm_image.copySubImage(pnm_image, 0, 0, 0, 0)
+        scaled_pnm_image.copySubImage(pnm_image, 0, 0, 0, 0)
 
         ### create texture and load visuals from new pnm image
 
         texture = Texture()
-        texture.load(new_pnm_image)
+        texture.load(scaled_pnm_image)
 
         ## set the texture filter types to "nearest" for both
         ## minification and magnification
@@ -186,8 +182,8 @@ class _ReusableNodePathMaker:
 
         card_maker.setFrame(0, old_width, 0, old_height)
 
-        fU = old_width / new_width
-        fV = old_height / new_height
+        fU = old_width / scaled_width
+        fV = old_height / scaled_height
 
         # no need for card_maker.setHasUvs(True) in advance, as it is the
         # default setting
@@ -195,7 +191,6 @@ class _ReusableNodePathMaker:
 
 
         ### store objects/values for reuse
-
 
         ## store geom for reuse
 
@@ -220,6 +215,14 @@ class _ReusableNodePathMaker:
         self.has_alpha = has_alpha
         self.texture = texture
         self.fV = fV
+
+        ## if requested, keep references to the PNMImage instances used,
+        ## so we can update them and then the texture later if needed
+
+        if self.keep_images:
+
+            self.pnm_image = pnm_image
+            self.scaled_pnm_image = scaled_pnm_image
 
     def get_new_nodepath(self):
         """Create, set and return new nodepath w/ visuals."""
@@ -254,6 +257,16 @@ class _ReusableNodePathMaker:
         if self.has_alpha:
             np.setTransparency(TransparencyAttrib.MAlpha)
 
+    def update_texture_visuals(self):
+        """Update texture visuals with pnm image data.
 
-NODEPATH_MAKER_MAP = FactoryDict(_ReusableNodePathMaker)
+        We do so by updating the scaled pnm image with the contents from the
+        original one, then updating the texture with teh scaled pnm image.
+        """
+
+        if not self.keep_images:
+            return
+
+        self.scaled_pnm_image.copySubImage(self.pnm_image, 0, 0, 0, 0)
+        self.texture.load(self.scaled_pnm_image)
 

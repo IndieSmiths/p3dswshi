@@ -13,7 +13,7 @@ from ..p3dsetup import (
     FONT_SCALE,
 )
 
-from ..pixel2dutils.nodepathpositioning import move_leaf_nodes
+from ..pixel2dnputils.posmgmt import move_leaf_nodes
 
 from ..sharedresources import taskbar
 

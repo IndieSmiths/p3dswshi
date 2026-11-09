@@ -24,7 +24,7 @@ from ...p3dsetup import (
     FONT_SCALE,
 )
 
-from ...pixel2dutils.nodepathpositioning import NodePath2DPosManager
+from ...pixel2dnputils.posmgmt import NodePath2DPosManager
 
 from .sliders import (
     VALUE_RANGE,
@@ -36,7 +36,7 @@ from .sliders import (
     saturation_slider_maker,
 )
 
-from ..common import arrow_maker
+from ..common import arrow_visuals_manager
 
 
 
@@ -252,7 +252,7 @@ class ColorSelector:
             self.pm.top + 15,
         )
 
-        arrow = arrow_maker.attach_new_node_to_parent(np)
+        arrow = arrow_visuals_manager.attach_new_node_to_parent(np)
 
         arrow_pm = NodePath2DPosManager(arrow)
         arrow_pm.bottomleft = bottomleft

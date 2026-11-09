@@ -8,7 +8,7 @@ from itertools import chain
 
 from ...p3dsetup import FONT_SCALE
 
-from ...pixel2dutils.nodepathpositioning import (
+from ...pixel2dnputils.posmgmt import (
     NodePath2DPosManager,
     align_relative_to_each_other,
 )

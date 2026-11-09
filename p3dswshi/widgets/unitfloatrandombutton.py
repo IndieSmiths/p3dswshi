@@ -21,12 +21,12 @@ from ..p3dsetup import (
     FONT_SCALE,
 )
 
-from ..pixel2dutils.nodepathpositioning import (
+from ..pixel2dnputils.posmgmt import (
     NodePath2DPosManager,
     align_relative_to_each_other,
 )
 
-from .common import arrow_maker
+from .common import arrow_visuals_manager
 
 
 
@@ -211,7 +211,7 @@ class UnitFloatRandomButton:
 
         ###
 
-        arrow = arrow_maker.attach_new_node_to_parent(np)
+        arrow = arrow_visuals_manager.attach_new_node_to_parent(np)
 
         arrow_pm = NodePath2DPosManager(arrow)
 

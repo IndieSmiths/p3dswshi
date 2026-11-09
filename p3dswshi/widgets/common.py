@@ -5,7 +5,7 @@ from panda3d.core import PNMImage, PNMBrush, PNMPainter, LVecBase4f
 
 
 ### local import
-from ..pixel2dutils.nodepathmaker import NODEPATH_MAKER_MAP
+from ..pixel2dnputils.visualsmgmt import NodePath2DVisualsManager
 
 
 
@@ -65,4 +65,6 @@ def _get_up_pointing_pnm_image():
     return img
 
 
-arrow_maker = NODEPATH_MAKER_MAP[_get_up_pointing_pnm_image()]
+arrow_visuals_manager = (
+    NodePath2DVisualsManager(_get_up_pointing_pnm_image())
+)
