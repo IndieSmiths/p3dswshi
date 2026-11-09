@@ -11,7 +11,14 @@ from ast import literal_eval
 
 from direct.gui.OnscreenText import OnscreenText
 
-from panda3d.core import CardMaker, TextNode
+from panda3d.core import (
+    CardMaker,
+    TextNode,
+    PNMImage,
+    PNMPainter,
+    PNMBrush,
+    LVecBase4f,
+)
 
 
 ### local imports
@@ -27,6 +34,7 @@ from ...p3dsetup import (
 )
 
 from ...pixel2dnputils.posmgmt import NodePath2DPosManager
+from ...pixel2dnputils.visualsmgmt import NodePath2DVisualsManager
 
 from ..common import arrow_visuals_manager
 
@@ -285,7 +293,7 @@ class IntFloatEntry:
                 )
 
             ## store values that will be needed for the
-            ## update_image_like_range method
+            ## update_range_visuals method
 
             # difference between maximum and minimum values
             self.difference = max_value - min_value
@@ -297,9 +305,9 @@ class IntFloatEntry:
         ## surface, depending on whether the widget's
         ## range is constrained or not
 
-        self.range_like_image_update_operation = (
+        self.range_visuals_routine = (
 
-            self.update_image_like_range
+            self.update_range_visuals
             if range_is_constrained
 
             else empty_function
@@ -428,12 +436,64 @@ class IntFloatEntry:
         else:
             self.clamp_max = return_untouched
 
-    def update_image_like_range(self):
+    def _setup_range_visuals(self):
+
+        bg_image = PNMImage(self.width, round(FONT_SCALE * 1.2))
+        bg_image.fill(.8, .8, .8)
+
+        ###
+
+        painter = self.pnm_painter = PNMPainter(bg_image)
+
+        solid_brush = (
+
+            PNMBrush.make_pixel(
+                LVecBase4f(.4, .8, .4, 1.),
+                PNMBrush.BE_set,
+            )
+
+        )
+
+        painter.setPen(solid_brush)
+        painter.setFill(solid_brush)
+
+        ###
+
+        self.bg_visuals_manager = (
+            NodePath2DVisualsManager(bg_image, keep_images=True)
+        )
+
+    def update_range_visuals(self):
         """Draw colored background with width proportional to value.
 
         That is, proportional to how much of the possible range the value
         represents, i. e., the percentage.
         """
+
+        try:
+            factor = (self.value - self.min_value) / self.difference
+
+        except ZeroDivisionError:
+            factor = 1
+
+        ###
+
+        vm = self.bg_visuals_manager
+
+        vm.pnm_image.fill(.8, .8, .8)
+
+        size = vm.pnm_image.size
+
+        range_width = round((size[0]-1) * factor)
+
+        if range_width:
+
+            topleft = (0, 0)
+            bottomright = (range_width, size[1]-1)
+
+            self.pnm_painter.drawRectangle(*topleft, *bottomright)
+
+        vm.update_texture_visuals()
 
     def build_visuals(self):
 
@@ -467,13 +527,26 @@ class IntFloatEntry:
 
         pms.append(title_pm)
 
-        ###
+        ### bg body
 
-        _bg_cm = CardMaker("int float entry bg")
-        _bg_cm.setFrame(0, self.width, -round(FONT_SCALE * 1.2), 0)
+        ## if range is constrained...
 
-        bg_np = np.attachNewNode(_bg_cm.generate())
-        bg_np.setColor(.8, .8, .8, 1.)
+        if self.range_visuals_routine == self.update_range_visuals:
+
+            self._setup_range_visuals()
+            bg_np = self.bg_visuals_manager.attach_new_node_to_parent(np)
+            self.update_range_visuals()
+
+
+        ## otherwise
+
+        else:
+
+            _bg_cm = CardMaker("int float entry bg")
+            _bg_cm.setFrame(0, self.width, -round(FONT_SCALE * 1.2), 0)
+
+            bg_np = np.attachNewNode(_bg_cm.generate())
+            bg_np.setColor(.8, .8, .8, 1.)
 
         bg_pm = self.bg_pm = NodePath2DPosManager(bg_np)
 
@@ -683,8 +756,10 @@ class IntFloatEntry:
         except Exception as err:
             print(err)
 
-        if isinstance(value, (int, float)):
-            self.update_value(self.ensure_num_type(value))
+        else:
+
+            if isinstance(value, (int, float)):
+                self.update_value(self.ensure_num_type(value))
 
     def update_value(self, new_value):
 
@@ -699,6 +774,7 @@ class IntFloatEntry:
             text = str(new_value)
 
         self.value = new_value
+        self.range_visuals_routine()
         self.value_osct.setText(text)
         self.glsl_line.set_slice_text(SYNTAX_COLORS_MANAGER.wrap_float(text))
 

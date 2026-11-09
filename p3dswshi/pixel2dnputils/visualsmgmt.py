@@ -150,11 +150,13 @@ class NodePath2DVisualsManager:
     def _set_data_for_visual_from_pnm_image(self, pnm_image):
         """Create/calculate objects/values for reuse of given pnm image."""
 
-        old_width = pnm_image.getXSize()
-        old_height = pnm_image.getYSize()
+        ### get/calculate dimensions
 
-        scaled_width = _get_next_power_of_2(old_width)
-        scaled_height = _get_next_power_of_2(old_height)
+        width = pnm_image.getXSize()
+        height = pnm_image.getYSize()
+
+        scaled_width = _get_next_power_of_2(width)
+        scaled_height = _get_next_power_of_2(height)
 
         ###
 
@@ -180,10 +182,10 @@ class NodePath2DVisualsManager:
 
         card_maker = CardMaker('temp card')
 
-        card_maker.setFrame(0, old_width, 0, old_height)
+        card_maker.setFrame(0, width, 0, height)
 
-        fU = old_width / scaled_width
-        fV = old_height / scaled_height
+        fU = width / scaled_width
+        fV = height / scaled_height
 
         # no need for card_maker.setHasUvs(True) in advance, as it is the
         # default setting
