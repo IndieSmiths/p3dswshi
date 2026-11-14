@@ -6,16 +6,18 @@ from pathlib import Path
 
 from ast import literal_eval
 
-from functools import partial
+from functools import partial, partialmethod
 
 from itertools import cycle
+
+from math import inf as INFINITY
 
 
 ### third-party imports
 
 from direct.gui.OnscreenText import OnscreenText
 
-from panda3d.core import CardMaker, TextNode
+from panda3d.core import CardMaker, TextNode, PNMImage, LVecBase4f
 
 
 ### local imports
@@ -36,7 +38,23 @@ from .pixel2dnputils.posmgmt import (
     align_relative_to_each_other,
 )
 
+from .pixel2dnputils.visualsmgmt import NodePath2DVisualsManager
 
+
+
+def _get_selector_np():
+
+    img = PNMImage(780, round(FONT_SCALE * 1.5))
+    img.alphaFill(.0)
+    img.expandBorder(2, 2, 2, 2, LVecBase4f(0., 0., 0., 1.))
+
+    return NodePath2DVisualsManager(img).get_new_nodepath()
+
+SELECTOR_NP = _get_selector_np()
+SELECTOR_PM = NodePath2DPosManager(SELECTOR_NP)
+
+
+NO_OF_SLOTS = 18
 
 class FileBrowser:
     """State that allos the file system to be browsed and more."""
@@ -105,7 +123,7 @@ class FileBrowser:
                 font=FIXED_WIDTH_FONT,
                 scale=FONT_SCALE,
                 pos=(0, -0), # bottomleft
-                fg=(.1, .1, 1., 1.),
+                fg=(.1, .1, .1, 1.),
                 align=TextNode.ALeft,
                 mayChange=True,
             )
@@ -135,7 +153,7 @@ class FileBrowser:
         self.slot_nps = [
 
             slots_anchor_np.attachNewNode(_slot_bg_card.generate())
-            for _ in range(18)
+            for _ in range(NO_OF_SLOTS)
 
         ]
 
@@ -179,7 +197,7 @@ class FileBrowser:
                     slot_pm.bottom + 6,
                 ),
 
-                fg=(.1, .1, 1., 1.),
+                fg=(.1, .1, .1, 1.),
                 align=TextNode.ALeft,
                 mayChange=True,
             )
@@ -203,7 +221,7 @@ class FileBrowser:
                 font=FIXED_WIDTH_FONT,
                 scale=FONT_SCALE,
                 pos=(0, -0), # bottomleft
-                fg=(.1, .1, 1., 1.),
+                fg=(.1, .1, .1, 1.),
                 align=TextNode.ALeft,
                 mayChange=True,
             )
@@ -218,7 +236,7 @@ class FileBrowser:
                 font=FIXED_WIDTH_FONT,
                 scale=FONT_SCALE,
                 pos=(0, -0), # bottomleft
-                fg=(.1, .1, 1., 1.),
+                fg=(.1, .1, .1, 1.),
                 align=TextNode.ALeft,
                 mayChange=True,
             )
@@ -251,6 +269,12 @@ class FileBrowser:
             'mouse1-up': self.on_mouse_release,
             'enter': self.confirm,
             'escape': self.cancel,
+            'arrow_up': self.go_up,
+            'arrow_down': self.go_down,
+            'home-up': self.go_to_top,
+            'end-up': self.go_to_bottom,
+            'arrow_up-repeat': self.go_up,
+            'arrow_down-repeat': self.go_down,
         }
 
     def perform_dir_contents_setups(self):
@@ -279,9 +303,10 @@ class FileBrowser:
 
         )
 
-        self.min_index = self.start_index = 0
+        self.selector_index = None
+
+        self.start_index = 0
         self.max_index = len(self.dir_contents) - 1
-        self.end_index = min(self.max_index, len(self.slot_oscts) - 1)
 
         self.assign_paths_to_slots()
 
@@ -320,7 +345,20 @@ class FileBrowser:
                 slot_osct.setTag('path', str(path.absolute()))
                 slot_osct.setTag('is_dir', str(is_dir))
 
+                if self.selector_index == index:
+
+                    if not SELECTOR_NP.hasParent():
+                        self.slots_anchor_np.attachNewNode(SELECTOR_NP.node())
+
+                    SELECTOR_PM.topleft = (
+                        slot_pm.left - 2,
+                        slot_pm.top + 2,
+                    )
+
             index += 1
+
+        if self.selector_index is None:
+            SELECTOR_NP.detachNode()
 
     def prepare(self, on_confirm, on_cancel):
 
@@ -494,3 +532,72 @@ class FileBrowser:
 
     def cancel(self):
         self.on_cancel()
+
+    def move_selector(self, steps):
+
+        if self.selector_index is None:
+
+            if steps > 0:
+                self.selector_index = 0
+
+            elif steps < 0:
+                self.selector_index = self.max_index
+
+            else:
+                raise ValueError(f"Steps must be integer != 0, not {steps}")
+
+        else:
+
+            self.selector_index = (
+
+                max(
+                    0,
+                    min(self.selector_index + steps, self.max_index),
+                )
+
+            )
+
+        ###
+
+        end = self.start_index + NO_OF_SLOTS
+
+        if self.selector_index not in range(self.start_index, end):
+
+            if self.selector_index < self.start_index:
+                diff = self.selector_index - self.start_index
+
+            else:
+                diff = self.selector_index - (end - 1)
+
+            self.start_index += diff
+
+            if self.selector_index == 0:
+                self.selector_index = 1
+
+            self.assign_paths_to_slots()
+
+        else:
+
+            if self.selector_index == 0:
+                self.selector_index = 1
+
+            for index, slot_pm in enumerate(self.slot_pms, self.start_index):
+
+
+                if index == self.selector_index:
+
+                    if not SELECTOR_NP.hasParent():
+                        self.slots_anchor_np.attachNewNode(SELECTOR_NP.node())
+
+                    SELECTOR_PM.topleft = (
+                        slot_pm.left - 2,
+                        slot_pm.top + 2,
+                    )
+
+
+    go_up = partialmethod(move_selector, -1)
+    go_down = partialmethod(move_selector, 1)
+
+    go_to_top = partialmethod(move_selector, -INFINITY)
+    go_to_bottom = partialmethod(move_selector, INFINITY)
+
