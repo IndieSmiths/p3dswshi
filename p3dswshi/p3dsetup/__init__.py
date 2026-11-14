@@ -155,7 +155,14 @@ gui_anchor_np = base.pixel2d.attachNewNode('gui_anchor_np')
 
 
 ## IntEnum defining available layers (sort order) for 2D elements
-Layers2D = IntEnum('Layers2D', 'ONE TWO')
+
+# XXX use meaningful names instead (ordered by least to most close to top,
+# except for the default, which is the bottommost layer):
+#
+# FOREGROUND_VISUALS
+# PANELS
+# DIALOGS
+Layers2D = IntEnum('Layers2D', 'ONE TWO THREE')
 
 ## text-related setups
 

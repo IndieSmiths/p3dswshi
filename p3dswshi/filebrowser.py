@@ -1,0 +1,496 @@
+"""Facility with file browser panel."""
+
+### standard library imports
+
+from pathlib import Path
+
+from ast import literal_eval
+
+from functools import partial
+
+from itertools import cycle
+
+
+### third-party imports
+
+from direct.gui.OnscreenText import OnscreenText
+
+from panda3d.core import CardMaker, TextNode
+
+
+### local imports
+
+from .config import REFS
+
+from .p3dsetup import (
+    FIXED_WIDTH_FONT,
+    FONT_SCALE,
+    Layers2D,
+    base,
+    get_mouse_pos,
+    gui_anchor_np,
+)
+
+from .pixel2dnputils.posmgmt import (
+    NodePath2DPosManager,
+    align_relative_to_each_other,
+)
+
+
+
+class FileBrowser:
+    """State that allos the file system to be browsed and more."""
+
+    def __init__(self):
+
+        ###
+
+        np = self.np = gui_anchor_np.attachNewNode("file browser anchor")
+        pm = self.pm = NodePath2DPosManager(self.np)
+
+        np.set_bin('fixed', int(Layers2D.THREE))
+
+        np.detachNode()
+
+        ###
+        self.current_path = Path.home()
+        self.dir_contents = []
+        ###
+
+        ###
+
+        _bg_cm = CardMaker("file browser bg panel")
+        _bg_cm.setFrame(0, 800, -600, 0)
+
+        bg_np = self.bg_np = np.attachNewNode(_bg_cm.generate())
+        bg_np.setColor(.7, .7, .7, 1.)
+
+        bg_pm = self.bg_pm = NodePath2DPosManager(bg_np)
+
+        bg_pm.center = (
+            base.win.getXSize() // 2,
+            (base.win.getYSize() // 2) * -1,
+        )
+
+        ###
+
+        title_osct = (
+
+            OnscreenText(
+                parent=np,
+                text="File Browser",
+                font=FIXED_WIDTH_FONT,
+                scale=FONT_SCALE,
+                pos=(0, 0), # bottomleft
+                fg=(.1, .1, .1, 1.),
+                align=TextNode.ALeft,
+                mayChange=True,
+            )
+
+        )
+
+        title_pm = NodePath2DPosManager(title_osct)
+        title_pm.topleft = (
+            bg_pm.left + 10,
+            bg_pm.top - 10,
+        )
+
+        ###
+
+        current_path_osct = self.current_path_osct = (
+
+            OnscreenText(
+                parent=np,
+                text=str(self.current_path.absolute()),
+                font=FIXED_WIDTH_FONT,
+                scale=FONT_SCALE,
+                pos=(0, -0), # bottomleft
+                fg=(.1, .1, 1., 1.),
+                align=TextNode.ALeft,
+                mayChange=True,
+            )
+
+        )
+
+        current_path_pm = NodePath2DPosManager(current_path_osct)
+
+        current_path_pm.topleft = (
+            bg_pm.left + 10,
+            title_pm.bottom - 20,
+        )
+
+        ###
+
+        slots_anchor_np = self.slots_anchor_np = (
+            np.attachNewNode("slots anchor")
+        )
+
+        slots_anchor_pm = self.slots_anchor_pm = (
+            NodePath2DPosManager(slots_anchor_np)
+        )
+
+        _slot_bg_card = CardMaker("file browswer slot bg")
+        _slot_bg_card.setFrame(0, 780, -round(FONT_SCALE * 1.5), 0)
+
+        self.slot_nps = [
+
+            slots_anchor_np.attachNewNode(_slot_bg_card.generate())
+            for _ in range(18)
+
+        ]
+
+        next_color = cycle((
+            (.9, .9, .9, 1.),
+            (.8, .8, .8, 1.),
+        )).__next__
+
+        for slot_np in self.slot_nps:
+
+            slot_np.setColor(*next_color())
+            slot_np.setTag('is_pressed', 'False')
+            slot_np.setTag('last_released_time', '0')
+
+        self.slot_pms = [
+
+            NodePath2DPosManager(slot_np)
+
+            for slot_np in self.slot_nps
+
+        ]
+
+        align_relative_to_each_other(
+            self.slot_pms,
+            retrieve_pos_from='bottomleft',
+            assign_pos_to='topleft',
+            offset_pos_by=(0, 0),
+        )
+
+        self.slot_oscts = [
+
+            OnscreenText(
+                parent=slots_anchor_np,
+                text='|',
+                font=FIXED_WIDTH_FONT,
+                scale=FONT_SCALE,
+
+                # bottomleft
+                pos= (
+                    slot_pm.left + 2,
+                    slot_pm.bottom + 6,
+                ),
+
+                fg=(.1, .1, 1., 1.),
+                align=TextNode.ALeft,
+                mayChange=True,
+            )
+        
+            for slot_pm in self.slot_pms
+
+        ]
+
+        slots_anchor_pm.topleft = (
+            bg_pm.left + 5,
+            current_path_pm.bottom - 10,
+        )
+
+        ###
+
+        cb = self.cancel_button = (
+
+            OnscreenText(
+                parent=np,
+                text="Cancel",
+                font=FIXED_WIDTH_FONT,
+                scale=FONT_SCALE,
+                pos=(0, -0), # bottomleft
+                fg=(.1, .1, 1., 1.),
+                align=TextNode.ALeft,
+                mayChange=True,
+            )
+
+        )
+
+        ob = self.ok_button = (
+
+            OnscreenText(
+                parent=np,
+                text="Ok",
+                font=FIXED_WIDTH_FONT,
+                scale=FONT_SCALE,
+                pos=(0, -0), # bottomleft
+                fg=(.1, .1, 1., 1.),
+                align=TextNode.ALeft,
+                mayChange=True,
+            )
+
+        )
+
+        cb_pm = self.cancel_button_pm = NodePath2DPosManager(cb)
+        ob_pm = self.ok_button_pm = NodePath2DPosManager(ob)
+
+        ob_pm.topright = (
+            slots_anchor_pm.right - 5,
+            slots_anchor_pm.bottom - 10,
+        )
+
+        cb_pm.midright = (
+            ob_pm.left - 20,
+            ob_pm.centery,
+        )
+
+        for button in (cb, ob):
+            button.setTag('is_pressed', 'False')
+
+        ###
+        self.perform_dir_contents_setups()
+
+        ###
+
+        self.event_handler_map = {
+            'mouse1': self.on_mouse_click,
+            'mouse1-up': self.on_mouse_release,
+            'enter': self.confirm,
+            'escape': self.cancel,
+        }
+
+    def perform_dir_contents_setups(self):
+
+        self.dir_contents.clear()
+
+        self.dir_contents.extend(
+
+            (
+
+                self.current_path.parent,
+
+                *sorted(
+
+                    (
+                        item
+                        for item in self.current_path.iterdir()
+                        if not item.name.startswith('.')
+                    ),
+
+                    key=lambda path: (path.is_file(), path.name.lower())
+
+                )
+
+            )
+
+        )
+
+        self.min_index = self.start_index = 0
+        self.max_index = len(self.dir_contents) - 1
+        self.end_index = min(self.max_index, len(self.slot_oscts) - 1)
+
+        self.assign_paths_to_slots()
+
+    def assign_paths_to_slots(self):
+
+        index = self.start_index
+        dir_contents = self.dir_contents
+
+        for slot_osct, slot_pm in zip(self.slot_oscts, self.slot_pms):
+
+            try:
+                path = dir_contents[index]
+
+            except IndexError:
+                slot_osct.hide()
+
+            else:
+
+                slot_osct.show()
+
+                text = (
+
+                    '..'
+                    if path == self.current_path.parent
+                    else path.name
+
+                )
+
+                is_dir = path.is_dir()
+
+                if is_dir and text != '..':
+                    text = f"(dir) {text}"
+
+                slot_osct.setText(text)
+
+                slot_osct.setTag('path', str(path.absolute()))
+                slot_osct.setTag('is_dir', str(is_dir))
+
+            index += 1
+
+    def prepare(self, on_confirm, on_cancel):
+
+        self.on_confirm = on_confirm
+        self.on_cancel = on_cancel
+
+    def enter(self):
+
+        gui_anchor_np.attachNewNode(self.np.node())
+
+        for event_name, handler in self.event_handler_map.items():
+            base.accept(event_name, handler)
+
+    def on_mouse_click(self):
+
+        if (mouse_pos := get_mouse_pos()) is None:
+            return
+
+        x, y = mouse_pos
+
+        if not self.bg_pm.collidepoint(x, y):
+            return
+
+        if self.ok_button_pm.collidepoint(x, y):
+
+            self.set_watch_pressed_task(
+                self.ok_button,
+                self.ok_button_pm,
+                "ok button",
+            )
+
+        elif self.cancel_button_pm.collidepoint(x, y):
+
+            self.set_watch_pressed_task(
+                self.cancel_button,
+                self.cancel_button_pm,
+                "cancel button",
+            )
+
+        elif self.slots_anchor_pm.collidepoint(x, y):
+
+            for slot_osct, slot_np, slot_pm in (
+                zip(self.slot_oscts, self.slot_nps, self.slot_pms)
+            ):
+
+                if slot_osct.isHidden(): continue
+
+                if slot_pm.collidepoint(x, y):
+
+                    self.set_watch_pressed_task(
+                        slot_np,
+                        slot_pm,
+                        "path slot",
+                    )
+
+                    break
+
+    def set_watch_pressed_task(self, np, pm, name):
+
+        np.setTag('is_pressed', 'True')
+        
+        base.taskMgr.add(
+
+            partial(self.watch_pressed, (np, pm)),
+
+            f"watch pressed {name} in file manager",
+
+        )
+
+    def watch_pressed(self, np_pm_pair, task):
+
+        np, pm = np_pm_pair
+
+        if np.getTag('is_pressed') == 'False':
+            return task.done
+
+        elif (
+            (mouse_pos := get_mouse_pos()) is None
+            or not pm.collidepoint(*mouse_pos)
+        ):
+
+            np.setTag('is_pressed', 'False')
+            return task.done
+
+        return task.cont
+
+    def on_mouse_release(self):
+
+        if (mouse_pos := get_mouse_pos()) is None:
+            return
+
+        x, y = mouse_pos
+
+        if not self.bg_pm.collidepoint(x, y):
+            return
+
+        if self.ok_button_pm.collidepoint(x, y):
+
+            if self.ok_button.getTag('is_pressed') == 'True':
+
+                self.ok_button.setTag('is_pressed', 'False')
+                self.confirm()
+
+        elif self.cancel_button_pm.collidepoint(x, y):
+
+            if self.cancel_button.getTag('is_pressed') == 'True':
+
+                self.cancel_button.setTag('is_pressed', 'False')
+                self.cancel()
+
+        elif self.slots_anchor_pm.collidepoint(x, y):
+
+            for slot_osct, slot_np, slot_pm in (
+                zip(self.slot_oscts, self.slot_nps, self.slot_pms)
+            ):
+
+                if slot_osct.isHidden(): continue
+
+                if slot_pm.collidepoint(x, y):
+
+                    if slot_np.getTag('is_pressed') == 'True':
+
+                        released_time = base.clock.getFrameTime()
+
+                        last_released_time = (
+
+                            literal_eval(
+                                slot_np.getTag('last_released_time')
+                            )
+
+                        )
+
+                        slot_np.setTag('is_pressed', 'False')
+
+                        delta_t = released_time - last_released_time
+
+                        if (
+                            delta_t < .5
+                            and slot_osct.getTag('is_dir') == 'True'
+                        ):
+
+                            self.current_path = Path(slot_osct.getTag('path'))
+                            self.current_path_osct.setText(
+                                str(self.current_path.absolute())
+                            )
+                            self.perform_dir_contents_setups()
+
+                            slot_np.setTag('last_released_time', '0')
+
+                        else:
+
+                            slot_np.setTag(
+                                'last_released_time',
+                                str(released_time)
+                            )
+
+                    break
+
+    def update(self):
+        pass
+
+    def exit(self):
+
+        self.np.detachNode()
+
+        for event_name in self.event_handler_map:
+            base.ignore(event_name)
+
+    def confirm(self):
+        self.on_confirm('value')
+
+    def cancel(self):
+        self.on_cancel()

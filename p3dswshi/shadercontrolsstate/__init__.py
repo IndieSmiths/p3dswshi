@@ -106,6 +106,7 @@ class ShaderControlsState:
             'mouse1-up': self.on_mouse_release,
             'mouse1': self.on_mouse_click,
             'escape': base.userExit,
+            'f': self.check_file_browser,
 
         }
 
@@ -237,3 +238,14 @@ class ShaderControlsState:
 
         elif d and not a:
             move_leaf_nodes(self.swshi.np, *key2deltas['d'])
+
+    def check_file_browser(self):
+
+        fb = REFS.states.file_browser
+
+        fb.prepare(
+            on_confirm=lambda value: (print(value), setattr(REFS, 'next_state', self)),
+            on_cancel=lambda: setattr(REFS, 'next_state', self),
+        )
+
+        self.next_state = fb

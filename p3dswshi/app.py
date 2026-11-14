@@ -21,6 +21,7 @@ from .shadercontrolsstate import ShaderControlsState
 from .viznavigationstate import VisualizationNavigationState
 from .intervalstate import IntervalState
 from .typingstate import TypingState
+from .filebrowser import FileBrowser
 
 
 
@@ -44,6 +45,7 @@ def run():
     REFS.states.viz_navigation = VisualizationNavigationState()
     REFS.states.interval = IntervalState()
     REFS.states.typing = TypingState()
+    REFS.states.file_browser = FileBrowser()
 
     ### assign the current state and enter it
 
