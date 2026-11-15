@@ -5,7 +5,7 @@ from operator import mul, truediv
 
 
 ### third-party import
-from panda3d.core import WindowProperties
+from panda3d.core import WindowProperties, ModifierButtons
 
 
 
@@ -73,6 +73,15 @@ def _setup_base_and_get_window_size(base, aspect_ratio):
 
     ### open window with properties we set
     base.openDefaultWindow(props = winProps)
+
+    ### turn off modifier compound events (for instance, rather than "shift-a",
+    ### sends separate "shift" and "a" events; code from Panda3D manual:
+    ###
+    ### https://docs.panda3d.org/1.10/python
+    ### /programming/hardware-support/keyboard-support#modifier-keys
+
+    base.mouseWatcherNode.set_modifier_buttons(ModifierButtons())
+    base.buttonThrowers[0].node().set_modifier_buttons(ModifierButtons())
 
     ### finally return the size used
     return size_to_use

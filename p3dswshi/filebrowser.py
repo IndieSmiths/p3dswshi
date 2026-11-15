@@ -29,6 +29,7 @@ from .p3dsetup import (
     FONT_SCALE,
     Layers2D,
     base,
+    is_key_pressed,
     get_mouse_pos,
     gui_anchor_np,
 )
@@ -71,8 +72,11 @@ class FileBrowser:
         np.detachNode()
 
         ###
+
         self.current_path = Path.home()
         self.dir_contents = []
+        self.selected_contents = set()
+
         ###
 
         ###
@@ -164,9 +168,11 @@ class FileBrowser:
 
         for slot_np in self.slot_nps:
 
-            slot_np.setColor(*next_color())
+            color = next_color()
+            slot_np.setColor(*color)
             slot_np.setTag('is_pressed', 'False')
             slot_np.setTag('last_released_time', '0')
+            slot_np.setTag('original_color', str(color))
 
         self.slot_pms = [
 
@@ -271,10 +277,12 @@ class FileBrowser:
             'escape': self.cancel,
             'arrow_up': self.go_up,
             'arrow_down': self.go_down,
-            'home-up': self.go_to_top,
-            'end-up': self.go_to_bottom,
             'arrow_up-repeat': self.go_up,
             'arrow_down-repeat': self.go_down,
+            'page_up-up': self.go_up_many,
+            'page_down-up': self.go_down_many,
+            'home-up': self.go_to_top,
+            'end-up': self.go_to_bottom,
         }
 
     def perform_dir_contents_setups(self):
@@ -309,6 +317,8 @@ class FileBrowser:
         self.max_index = len(self.dir_contents) - 1
 
         self.assign_paths_to_slots()
+        self.selected_contents.clear()
+        self.update_slot_colors()
 
     def assign_paths_to_slots(self):
 
@@ -515,7 +525,61 @@ class FileBrowser:
                                 str(released_time)
                             )
 
+                            ###
+
+                            for index, path in enumerate(self.dir_contents):
+
+                                if (
+                                    slot_osct.getTag('path')
+                                    == str(path.absolute())
+                                ):
+                                    break
+
+                            if index != 0:
+
+                                current_index = index
+
+                                if self.selector_index is None:
+                                    previous_index = index
+
+                                else:
+                                    previous_index = self.selector_index
+
+                                self.selector_index = index
+
+                                if is_key_pressed('shift'):
+
+                                    a, b = sorted(
+                                        (previous_index, current_index)
+                                    )
+
+                                    self.selected_contents.update(
+                                        self.dir_contents[a:b+1]
+                                    )
+
+                                else:
+
+                                    self.selected_contents.clear()
+                                    self.selected_contents.add(
+                                        self.dir_contents[current_index]
+                                    )
+
+                                if not SELECTOR_NP.hasParent():
+
+                                    (
+                                        self
+                                        .slots_anchor_np
+                                        .attachNewNode(SELECTOR_NP.node())
+                                    )
+
+                                SELECTOR_PM.topleft = (
+                                    slot_pm.left - 2,
+                                    slot_pm.top + 2,
+                                )
+
                     break
+
+        self.update_slot_colors()
 
     def update(self):
         pass
@@ -537,16 +601,54 @@ class FileBrowser:
 
         if self.selector_index is None:
 
-            if steps > 0:
+            if steps == -INFINITY:
+
                 self.selector_index = 0
 
-            elif steps < 0:
+                previous_index = 1
+                current_index = 1
+
+            elif steps == INFINITY:
+
                 self.selector_index = self.max_index
+
+                previous_index = 1
+                current_index = self.max_index
+
+            elif steps == -1:
+
+                self.selector_index = self.max_index
+
+                previous_index = 1
+                current_index = self.max_index
+
+            elif steps == 1:
+
+                self.selector_index = 0
+
+                previous_index = 1
+                current_index = 1
+
+            elif steps > 0:
+
+                self.selector_index = min(steps, self.max_index)
+
+                previous_index = 1
+                current_index = self.selector_index
+
+            elif steps < 0:
+
+                self.selector_index = max(self.max_index + steps, 0)
+
+                previous_index = self.max_index
+                current_index = self.selector_index
 
             else:
                 raise ValueError(f"Steps must be integer != 0, not {steps}")
 
         else:
+
+            previous_index = self.selector_index
 
             self.selector_index = (
 
@@ -556,6 +658,20 @@ class FileBrowser:
                 )
 
             )
+
+            current_index = self.selector_index if self.selector_index > 0 else 1
+
+        ###
+
+        if is_key_pressed('shift'):
+
+            a, b = sorted((previous_index, current_index))
+            self.selected_contents.update(self.dir_contents[a:b+1])
+
+        else:
+
+            self.selected_contents.clear()
+            self.selected_contents.add(self.dir_contents[current_index])
 
         ###
 
@@ -594,9 +710,34 @@ class FileBrowser:
                         slot_pm.top + 2,
                     )
 
+        ###
+        self.update_slot_colors()
+
+    def update_slot_colors(self):
+
+        index = self.start_index
+        dir_contents = self.dir_contents
+
+        for slot_osct, slot_np in zip(self.slot_oscts, self.slot_nps):
+
+            if Path(slot_osct.getTag('path')) in self.selected_contents:
+
+                slot_np.setColor(*(.0, .0, 1., 1.))
+                slot_osct.setFg((.9, .9, .9, 1.))
+
+
+            else:
+
+                slot_np.setColor(*literal_eval(slot_np.getTag('original_color')))
+                slot_osct.setFg((.1, .1, .1, 1.))
+
+            index += 1
 
     go_up = partialmethod(move_selector, -1)
     go_down = partialmethod(move_selector, 1)
+
+    go_up_many = partialmethod(move_selector, -NO_OF_SLOTS)
+    go_down_many = partialmethod(move_selector, NO_OF_SLOTS)
 
     go_to_top = partialmethod(move_selector, -INFINITY)
     go_to_bottom = partialmethod(move_selector, INFINITY)
