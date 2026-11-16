@@ -6,7 +6,7 @@
 # since by the time this is executed, ShowBase is already instantiated
 from direct.showbase.ShowBaseGlobal import base
 
-from panda3d.core import CardMaker, Shader
+from panda3d.core import CardMaker
 
 
 
@@ -86,22 +86,13 @@ class VizManager:
         ### same events (just experiment)
         base.accept("aspectRatioChanged", self.reset_resolution_uniform)
 
-    def set_shader(self, vert_text, frag_text):
+    def set_shader(self, shader):
         """(Re)set shader.
 
         Called when this is instantiated, then again every time the shader
         is changed via widgets.
         """
-
-        self.plane.set_shader(
-
-            Shader.make(
-                Shader.SL_GLSL,
-                vertex=vert_text,
-                fragment=frag_text,
-            )
-
-        )
+        self.plane.set_shader(shader)
 
     ### since the visualization is a single plane, there's no need for extra
     ### controls or setups for the visualization when entering/leaving

@@ -1,5 +1,9 @@
 """Facility with state where users navigate controls (text and widgets)."""
 
+### third-party import
+from panda3d.core import Shader
+
+
 ### local imports
 
 from ..config import REFS, EXAMPLES_DIR
@@ -116,8 +120,13 @@ class ShaderControlsState:
     def update_shader_visualization(self):
 
         REFS.viz_manager.set_shader(
-            vert_text=self.swshi_map['vert'].get_shader_text(),
-            frag_text=self.swshi_map['frag'].get_shader_text(),
+
+            Shader.make(
+                Shader.SL_GLSL,
+                vertex=self.swshi_map['vert'].get_shader_text(),
+                fragment=self.swshi_map['frag'].get_shader_text(),
+            )
+
         )
 
     def hide_swshis(self):
