@@ -45,9 +45,15 @@ from .pixel2dnputils.visualsmgmt import NodePath2DVisualsManager
 
 
 
+
+SIZE = (1000, 700)
+SLOT_WIDTH = SIZE[0]-20
+NO_OF_SLOTS = 19
+
+
 def _get_selector_np():
 
-    img = PNMImage(780, round(FONT_SCALE * 1.5))
+    img = PNMImage(SLOT_WIDTH, round(FONT_SCALE * 1.5))
     img.alphaFill(.0)
     img.expandBorder(2, 2, 2, 2, LVecBase4f(0., 0., 0., 1.))
 
@@ -57,7 +63,7 @@ SELECTOR_NP = _get_selector_np()
 SELECTOR_PM = NodePath2DPosManager(SELECTOR_NP)
 
 
-NO_OF_SLOTS = 18
+folder_first_then_name_sorter = lambda path: (path.is_file(), path.name.lower())
 
 class FileBrowser:
     """State that allos the file system to be browsed and more."""
@@ -84,7 +90,7 @@ class FileBrowser:
         ###
 
         _bg_cm = CardMaker("file browser bg panel")
-        _bg_cm.setFrame(0, 800, -600, 0)
+        _bg_cm.setFrame(0, SIZE[0], -SIZE[1], 0)
 
         bg_np = self.bg_np = np.attachNewNode(_bg_cm.generate())
         bg_np.setColor(.7, .7, .7, 1.)
@@ -98,7 +104,7 @@ class FileBrowser:
 
         ###
 
-        title_osct = (
+        title_osct = self.title_osct = (
 
             OnscreenText(
                 parent=np,
@@ -125,7 +131,7 @@ class FileBrowser:
 
             OnscreenText(
                 parent=np,
-                text=str(self.current_path.absolute()),
+                text="Location: " + str(self.current_path.absolute()),
                 font=FIXED_WIDTH_FONT,
                 scale=FONT_SCALE,
                 pos=(0, -0), # bottomleft
@@ -154,7 +160,7 @@ class FileBrowser:
         )
 
         _slot_bg_card = CardMaker("file browswer slot bg")
-        _slot_bg_card.setFrame(0, 780, -round(FONT_SCALE * 1.5), 0)
+        _slot_bg_card.setFrame(0, SLOT_WIDTH, -round(FONT_SCALE * 1.5), 0)
 
         self.slot_nps = [
 
@@ -239,7 +245,31 @@ class FileBrowser:
 
         slots_anchor_pm.topleft = (
             bg_pm.left + 5,
-            current_path_pm.bottom - 10,
+            current_path_pm.bottom - FONT_SCALE - 15,
+        )
+
+        ###
+
+        selection_osct = self.selection_osct = (
+
+            OnscreenText(
+                parent=np,
+                text="Selected: -",
+                font=FIXED_WIDTH_FONT,
+                scale=FONT_SCALE,
+                pos=(0, 0), # bottomleft
+                fg=(.1, .1, .1, 1.),
+                align=TextNode.ALeft,
+                mayChange=True,
+            )
+
+        )
+
+        selection_osct_pm = NodePath2DPosManager(selection_osct)
+
+        selection_osct_pm.topleft = (
+            slots_anchor_pm.left,
+            slots_anchor_pm.bottom - 15,
         )
 
         ###
@@ -283,12 +313,14 @@ class FileBrowser:
                 )
 
 
+        ###
+
         cb_pm = self.cancel_button_pm = NodePath2DPosManager(cbnp)
         ob_pm = self.ok_button_pm = NodePath2DPosManager(obnp)
 
         ob_pm.topright = (
             slots_anchor_pm.right - 5,
-            slots_anchor_pm.bottom - 5,
+            selection_osct_pm.bottom - 15,
         )
 
         cb_pm.midright = (
@@ -339,7 +371,7 @@ class FileBrowser:
                         if not item.name.startswith('.')
                     ),
 
-                    key=lambda path: (path.is_file(), path.name.lower())
+                    key=folder_first_then_name_sorter,
 
                 )
 
@@ -354,7 +386,7 @@ class FileBrowser:
 
         self.assign_paths_to_slots()
         self.selected_contents.clear()
-        self.update_slot_colors()
+        self.perform_selection_change_setups()
 
     def assign_paths_to_slots(self):
 
@@ -647,7 +679,7 @@ class FileBrowser:
 
                     break
 
-        self.update_slot_colors()
+        self.perform_selection_change_setups()
 
     def update(self):
         pass
@@ -779,9 +811,11 @@ class FileBrowser:
                     )
 
         ###
-        self.update_slot_colors()
+        self.perform_selection_change_setups()
 
-    def update_slot_colors(self):
+    def perform_selection_change_setups(self):
+
+        ### change color of slots
 
         index = self.start_index
         dir_contents = self.dir_contents
@@ -800,6 +834,30 @@ class FileBrowser:
                 slot_osct.setFg((.1, .1, .1, 1.))
 
             index += 1
+
+        ### update text of selection osct
+
+        text = ':'.join(
+
+            path.name
+
+            for path in sorted(
+                self.selected_contents,
+                key=folder_first_then_name_sorter,
+            )
+
+        )
+
+        if not text:
+            text = '-'
+
+        max_characters = 80
+
+        if len(text) > max_characters:
+            text = text[:max_characters-3] + '...'
+
+        self.selection_osct.setText(f"Selected: {text}")
+
 
     go_up = partialmethod(move_selector, -1)
     go_down = partialmethod(move_selector, 1)
