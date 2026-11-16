@@ -28,7 +28,7 @@ from ..pixel2dnputils.posmgmt import NodePath2DPosManager
 
 from ..pnmdraw import draw_border
 
-from ..factorydict import FactoryDict
+from ..ourstdlibs.factorydict import FactoryDict
 
 from .common import arrow_visuals_manager
 

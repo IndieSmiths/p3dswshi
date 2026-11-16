@@ -26,6 +26,8 @@ from .config import REFS
 
 from .p3dsetup import (
     FIXED_WIDTH_FONT,
+    ICON_FONT,
+    NAME_TO_ICON_CHAR_MAP,
     FONT_SCALE,
     Layers2D,
     base,
@@ -189,6 +191,29 @@ class FileBrowser:
             offset_pos_by=(0, 0),
         )
 
+        self.slot_oscts_icons = [
+
+            OnscreenText(
+                parent=slots_anchor_np,
+                text=NAME_TO_ICON_CHAR_MAP['folder'],
+                font=ICON_FONT,
+                scale=FONT_SCALE,
+
+                # bottomleft
+                pos= (
+                    slot_pm.left + 2,
+                    slot_pm.bottom + 6,
+                ),
+
+                fg=(.1, .1, .1, 1.),
+                align=TextNode.ALeft,
+                mayChange=True,
+            )
+        
+            for slot_pm in self.slot_pms
+
+        ]
+
         self.slot_oscts = [
 
             OnscreenText(
@@ -199,7 +224,7 @@ class FileBrowser:
 
                 # bottomleft
                 pos= (
-                    slot_pm.left + 2,
+                    slot_pm.left + 25,
                     slot_pm.bottom + 6,
                 ),
 
@@ -325,17 +350,21 @@ class FileBrowser:
         index = self.start_index
         dir_contents = self.dir_contents
 
-        for slot_osct, slot_pm in zip(self.slot_oscts, self.slot_pms):
+        for slot_osct_icon, slot_osct, slot_pm in (
+            zip(self.slot_oscts_icons, self.slot_oscts, self.slot_pms)
+        ):
 
             try:
                 path = dir_contents[index]
 
             except IndexError:
                 slot_osct.hide()
+                slot_osct_icon.hide()
 
             else:
 
                 slot_osct.show()
+                slot_osct_icon.show()
 
                 text = (
 
@@ -347,8 +376,13 @@ class FileBrowser:
 
                 is_dir = path.is_dir()
 
-                if is_dir and text != '..':
-                    text = f"(dir) {text}"
+                slot_osct_icon.setText(
+                    NAME_TO_ICON_CHAR_MAP['folder' if is_dir else 'file']
+                )
+
+                slot_osct_icon.setFg(
+                    (.0, .4, 1., 1.) if is_dir else (.2, .2, .2, 1.)
+                )
 
                 slot_osct.setText(text)
 
@@ -555,6 +589,12 @@ class FileBrowser:
 
                                     self.selected_contents.update(
                                         self.dir_contents[a:b+1]
+                                    )
+
+                                elif is_key_pressed('control'):
+
+                                    self.selected_contents.discard(
+                                        self.dir_contents[index]
                                     )
 
                                 else:

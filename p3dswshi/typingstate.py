@@ -42,7 +42,7 @@ from .pixel2dnputils.posmgmt import (
 
 from .pixel2dnputils.visualsmgmt import NodePath2DVisualsManager
 
-from .factorydict import FactoryDict
+from .ourstdlibs.factorydict import FactoryDict
 
 
 
