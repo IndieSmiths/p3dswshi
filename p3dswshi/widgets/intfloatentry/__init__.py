@@ -671,7 +671,7 @@ class IntFloatEntry:
 
         arrow_pm.bottomright = (
             title_pm.left - 10,
-            title_pm.bottom,
+            title_pm.bottom + 5,
         )
 
         pms.append(arrow_pm)
