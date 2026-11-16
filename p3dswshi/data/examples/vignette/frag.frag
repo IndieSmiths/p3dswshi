@@ -21,7 +21,7 @@ out vec4 outColor;
 
 const float outerRadius = 0.65; // swshi: unit float slider
 const float innerRadius = 0.3; // swshi: unit float slider; value_range=300
-const float intensity = 0.6; // swshi: float entry; extra-args-tag=unit float
+const float intensity = 0.6; // swshi: extra-defs-tag=custom_tag
 
 
 void main() {
@@ -35,13 +35,18 @@ void main() {
     outColor = color;
 }
 
-/* swshi-extra-args:
-unit float
-    ndigits=2,
-    min_value=.0,
-    max_value=1.,
-    normal_drag_increment=.1,
-    preciser_drag_increment=.01,
-    normal_click_increment=.1,
-    preciser_click_increment=.01,
+/* swshi-extra-defs:
+
+custom_tag
+
+    float entry
+
+        ndigits=2,
+        min_value=.0,
+        max_value=1.,
+        normal_drag_increment=.1,
+        preciser_drag_increment=.01,
+        normal_click_increment=.1,
+        preciser_click_increment=.01,
+
 */

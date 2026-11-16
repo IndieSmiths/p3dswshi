@@ -44,6 +44,7 @@ class GLSLInfo:
         range_span_tags_lines = _divide_in_ranges(span_tags_per_line)
 
         _expand_directives_if_needed(range_span_tags_lines, directives_map)
+
         self.multilines_data = (
 
             list(
@@ -186,8 +187,8 @@ def _divide_in_ranges(span_tags_per_line):
 
 
 
-SWSHI_DIRECTIVE_EXTRA_ARGS_STRING = 'swshi-extra-args:'
-SWSHI_DIRECTIVE_EXTRA_ARGS_CHAR_NUM = len(SWSHI_DIRECTIVE_EXTRA_ARGS_STRING)
+SWSHI_DIRECTIVE_EXTRA_DEFS_STRING = 'swshi-extra-defs:'
+SWSHI_DIRECTIVE_EXTRA_DEFS_CHAR_NUM = len(SWSHI_DIRECTIVE_EXTRA_DEFS_STRING)
 
 def _expand_directives_if_needed(range_span_tags_lines, directives_map):
 
@@ -211,9 +212,27 @@ def _expand_directives_if_needed(range_span_tags_lines, directives_map):
 
     ]
 
+    ## map tags to index of respective directive
+
+    tag_to_index_map = {
+
+        _get_extra_defs_tag(directive_text): line_index
+
+        for line_index, directive_text in directives_map.items()
+        if 'extra-defs-tag' in directive_text
+
+    }
+
+    ## reset directives on those indices
+
+    for line_index in tag_to_index_map.values():
+        directives_map[line_index] = ''
+
+    ## now fill the directives again with given extra definitions
+
     for first_line, *other_lines in multiline_comments:
 
-        ### if first line doesn't contain extra-args directive, skip
+        ### if first line doesn't contain extra-defs directive, skip
 
         after_comment_opener = first_line.index('/*') + 2
 
@@ -222,25 +241,16 @@ def _expand_directives_if_needed(range_span_tags_lines, directives_map):
             first_line
             [after_comment_opener:] # only consider what's after comment opener
             .lstrip()
-            [:SWSHI_DIRECTIVE_EXTRA_ARGS_CHAR_NUM]
+            [:SWSHI_DIRECTIVE_EXTRA_DEFS_CHAR_NUM]
             .lower()
 
-        ) != SWSHI_DIRECTIVE_EXTRA_ARGS_STRING:
+        ) != SWSHI_DIRECTIVE_EXTRA_DEFS_STRING:
 
             continue
 
 
         ### otherwise, process extra arguments and expand directive data with
         ### them
-
-        tag_to_index_map = {
-
-            _get_extra_args_tag(directive_text): line_index
-
-            for line_index, directive_text in directives_map.items()
-            if 'extra-args-tag' in directive_text
-
-        }
 
         tag = ''
 
@@ -266,14 +276,24 @@ def _expand_directives_if_needed(range_span_tags_lines, directives_map):
 
                 contents = line.strip()
 
-                if not directive_text.rstrip().endswith(','):
-                    contents = ',' + contents
+                if '=' in contents:
+
+                    if (
+                        not directive_text.rstrip().endswith(',')
+                        and not directive_text.rstrip().endswith(';')
+                    ):
+                        contents = ',' + contents
+
+                else:
+
+                    if not directive_text.rstrip().endswith(';'):
+                        contents = contents + ';'
 
                 directives_map[index] += contents
 
-TAG_NAME_PATTERN = 'extra-args-tag=(.*)'
+TAG_NAME_PATTERN = 'extra-defs-tag=(.*)'
 
-def _get_extra_args_tag(directive_text):
+def _get_extra_defs_tag(directive_text):
     return search(TAG_NAME_PATTERN, directive_text).groups()[0].strip()
 
 
@@ -282,6 +302,7 @@ UFRB = 'unit float random button'
 RGB = 'rgb'
 RGBA = 'rgba'
 FE = 'float entry'
+IE = 'int entry'
 
 def _yield_line_info(range_span_tags_lines, directives_map):
 
@@ -412,12 +433,53 @@ def _yield_line_info(range_span_tags_lines, directives_map):
                     get_slices_and_index_for_float(span_tags)
                 )
 
+            elif lower_directive.startswith(IE):
+
+                standin_widget_name = 'int float entry'
+
+                if lower_directive == IE:
+                    sw_kwargs = {'type_name': 'integer'}
+
+                elif lower_directive.removeprefix(IE)[0] == ';':
+
+                    sw_kwargs = dict(
+
+                        tuple(subitem.strip() for subitem in item.split('='))
+
+                        for item in
+                        filter(bool, lower_directive.removeprefix(IE+';').split(','))
+
+                    )
+
+                    for param_name in (
+                        'ndigits',
+                        'min_value',
+                        'max_value',
+                        'normal_drag_increment',
+                        'preciser_drag_increment',
+                        'normal_click_increment',
+                        'preciser_click_increment',
+                    ):
+                        if param_name in sw_kwargs:
+                            sw_kwargs[param_name] = literal_eval(sw_kwargs[param_name])
+
+                    sw_kwargs['type_name'] = 'integer'
+
+                else:
+                    raise ValueError(f"Malformed directive: {directive!r}")
+
+                ###
+
+                text_slices, standin_slice_index = (
+                    get_slices_and_index_for_float(span_tags)
+                )
+
             else:
                 raise ValueError(f"Malformed directive: {directive!r}")
 
 
-            if 'extra-args-tag' in sw_kwargs:
-                sw_kwargs.pop('extra-args-tag')
+            if 'extra-defs-tag' in sw_kwargs:
+                sw_kwargs.pop('extra-defs-tag')
 
             yield (
                 line_index,
