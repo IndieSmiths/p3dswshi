@@ -244,42 +244,51 @@ class FileBrowser:
 
         ###
 
-        cb = self.cancel_button = (
+        cbnp = self.cancel_button_np = np.attachNewNode('cancel button')
+        obnp = self.ok_button_np = np.attachNewNode('ok button')
 
-            OnscreenText(
-                parent=np,
-                text="Cancel",
-                font=FIXED_WIDTH_FONT,
-                scale=FONT_SCALE,
-                pos=(0, -0), # bottomleft
-                fg=(.1, .1, .1, 1.),
-                align=TextNode.ALeft,
-                mayChange=True,
-            )
+        for text, bnp in (
+            ("Cancel", cbnp),
+            ("Ok", obnp),
+        ):
 
-        )
+            for fg, bg in (
 
-        ob = self.ok_button = (
+                # normal visual
 
-            OnscreenText(
-                parent=np,
-                text="Ok",
-                font=FIXED_WIDTH_FONT,
-                scale=FONT_SCALE,
-                pos=(0, -0), # bottomleft
-                fg=(.1, .1, .1, 1.),
-                align=TextNode.ALeft,
-                mayChange=True,
-            )
+                (
+                    (.1, .1, .1, 1.),
+                    (.8, .8, .8, 1.),
+                ),
 
-        )
+                # pressed visual
 
-        cb_pm = self.cancel_button_pm = NodePath2DPosManager(cb)
-        ob_pm = self.ok_button_pm = NodePath2DPosManager(ob)
+                (
+                    (.1, .1, .1, 1.),
+                    (.6, .6, .6, 1.),
+                ),
+
+            ):
+
+                OnscreenText(
+                    parent=bnp,
+                    text=text,
+                    font=FIXED_WIDTH_FONT,
+                    scale=FONT_SCALE,
+                    pos=(0, -0), # bottomleft
+                    fg=fg,
+                    bg=bg,
+                    align=TextNode.ALeft,
+                    mayChange=True,
+                )
+
+
+        cb_pm = self.cancel_button_pm = NodePath2DPosManager(cbnp)
+        ob_pm = self.ok_button_pm = NodePath2DPosManager(obnp)
 
         ob_pm.topright = (
             slots_anchor_pm.right - 5,
-            slots_anchor_pm.bottom - 10,
+            slots_anchor_pm.bottom - 5,
         )
 
         cb_pm.midright = (
@@ -287,8 +296,10 @@ class FileBrowser:
             ob_pm.centery,
         )
 
-        for button in (cb, ob):
+        for button in (cbnp, obnp):
+
             button.setTag('is_pressed', 'False')
+            button.children[1].hide()
 
         ###
         self.perform_dir_contents_setups()
@@ -429,7 +440,7 @@ class FileBrowser:
         if self.ok_button_pm.collidepoint(x, y):
 
             self.set_watch_pressed_task(
-                self.ok_button,
+                self.ok_button_np,
                 self.ok_button_pm,
                 "ok button",
             )
@@ -437,7 +448,7 @@ class FileBrowser:
         elif self.cancel_button_pm.collidepoint(x, y):
 
             self.set_watch_pressed_task(
-                self.cancel_button,
+                self.cancel_button_np,
                 self.cancel_button_pm,
                 "cancel button",
             )
@@ -463,6 +474,11 @@ class FileBrowser:
     def set_watch_pressed_task(self, np, pm, name):
 
         np.setTag('is_pressed', 'True')
+
+        if np not in self.slot_nps:
+
+            np.children[0].hide()
+            np.children[1].show()
         
         base.taskMgr.add(
 
@@ -477,6 +493,12 @@ class FileBrowser:
         np, pm = np_pm_pair
 
         if np.getTag('is_pressed') == 'False':
+
+            if np not in self.slot_nps:
+
+                np.children[0].show()
+                np.children[1].hide()
+
             return task.done
 
         elif (
@@ -485,6 +507,12 @@ class FileBrowser:
         ):
 
             np.setTag('is_pressed', 'False')
+
+            if np not in self.slot_nps:
+
+                np.children[0].show()
+                np.children[1].hide()
+
             return task.done
 
         return task.cont
@@ -501,16 +529,16 @@ class FileBrowser:
 
         if self.ok_button_pm.collidepoint(x, y):
 
-            if self.ok_button.getTag('is_pressed') == 'True':
+            if self.ok_button_np.getTag('is_pressed') == 'True':
 
-                self.ok_button.setTag('is_pressed', 'False')
+                self.ok_button_np.setTag('is_pressed', 'False')
                 self.confirm()
 
         elif self.cancel_button_pm.collidepoint(x, y):
 
-            if self.cancel_button.getTag('is_pressed') == 'True':
+            if self.cancel_button_np.getTag('is_pressed') == 'True':
 
-                self.cancel_button.setTag('is_pressed', 'False')
+                self.cancel_button_np.setTag('is_pressed', 'False')
                 self.cancel()
 
         elif self.slots_anchor_pm.collidepoint(x, y):
