@@ -48,8 +48,11 @@ from .pixel2dnputils.visualsmgmt import NodePath2DVisualsManager
 
 SIZE = (1000, 700)
 SLOT_WIDTH = SIZE[0]-20
-NO_OF_SLOTS = 19
 
+FOLDER_COLOR = (.0, .4, 1., 1.)
+FILE_COLOR = (.2, .2, .2, 1.)
+
+NO_OF_SLOTS = 19
 
 def _get_selector_np():
 
@@ -151,6 +154,55 @@ class FileBrowser:
 
         ###
 
+        nfbnp = self.new_folder_button_np = (
+            np.attachNewNode('new folder button')
+        )
+
+        text = (
+            NAME_TO_ICON_CHAR_MAP['folder']
+            + NAME_TO_ICON_CHAR_MAP['chevron-right']
+            + NAME_TO_ICON_CHAR_MAP['plus-sign']
+        )
+
+        for fg, bg in (
+
+            # normal visual
+
+            (
+                FOLDER_COLOR,
+                (.8, .8, .8, 1.),
+            ),
+
+            # pressed visual
+
+            (
+                FOLDER_COLOR,
+                (.6, .6, .6, 1.),
+            ),
+
+        ):
+
+            OnscreenText(
+                parent=nfbnp,
+                text=text,
+                font=ICON_FONT,
+                scale=FONT_SCALE,
+                pos=(0, -0), # bottomleft
+                fg=fg,
+                bg=bg,
+                align=TextNode.ALeft,
+                mayChange=True,
+            )
+
+        nfb_pm = self.new_folder_button_pm = NodePath2DPosManager(nfbnp)
+
+        nfb_pm.topright = (
+            bg_pm.right - 15,
+            current_path_pm.bottom - 5,
+        )
+
+        ###
+
         slots_anchor_np = self.slots_anchor_np = (
             np.attachNewNode("slots anchor")
         )
@@ -159,7 +211,7 @@ class FileBrowser:
             NodePath2DPosManager(slots_anchor_np)
         )
 
-        _slot_bg_card = CardMaker("file browswer slot bg")
+        _slot_bg_card = CardMaker("file browser slot bg")
         _slot_bg_card.setFrame(0, SLOT_WIDTH, -round(FONT_SCALE * 1.5), 0)
 
         self.slot_nps = [
@@ -328,7 +380,9 @@ class FileBrowser:
             ob_pm.centery,
         )
 
-        for button in (cbnp, obnp):
+        ###
+
+        for button in (cbnp, obnp, nfbnp):
 
             button.setTag('is_pressed', 'False')
             button.children[1].hide()
@@ -424,7 +478,9 @@ class FileBrowser:
                 )
 
                 slot_osct_icon.setFg(
-                    (.0, .4, 1., 1.) if is_dir else (.2, .2, .2, 1.)
+                    FOLDER_COLOR
+                    if is_dir
+                    else FILE_COLOR
                 )
 
                 slot_osct.setText(text)
@@ -483,6 +539,14 @@ class FileBrowser:
                 self.cancel_button_np,
                 self.cancel_button_pm,
                 "cancel button",
+            )
+
+        elif self.new_folder_button_pm.collidepoint(x, y):
+
+            self.set_watch_pressed_task(
+                self.new_folder_button_np,
+                self.new_folder_button_pm,
+                "new folder button",
             )
 
         elif self.slots_anchor_pm.collidepoint(x, y):
@@ -572,6 +636,13 @@ class FileBrowser:
 
                 self.cancel_button_np.setTag('is_pressed', 'False')
                 self.cancel()
+
+        elif self.new_folder_button_pm.collidepoint(x, y):
+
+            if self.new_folder_button_np.getTag('is_pressed') == 'True':
+
+                self.new_folder_button_np.setTag('is_pressed', 'False')
+                print("Create new folder")
 
         elif self.slots_anchor_pm.collidepoint(x, y):
 
