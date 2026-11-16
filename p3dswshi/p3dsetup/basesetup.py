@@ -68,6 +68,9 @@ def _setup_base_and_get_window_size(base, aspect_ratio):
     ### set size chosen size
     winProps.setSize(*size_to_use)
 
+    ### set title
+    winProps.setTitle("p3dswshi")
+
     ### disable camera controls through mouse
     base.disableMouse()
 

@@ -188,3 +188,18 @@ FONT_SCALE = 18
 
 SYNTAX_COLORS_MANAGER = SyntaxColorsManager(base.setBackgroundColor)
 SYNTAX_COLORS_MANAGER.set_style('default')
+
+
+## title-related operations
+
+def get_window_title():
+    return base.win.getProperties().getTitle()
+
+def set_window_title(new_title):
+
+    win_props = base.win.getProperties()
+    win_props.setTitle(new_title)
+    base.win.requestProperties(win_props)
+
+def has_unsaved_changes():
+    return get_window_title().startswith('*')
