@@ -20,6 +20,8 @@ from ...p3dsetup import (
     base,
     get_mouse_pos,
     FIXED_WIDTH_FONT,
+    ICON_FONT,
+    NAME_TO_ICON_CHAR_MAP,
     SYNTAX_COLORS_MANAGER,
     FONT_SCALE,
 )
@@ -35,8 +37,6 @@ from .sliders import (
     lightness_slider_maker,
     saturation_slider_maker,
 )
-
-from ..common import arrow_visuals_manager
 
 
 
@@ -252,7 +252,20 @@ class ColorSelector:
             self.pm.top + 15,
         )
 
-        arrow = arrow_visuals_manager.attach_new_node_to_parent(np)
+        arrow = (
+
+            OnscreenText(
+                parent=np,
+                text=NAME_TO_ICON_CHAR_MAP['arrow-up'],
+                font=ICON_FONT,
+                scale=FONT_SCALE,
+                pos=(0, -0), # bottomleft
+                fg=(*SYNTAX_COLORS_MANAGER.fg_color, 1.),
+                align=TextNode.ALeft,
+                mayChange=False,
+            )
+
+        )
 
         arrow_pm = NodePath2DPosManager(arrow)
         arrow_pm.bottomleft = bottomleft

@@ -29,14 +29,14 @@ from ...p3dsetup import (
     base,
     get_mouse_pos,
     FIXED_WIDTH_FONT,
+    ICON_FONT,
+    NAME_TO_ICON_CHAR_MAP,
     SYNTAX_COLORS_MANAGER,
     FONT_SCALE,
 )
 
 from ...pixel2dnputils.posmgmt import NodePath2DPosManager
 from ...pixel2dnputils.visualsmgmt import NodePath2DVisualsManager
-
-from ..common import arrow_visuals_manager
 
 from .draggingstate import dragging_state
 
@@ -562,19 +562,19 @@ class IntFloatEntry:
         arrow_oscts = self.arrow_oscts = []
         arrow_pms = self.arrow_pms = []
 
-        for text in (
-            '<<',
-            '<',
-            '>',
-            '>>',
+        for char_name in (
+            'backward',
+            'caret-left',
+            'caret-right',
+            'forward',
         ):
 
             osct = (
 
                 OnscreenText(
                     parent=np,
-                    text=text,
-                    font=FIXED_WIDTH_FONT,
+                    text=NAME_TO_ICON_CHAR_MAP[char_name],
+                    font=ICON_FONT,
                     scale=FONT_SCALE,
                     pos=(0, -0), # bottomleft
                     fg=(*SYNTAX_COLORS_MANAGER.fg_color, 1.),
@@ -594,13 +594,13 @@ class IntFloatEntry:
         highleft_pm.midleft = bg_pm.midleft
 
         lowleft_pm.midleft = (
-            highleft_pm.right + 10,
+            highleft_pm.right + 5,
             highleft_pm.centery,
         )
 
         highright_pm.midright = bg_pm.midright
         lowright_pm.midright = (
-            highright_pm.left - 10,
+            highright_pm.left - 5,
             highright_pm.centery,
         )
 
@@ -652,7 +652,20 @@ class IntFloatEntry:
         self.pm = NodePath2DPosManager(self.np)
 
         ###
-        arrow = arrow_visuals_manager.attach_new_node_to_parent(np)
+        arrow = (
+
+            OnscreenText(
+                parent=np,
+                text=NAME_TO_ICON_CHAR_MAP['arrow-up'],
+                font=ICON_FONT,
+                scale=FONT_SCALE,
+                pos=(0, -0), # bottomleft
+                fg=(*SYNTAX_COLORS_MANAGER.fg_color, 1.),
+                align=TextNode.ALeft,
+                mayChange=False,
+            )
+
+        )
 
         arrow_pm = NodePath2DPosManager(arrow)
 
