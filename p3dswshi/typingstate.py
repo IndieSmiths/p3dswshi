@@ -6,6 +6,10 @@ from functools import partialmethod
 
 from math import inf as INFINITY
 
+from unicodedata import lookup
+
+from string import whitespace
+
 
 ### third-party imports
 
@@ -77,6 +81,31 @@ _tcc.setColor(.0, .0, .0, 1.)
 _tcc_node = _tcc.generate()
 
 ##
+
+FORBIDDEN_CHARS = (
+
+    frozenset((
+
+        ### keys that have other functions
+
+        *set(
+
+            lookup(name)
+
+            for name in (
+                'escape',
+                'backspace',
+                'delete',
+            )
+
+        ),
+
+        ### whitespace except for the space character
+        *(set(whitespace) - {' '})
+
+    ))
+
+)
 
 
 
@@ -185,7 +214,7 @@ class TypingState:
             char_pms,
             retrieve_pos_from='bottomright',
             assign_pos_to='bottomleft',
-            offset_pos_by=(3, 0),
+            offset_pos_by=(1, 0),
         )
 
         body_pm = self.body_pm
@@ -228,7 +257,7 @@ class TypingState:
             if cursor_index < len(self.chars):
 
                 char_pm = self.char_pms[cursor_index]
-                cursor_pm.right = char_pm.left - 1
+                cursor_pm.right = char_pm.left
 
             else:
                 cursor_pm.left = self.char_pms[-1].right + 3
@@ -307,6 +336,10 @@ class TypingState:
 
     def insert_text(self, text):
 
+        ### pre filter forbidden chars out
+        text = ''.join(char for char in text if char not in FORBIDDEN_CHARS)
+
+        ### use custom given filter
         text = self.text_filter(text)
 
         if not text:
@@ -345,10 +378,10 @@ class TypingState:
                 char_pms,
                 retrieve_pos_from='bottomright',
                 assign_pos_to='bottomleft',
-                offset_pos_by=(3, 0),
+                offset_pos_by=(1, 0),
             )
 
-            cursor_pm.left = char_pm.right + 3
+            cursor_pm.left = char_pm.right + 1
 
             self.cursor_index += 1
 
@@ -379,7 +412,7 @@ class TypingState:
                 self.char_pms,
                 retrieve_pos_from='bottomright',
                 assign_pos_to='bottomleft',
-                offset_pos_by=(3, 0),
+                offset_pos_by=(1, 0),
             )
 
         self.cursor_index = previous_index
@@ -411,7 +444,7 @@ class TypingState:
                 self.char_pms,
                 retrieve_pos_from='bottomright',
                 assign_pos_to='bottomleft',
-                offset_pos_by=(3, 0),
+                offset_pos_by=(1, 0),
             )
 
             if cursor_index == 0:
