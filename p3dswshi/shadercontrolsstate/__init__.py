@@ -68,7 +68,7 @@ class ShaderControlsState:
             swshi.pm.left = taskbar.pm.left
             swshi.pm.top = taskbar.pm.bottom - FONT_SCALE
 
-            swshi.np.set_bin('fixed', int(Layers2D.ONE))
+            swshi.np.set_bin('fixed', int(Layers2D.SWSHI))
             swshi.np.hide()
 
         ###

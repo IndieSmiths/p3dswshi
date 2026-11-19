@@ -29,7 +29,6 @@ from .p3dsetup import (
     enable_keystroke_events,
     disable_keystroke_events,
     Layers2D,
-    FIXED_WIDTH_FONT,
     MONO_SANS_FONT_PATH,
     FONT_SCALE,
 )
@@ -76,6 +75,8 @@ _tcc.setFrame(0, 2, -FONT_SCALE, 0)
 _tcc.setColor(.0, .0, .0, 1.)
 
 _tcc_node = _tcc.generate()
+
+##
 
 
 
@@ -148,7 +149,7 @@ class TypingState:
             self.np = gui_anchor_np.attachNewNode('typing branch')
             self.pm = NodePath2DPosManager(self.np)
 
-            self.np.set_bin('fixed', int(Layers2D.TWO))
+            self.np.set_bin('fixed', int(Layers2D.TYPED_TEXT))
 
             self.cursor_np = self.np.attachNewNode(_tcc_node)
             self.cursor_pm = NodePath2DPosManager(self.cursor_np)

@@ -31,7 +31,7 @@ class TaskBar:
         taskbar_np = self.np = gui_anchor_np.attachNewNode('taskbar')
         taskbar_pm = self.pm = NodePath2DPosManager(taskbar_np)
 
-        taskbar_np.set_bin('fixed', int(Layers2D.TWO))
+        taskbar_np.set_bin('fixed', int(Layers2D.FOREGROUND_VISUALS))
 
         button_texts = (
             "Vertex Shader Controls",

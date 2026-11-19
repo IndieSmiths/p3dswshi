@@ -156,15 +156,26 @@ def disable_keystroke_events():
 gui_anchor_np = base.pixel2d.attachNewNode('gui_anchor_np')
 
 
-## IntEnum defining available layers (sort order) for 2D elements
+## IntEnum defining available layers (sort order) for 2D elements (some)
 
-# XXX use meaningful names instead (ordered by least to most close to top,
-# except for the default, which is the bottommost layer):
-#
-# FOREGROUND_VISUALS
-# PANELS
-# DIALOGS
-Layers2D = IntEnum('Layers2D', 'ONE TWO THREE')
+Layers2D = (
+
+    IntEnum(
+
+        'Layers2D',
+
+        (
+            ('SWSHI', 1), # shader controls (text and widgets)
+            ('FOREGROUND_VISUALS', 2), # elements like the taskbar
+            ('TEMPORARY_PANELS', 3), # elements like the file browser
+            ('DIALOGS', 4),
+            ('TYPED_TEXT', 5),
+        )
+
+    )
+
+)
+
 
 ## text-related setups
 
@@ -203,3 +214,4 @@ def set_window_title(new_title):
 
 def has_unsaved_changes():
     return get_window_title().startswith('*')
+

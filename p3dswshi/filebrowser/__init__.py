@@ -22,9 +22,9 @@ from panda3d.core import CardMaker, TextNode, PNMImage, LVecBase4f
 
 ### local imports
 
-from .config import REFS
+from ..config import REFS
 
-from .p3dsetup import (
+from ..p3dsetup import (
     FIXED_WIDTH_FONT,
     ICON_FONT,
     NAME_TO_ICON_CHAR_MAP,
@@ -36,12 +36,14 @@ from .p3dsetup import (
     gui_anchor_np,
 )
 
-from .pixel2dnputils.posmgmt import (
+from ..pixel2dnputils.posmgmt import (
     NodePath2DPosManager,
     align_relative_to_each_other,
 )
 
-from .pixel2dnputils.visualsmgmt import NodePath2DVisualsManager
+from ..pixel2dnputils.visualsmgmt import NodePath2DVisualsManager
+
+from .newfolderform import new_folder_form
 
 
 
@@ -78,7 +80,7 @@ class FileBrowser:
         np = self.np = gui_anchor_np.attachNewNode("file browser anchor")
         pm = self.pm = NodePath2DPosManager(self.np)
 
-        np.set_bin('fixed', int(Layers2D.THREE))
+        np.set_bin('fixed', int(Layers2D.TEMPORARY_PANELS))
 
         np.detachNode()
 
@@ -391,6 +393,9 @@ class FileBrowser:
         self.perform_dir_contents_setups()
 
         ###
+        self.exit = self.exit_altogether
+
+        ###
 
         self.event_handler_map = {
             'mouse1': self.on_mouse_click,
@@ -510,7 +515,8 @@ class FileBrowser:
 
     def enter(self):
 
-        gui_anchor_np.attachNewNode(self.np.node())
+        if not self.np.hasParent():
+            gui_anchor_np.attachNewNode(self.np.node())
 
         for event_name, handler in self.event_handler_map.items():
             base.accept(event_name, handler)
@@ -642,7 +648,10 @@ class FileBrowser:
             if self.new_folder_button_np.getTag('is_pressed') == 'True':
 
                 self.new_folder_button_np.setTag('is_pressed', 'False')
-                print("Create new folder")
+
+                new_folder_form.prepare()
+                self.exit = self.exit_to_folder_creation_form
+                REFS.next_state = new_folder_form
 
         elif self.slots_anchor_pm.collidepoint(x, y):
 
@@ -755,12 +764,19 @@ class FileBrowser:
     def update(self):
         pass
 
-    def exit(self):
+    def exit_altogether(self):
 
         self.np.detachNode()
 
         for event_name in self.event_handler_map:
             base.ignore(event_name)
+
+    def exit_to_folder_creation_form(self):
+
+        for event_name in self.event_handler_map:
+            base.ignore(event_name)
+
+        self.exit = self.exit_altogether
 
     def confirm(self):
         self.on_confirm('value')
