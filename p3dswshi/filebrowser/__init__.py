@@ -86,7 +86,7 @@ class FileBrowser:
 
         ###
 
-        self.current_path = Path.home()
+        self.current_dir = Path.home()
         self.dir_contents = []
         self.selected_contents = set()
 
@@ -132,11 +132,11 @@ class FileBrowser:
 
         ###
 
-        current_path_osct = self.current_path_osct = (
+        current_dir_osct = self.current_dir_osct = (
 
             OnscreenText(
                 parent=np,
-                text="Location: " + str(self.current_path.absolute()),
+                text="Location: " + str(self.current_dir.absolute()),
                 font=FIXED_WIDTH_FONT,
                 scale=FONT_SCALE,
                 pos=(0, -0), # bottomleft
@@ -147,9 +147,9 @@ class FileBrowser:
 
         )
 
-        current_path_pm = NodePath2DPosManager(current_path_osct)
+        current_dir_pm = NodePath2DPosManager(current_dir_osct)
 
-        current_path_pm.topleft = (
+        current_dir_pm.topleft = (
             bg_pm.left + 10,
             title_pm.bottom - 20,
         )
@@ -200,7 +200,7 @@ class FileBrowser:
 
         nfb_pm.topright = (
             bg_pm.right - 15,
-            current_path_pm.bottom - 5,
+            current_dir_pm.bottom - 5,
         )
 
         ###
@@ -299,7 +299,7 @@ class FileBrowser:
 
         slots_anchor_pm.topleft = (
             bg_pm.left + 5,
-            current_path_pm.bottom - FONT_SCALE - 15,
+            current_dir_pm.bottom - FONT_SCALE - 15,
         )
 
         ###
@@ -420,13 +420,13 @@ class FileBrowser:
 
             (
 
-                self.current_path.parent,
+                self.current_dir.parent,
 
                 *sorted(
 
                     (
                         item
-                        for item in self.current_path.iterdir()
+                        for item in self.current_dir.iterdir()
                         if not item.name.startswith('.')
                     ),
 
@@ -471,7 +471,7 @@ class FileBrowser:
                 text = (
 
                     '..'
-                    if path == self.current_path.parent
+                    if path == self.current_dir.parent
                     else path.name
 
                 )
@@ -514,6 +514,14 @@ class FileBrowser:
         self.on_cancel = on_cancel
 
     def enter(self):
+
+        self.perform_dir_contents_setups()
+
+        if hasattr(self, 'to_select'):
+
+            folder_to_select = self.to_select
+            del self.to_select
+            self.select_folder(folder_to_select)
 
         if not self.np.hasParent():
             gui_anchor_np.attachNewNode(self.np.node())
@@ -649,7 +657,7 @@ class FileBrowser:
 
                 self.new_folder_button_np.setTag('is_pressed', 'False')
 
-                new_folder_form.prepare()
+                new_folder_form.prepare(self.current_dir)
                 self.exit = self.exit_to_folder_creation_form
                 REFS.next_state = new_folder_form
 
@@ -684,9 +692,9 @@ class FileBrowser:
                             and slot_osct.getTag('is_dir') == 'True'
                         ):
 
-                            self.current_path = Path(slot_osct.getTag('path'))
-                            self.current_path_osct.setText(
-                                str(self.current_path.absolute())
+                            self.current_dir = Path(slot_osct.getTag('path'))
+                            self.current_dir_osct.setText(
+                                str(self.current_dir.absolute())
                             )
                             self.perform_dir_contents_setups()
 
@@ -861,6 +869,9 @@ class FileBrowser:
             self.selected_contents.add(self.dir_contents[current_index])
 
         ###
+        self._perform_selecting_setups()
+
+    def _perform_selecting_setups(self):
 
         end = self.start_index + NO_OF_SLOTS
 
@@ -955,3 +966,15 @@ class FileBrowser:
     go_to_top = partialmethod(move_selector, -INFINITY)
     go_to_bottom = partialmethod(move_selector, INFINITY)
 
+    def select_folder(self, folder_to_select):
+
+        for index, path in enumerate(self.dir_contents):
+
+            if path == folder_to_select:
+
+                self.selected_contents.clear()
+                self.selected_contents.add(self.dir_contents[index])
+                self.selector_index = index
+                self._perform_selecting_setups()
+
+                break

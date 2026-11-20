@@ -1,7 +1,10 @@
 """Facility for form to create new folder."""
 
-### standard library import
+### standard library imports
+
 from functools import partial
+
+from pathlib import Path
 
 
 ### third-party imports
@@ -190,8 +193,8 @@ class NewFolderForm:
             'escape': self.cancel,
         }
 
-    def prepare(self):
-        pass
+    def prepare(self, current_dir):
+        self.current_dir = current_dir
 
     def enter(self):
 
@@ -345,7 +348,42 @@ class NewFolderForm:
         self.folder_name_osct.show()
 
     def confirm(self):
-        REFS.next_state = REFS.states.file_browser
+
+        ### retrieve folder name and return early if it is empty
+
+        folder_name = self.folder_name_osct.getText()
+
+        if not folder_name:
+            return
+
+        ### proceed with creation of folder
+
+        new_folder_path = self.current_dir / folder_name
+
+        ## try creating path ('exist_ok' set to False
+        ## causes an error to be raised if path already
+        ## exists)
+
+        try:
+            Path.mkdir(new_folder_path, exist_ok=False)
+
+        ## report error message if error occurs
+
+        except Exception as err:
+
+            print(
+                "An error prevented the folder from being created:",
+                str(err)
+            )
+
+        ## if the folder is created, though, mark the new folder path
+        ## to be selected and trigger entering the file browser update
+        ## loop
+
+        else:
+
+            REFS.states.file_browser.to_select = new_folder_path
+            REFS.next_state = REFS.states.file_browser
 
     def cancel(self):
         REFS.next_state = REFS.states.file_browser
