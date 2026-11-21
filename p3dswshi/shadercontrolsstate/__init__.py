@@ -19,7 +19,7 @@ from ..p3dsetup import (
 
 from ..pixel2dnputils.posmgmt import move_leaf_nodes
 
-from ..sharedresources import taskbar
+from ..sharedresources import contextbar
 
 from .shaderinterface import StandinWidgetsShaderInterface
 
@@ -65,8 +65,8 @@ class ShaderControlsState:
 
         for swshi in swshi_map.values():
 
-            swshi.pm.left = taskbar.pm.left
-            swshi.pm.top = taskbar.pm.bottom - FONT_SCALE
+            swshi.pm.left = contextbar.pm.left
+            swshi.pm.top = contextbar.pm.bottom - FONT_SCALE
 
             swshi.np.set_bin('fixed', int(Layers2D.SWSHI))
             swshi.np.hide()
@@ -152,19 +152,19 @@ class ShaderControlsState:
 
     def go_to_origin(self):
 
-        self.swshi.pm.left = taskbar.pm.left
-        self.swshi.pm.top = taskbar.pm.bottom - FONT_SCALE
+        self.swshi.pm.left = contextbar.pm.left
+        self.swshi.pm.top = contextbar.pm.bottom - FONT_SCALE
 
     def on_mouse_release(self):
 
         ### return earler if we do not manage to obtain the mouse position
         if (mouse_pos := get_mouse_pos()) is None: return
 
-        ### if mouse collides with a button from taskbar...
+        ### if mouse collides with a button from contextbar...
 
         if (
             button_name
-            := taskbar.get_name_of_colliding(*mouse_pos, action='release')
+            := contextbar.get_name_of_colliding(*mouse_pos, action='release')
         ):
 
             ## set the visualization navigation as the next state
@@ -207,11 +207,11 @@ class ShaderControlsState:
         ### return earler if we do not manage to obtain the mouse position
         if (mouse_pos := get_mouse_pos()) is None: return
 
-        ### if mouse collides with a button from taskbar...
+        ### if mouse collides with a button from contextbar...
 
         if (
             button_name
-            := taskbar.get_name_of_colliding(*mouse_pos, action='press')
+            := contextbar.get_name_of_colliding(*mouse_pos, action='press')
         ):
             pass
 

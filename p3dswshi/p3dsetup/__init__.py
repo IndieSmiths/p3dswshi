@@ -166,7 +166,7 @@ Layers2D = (
 
         (
             ('SWSHI', 1), # shader controls (text and widgets)
-            ('FOREGROUND_VISUALS', 2), # elements like the taskbar
+            ('FOREGROUND_VISUALS', 2), # elements like the contextbar
             ('TEMPORARY_PANELS', 3), # elements like the file browser
             ('DIALOGS', 4),
             ('TYPED_TEXT', 5),

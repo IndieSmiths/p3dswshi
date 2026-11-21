@@ -10,7 +10,7 @@ from .config import REFS
 
 from .p3dsetup import base, get_mouse_pos
 
-from .sharedresources import taskbar
+from .sharedresources import contextbar
 
 
 
@@ -51,7 +51,7 @@ class VisualizationNavigationState:
 
         if (mouse_pos := get_mouse_pos()) is not None:
 
-            button_name = taskbar.get_name_of_colliding(*mouse_pos)
+            button_name = contextbar.get_name_of_colliding(*mouse_pos)
 
             ## set the shader controls as the next state if the mouse pos
             ## collides with one of the corresponding buttons
@@ -71,7 +71,7 @@ class VisualizationNavigationState:
         ## if we manage to obtain the mouse position...
 
         if (mouse_pos := get_mouse_pos()) is not None:
-            taskbar.get_name_of_colliding(*mouse_pos, action='press')
+            contextbar.get_name_of_colliding(*mouse_pos, action='press')
 
 
     def update(self):

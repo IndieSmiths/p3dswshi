@@ -24,14 +24,14 @@ from ..pixel2dnputils.posmgmt import (
 
 
 
-class TaskBar:
+class ContextBar:
 
     def __init__(self):
 
-        taskbar_np = self.np = gui_anchor_np.attachNewNode('taskbar')
-        taskbar_pm = self.pm = NodePath2DPosManager(taskbar_np)
+        np = self.np = gui_anchor_np.attachNewNode('contextbar')
+        pm = self.pm = NodePath2DPosManager(np)
 
-        taskbar_np.set_bin('fixed', int(Layers2D.FOREGROUND_VISUALS))
+        np.set_bin('fixed', int(Layers2D.FOREGROUND_VISUALS))
 
         button_texts = (
             "Vertex Shader Controls",
@@ -51,7 +51,7 @@ class TaskBar:
 
         for button_text, key_name in zip(button_texts, button_key_names):
 
-            button_anchor = taskbar_np.attachNewNode(key_name)
+            button_anchor = np.attachNewNode(key_name)
 
             for fg, bg in (
 
@@ -108,7 +108,7 @@ class TaskBar:
             offset_pos_by=(10, 0),
         )
 
-        taskbar_pm.topleft = (10, -10)
+        pm.topleft = (10, -10)
 
         self.highlight_button(button_key_names[1])
 
@@ -150,7 +150,7 @@ class TaskBar:
 
             button_np.children[1].show()
 
-            base.taskMgr.add(self.watch_mouse, "Watch Mouse (taskbar)")
+            base.taskMgr.add(self.watch_mouse, "Watch Mouse (contextbar)")
 
 
     def get_name_of_colliding(self, x, y, action='release'):
@@ -225,4 +225,4 @@ class TaskBar:
                 
 
 
-taskbar = TaskBar()
+contextbar = ContextBar()
