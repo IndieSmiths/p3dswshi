@@ -22,6 +22,7 @@ from .viznavigationstate import VisualizationNavigationState
 from .intervalstate import IntervalState
 from .typingstate import TypingState
 from .filebrowser import FileBrowser
+from .dialog import DialogManager
 
 
 
@@ -46,6 +47,7 @@ def run():
     REFS.states.interval = IntervalState()
     REFS.states.typing = TypingState()
     REFS.states.file_browser = FileBrowser()
+    REFS.states.dialog_manager = DialogManager()
 
     ### assign the current state and enter it
 

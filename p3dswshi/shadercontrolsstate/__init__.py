@@ -111,6 +111,7 @@ class ShaderControlsState:
             'mouse1': self.on_mouse_click,
             'escape': base.userExit,
             'f': self.check_file_browser,
+            'f1': self.check_dialog_manager,
 
         }
 
@@ -258,3 +259,23 @@ class ShaderControlsState:
         )
 
         self.next_state = fb
+
+    def check_dialog_manager(self):
+
+        dm = REFS.states.dialog_manager
+
+        def func(value):
+
+            print(value)
+            REFS.next_state = self
+
+        dm.prepare(
+            value_receiver_func = func,
+            message="This is a very important message!",
+            buttons=(
+                ("Ok", True),
+                ("Cancel", False),
+            ),
+        )
+
+        self.next_state = dm
