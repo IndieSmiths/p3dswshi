@@ -512,7 +512,9 @@ class TypingState:
             (mouse_pos := get_mouse_pos()) is None
             or not self.body_pm.collidepoint(*mouse_pos)
         ):
-            REFS.next_state = self.fallback_state
+
+            self.finish_editing()
+            return
 
         if not self.chars:
             return
