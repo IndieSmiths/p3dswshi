@@ -24,9 +24,18 @@ from .typingstate import TypingState
 from .filebrowser import FileBrowser
 from .dialog import DialogManager
 
+from .sharedresources import toolbar, contextbar
+
 
 
 def run():
+
+    toolbar.pm.topleft = (10, -10)
+
+    contextbar.pm.topleft = (
+        toolbar.pm.left,
+        toolbar.pm.bottom - 10,
+    )
 
     ### instantiate and reference the viz manager
 

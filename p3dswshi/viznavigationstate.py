@@ -10,7 +10,7 @@ from .config import REFS
 
 from .p3dsetup import base, get_mouse_pos
 
-from .sharedresources import contextbar
+from .sharedresources import toolbar, contextbar
 
 
 
@@ -45,13 +45,37 @@ class VisualizationNavigationState:
         for event_name in self.event_handler_map:
             base.ignore(event_name)
 
+    def on_mouse_click(self):
+
+        ### return earler if we do not manage to obtain the mouse position
+
+        if (mouse_pos := get_mouse_pos()) is None:
+            return
+
+        ### if mouse collides with a button from toolbar
+
+        if toolbar.button_collided(*mouse_pos, action='press'):
+            pass
+
+        else:
+            contextbar.get_name_of_colliding(*mouse_pos, action='press')
+
     def on_mouse_release(self):
 
-        ## if we manage to obtain the mouse position...
+        ### return earler if we do not manage to obtain the mouse position
+        if (mouse_pos := get_mouse_pos()) is None: return
 
-        if (mouse_pos := get_mouse_pos()) is not None:
+        ### if mouse collides with a button from toolbar...
 
-            button_name = contextbar.get_name_of_colliding(*mouse_pos)
+        if toolbar.button_collided(*mouse_pos, action='release'):
+            pass
+
+        ### if mouse collides with a button from contextbar...
+
+        elif (
+            button_name
+            := contextbar.get_name_of_colliding(*mouse_pos, action='release')
+        ):
 
             ## set the shader controls as the next state if the mouse pos
             ## collides with one of the corresponding buttons
@@ -65,13 +89,6 @@ class VisualizationNavigationState:
 
                 REFS.shader_controls_key = 'vert'
                 self.next_state = REFS.states.shader_controls
-
-    def on_mouse_click(self):
-
-        ## if we manage to obtain the mouse position...
-
-        if (mouse_pos := get_mouse_pos()) is not None:
-            contextbar.get_name_of_colliding(*mouse_pos, action='press')
 
 
     def update(self):

@@ -19,7 +19,7 @@ from ..p3dsetup import (
 
 from ..pixel2dnputils.posmgmt import move_leaf_nodes
 
-from ..sharedresources import contextbar
+from ..sharedresources import toolbar, contextbar
 
 from .shaderinterface import StandinWidgetsShaderInterface
 
@@ -156,14 +156,45 @@ class ShaderControlsState:
         self.swshi.pm.left = contextbar.pm.left
         self.swshi.pm.top = contextbar.pm.bottom - FONT_SCALE
 
+    def on_mouse_click(self):
+
+        ### return earler if we do not manage to obtain the mouse position
+        if (mouse_pos := get_mouse_pos()) is None: return
+
+        ### if mouse collides with a button from toolbar
+
+        elif toolbar.button_collided(*mouse_pos, action='press'):
+            pass
+
+        ### if mouse collides with a button from contextbar...
+
+        elif (
+            button_name
+            := contextbar.get_name_of_colliding(*mouse_pos, action='press')
+        ):
+            pass
+
+
+        ### otherwise see if the click targeted one of the shader
+        ### interface elements...
+
+        else:
+            self.swshi.on_mouse_click(mouse_pos)
+
     def on_mouse_release(self):
 
         ### return earler if we do not manage to obtain the mouse position
         if (mouse_pos := get_mouse_pos()) is None: return
 
+
+        ### if mouse collides with a button from toolbar...
+
+        if toolbar.button_collided(*mouse_pos, action='release'):
+            pass
+
         ### if mouse collides with a button from contextbar...
 
-        if (
+        elif (
             button_name
             := contextbar.get_name_of_colliding(*mouse_pos, action='release')
         ):
@@ -202,27 +233,6 @@ class ShaderControlsState:
 
         else:
             self.swshi.on_mouse_release(mouse_pos)
-
-    def on_mouse_click(self):
-
-        ### return earler if we do not manage to obtain the mouse position
-        if (mouse_pos := get_mouse_pos()) is None: return
-
-        ### if mouse collides with a button from contextbar...
-
-        if (
-            button_name
-            := contextbar.get_name_of_colliding(*mouse_pos, action='press')
-        ):
-            pass
-
-
-        ### otherwise see if the click targeted one of the shader
-        ### interface elements...
-
-        else:
-            self.swshi.on_mouse_click(mouse_pos)
-
 
     def update(self):
 

@@ -1,4 +1,4 @@
-"""Facility containing resources shared among app states."""
+"""Facility containing bar with buttons to switch between contexts."""
 
 ### third-party imports
 
@@ -10,6 +10,7 @@ from panda3d.core import TextNode
 ### local imports
 
 from ..p3dsetup import (
+    MONO_SANS_FONT,
     FONT_SCALE,
     base,
     get_mouse_pos,
@@ -33,10 +34,34 @@ class ContextBar:
 
         np.set_bin('fixed', int(Layers2D.FOREGROUND_VISUALS))
 
+        context_osct = (
+
+            OnscreenText(
+                parent=np,
+                text="Contexts:",
+                font=MONO_SANS_FONT,
+                scale=FONT_SCALE,
+                pos=(0, -0), # bottomleft
+                fg=(.1, .1, .1, 1.),
+                align=TextNode.ALeft,
+            )
+
+        )
+
+        context_osct_pm = NodePath2DPosManager(context_osct)
+
+        ###
+
+        buttons_anchor_np = self.buttons_anchor_np = (
+            np.attachNewNode("Contextbar buttons anchor")
+        )
+
+        buttons_anchor_pm = NodePath2DPosManager(buttons_anchor_np)
+
         button_texts = (
-            "Vertex Shader Controls",
-            "Fragment Shader Controls",
-            "Visualization Controls",
+            "Vertex",
+            "Fragment",
+            "Visualization",
         )
 
         button_key_names = self.button_key_names = (
@@ -51,7 +76,7 @@ class ContextBar:
 
         for button_text, key_name in zip(button_texts, button_key_names):
 
-            button_anchor = np.attachNewNode(key_name)
+            button_anchor = buttons_anchor_np.attachNewNode(key_name)
 
             for fg, bg in (
 
@@ -82,6 +107,7 @@ class ContextBar:
                     OnscreenText(
                         parent=button_anchor,
                         text=button_text,
+                        font=MONO_SANS_FONT,
                         scale=FONT_SCALE,
                         pos=(0, -0), # bottomleft
                         fg=fg,
@@ -108,9 +134,12 @@ class ContextBar:
             offset_pos_by=(10, 0),
         )
 
-        pm.topleft = (10, -10)
-
         self.highlight_button(button_key_names[1])
+
+        buttons_anchor_pm.midleft = (
+            context_osct_pm.right + 10,
+            context_osct_pm.centery,
+        )
 
     def highlight_button(self, button_key_name):
 
@@ -119,7 +148,7 @@ class ContextBar:
             if button_key_name == key_name:
                 break
 
-        for child_index, child in enumerate(self.np.children):
+        for child_index, child in enumerate(self.buttons_anchor_np.children):
 
             if child_index == index:
                 child.children[0].hide()
@@ -138,7 +167,7 @@ class ContextBar:
             if button_key_name == key_name:
                 break
 
-        button_np = self.np.children[index]
+        button_np = self.buttons_anchor_np.children[index]
 
         if not button_np.children[2].isHidden():
             return
@@ -180,7 +209,7 @@ class ContextBar:
 
         if (mouse_pos := get_mouse_pos()) is None:
 
-            for child in self.np.children:
+            for child in self.buttons_anchor_np.children:
 
                 if not child.children[1].isHidden():
 
@@ -199,7 +228,9 @@ class ContextBar:
 
         pressed_child = None
 
-        for child, pm in zip(self.np.children, self.pos_managers):
+        for child, pm in (
+            zip(self.buttons_anchor_np.children, self.pos_managers)
+        ):
 
             if not child.children[1].isHidden():
 
