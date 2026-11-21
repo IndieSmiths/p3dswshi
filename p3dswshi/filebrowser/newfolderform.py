@@ -19,7 +19,7 @@ from panda3d.core import CardMaker, TextNode
 from ..config import REFS
 
 from ..p3dsetup import (
-    FIXED_WIDTH_FONT,
+    MONO_SANS_FONT,
     FONT_SCALE,
     base,
     get_mouse_pos,
@@ -63,7 +63,7 @@ class NewFolderForm:
             OnscreenText(
                 parent=np,
                 text="Create new folder",
-                font=FIXED_WIDTH_FONT,
+                font=MONO_SANS_FONT,
                 scale=FONT_SCALE,
                 pos=(0, 0), # bottomleft
                 fg=(.1, .1, .1, 1.),
@@ -102,7 +102,7 @@ class NewFolderForm:
             OnscreenText(
                 parent=np,
                 text=INITIAL_TEXT,
-                font=FIXED_WIDTH_FONT,
+                font=MONO_SANS_FONT,
                 scale=FONT_SCALE,
                 pos=(0, 0), # bottomleft
                 fg=(.1, .1, .1, 1.),
@@ -152,7 +152,7 @@ class NewFolderForm:
                 OnscreenText(
                     parent=bnp,
                     text=text,
-                    font=FIXED_WIDTH_FONT,
+                    font=MONO_SANS_FONT,
                     scale=FONT_SCALE,
                     pos=(0, -0), # bottomleft
                     fg=fg,

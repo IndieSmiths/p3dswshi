@@ -25,7 +25,7 @@ from panda3d.core import CardMaker, TextNode, PNMImage, LVecBase4f
 from ..config import REFS
 
 from ..p3dsetup import (
-    FIXED_WIDTH_FONT,
+    MONO_SANS_FONT,
     ICON_FONT,
     NAME_TO_ICON_CHAR_MAP,
     FONT_SCALE,
@@ -114,7 +114,7 @@ class FileBrowser:
             OnscreenText(
                 parent=np,
                 text="File Browser",
-                font=FIXED_WIDTH_FONT,
+                font=MONO_SANS_FONT,
                 scale=FONT_SCALE,
                 pos=(0, 0), # bottomleft
                 fg=(.1, .1, .1, 1.),
@@ -137,7 +137,7 @@ class FileBrowser:
             OnscreenText(
                 parent=np,
                 text="Location: " + str(self.current_dir.absolute()),
-                font=FIXED_WIDTH_FONT,
+                font=MONO_SANS_FONT,
                 scale=FONT_SCALE,
                 pos=(0, -0), # bottomleft
                 fg=(.1, .1, .1, 1.),
@@ -279,7 +279,7 @@ class FileBrowser:
             OnscreenText(
                 parent=slots_anchor_np,
                 text='|',
-                font=FIXED_WIDTH_FONT,
+                font=MONO_SANS_FONT,
                 scale=FONT_SCALE,
 
                 # bottomleft
@@ -309,7 +309,7 @@ class FileBrowser:
             OnscreenText(
                 parent=np,
                 text="Selected: -",
-                font=FIXED_WIDTH_FONT,
+                font=MONO_SANS_FONT,
                 scale=FONT_SCALE,
                 pos=(0, 0), # bottomleft
                 fg=(.1, .1, .1, 1.),
@@ -357,7 +357,7 @@ class FileBrowser:
                 OnscreenText(
                     parent=bnp,
                     text=text,
-                    font=FIXED_WIDTH_FONT,
+                    font=MONO_SANS_FONT,
                     scale=FONT_SCALE,
                     pos=(0, -0), # bottomleft
                     fg=fg,

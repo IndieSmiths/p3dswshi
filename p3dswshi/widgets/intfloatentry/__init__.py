@@ -28,7 +28,7 @@ from ...config import REFS
 from ...p3dsetup import (
     base,
     get_mouse_pos,
-    FIXED_WIDTH_FONT,
+    MONO_SANS_FONT,
     ICON_FONT,
     NAME_TO_ICON_CHAR_MAP,
     SYNTAX_COLORS_MANAGER,
@@ -513,7 +513,7 @@ class IntFloatEntry:
             OnscreenText(
                 parent=np,
                 text=title_text,
-                font=FIXED_WIDTH_FONT,
+                font=MONO_SANS_FONT,
                 scale=FONT_SCALE,
                 pos=(0, -0), # bottomleft
                 fg=(*SYNTAX_COLORS_MANAGER.fg_color, 1.),
@@ -627,7 +627,7 @@ class IntFloatEntry:
             OnscreenText(
                 parent=np,
                 text=str(self.value),
-                font=FIXED_WIDTH_FONT,
+                font=MONO_SANS_FONT,
                 scale=FONT_SCALE,
                 pos=(0, -0), # bottomleft
                 fg=(0., 0., 0., 1.),

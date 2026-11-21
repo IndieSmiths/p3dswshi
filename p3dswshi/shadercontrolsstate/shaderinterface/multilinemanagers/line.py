@@ -19,7 +19,7 @@ from panda3d.core import TextNode
 from ....p3dsetup import (
     base,
     get_mouse_pos,
-    FIXED_WIDTH_FONT,
+    MONO_SANS_FONT,
     SYNTAX_COLORS_MANAGER,
     FONT_SCALE,
 )
@@ -241,7 +241,7 @@ class SingleLine:
     def get_char_width(self):
 
         cwm = self._char_width_map
-        key = (FIXED_WIDTH_FONT, self.scale)
+        key = (MONO_SANS_FONT, self.scale)
 
         if key not in cwm:
 
@@ -277,7 +277,7 @@ class SingleLine:
             OnscreenText(
                 parent=parent,
                 text=text,
-                font=FIXED_WIDTH_FONT,
+                font=MONO_SANS_FONT,
                 fg=(*SYNTAX_COLORS_MANAGER.fg_color, 1.),
                 #shadowOffset=(.09,.09),
                 #shadow=(.2,.2,.2,1.),

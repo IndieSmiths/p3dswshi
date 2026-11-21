@@ -187,7 +187,7 @@ MONO_SANS_FONT_PATH = FONTS_DIR / 'noto_sans_mono_medium.ttf'
 ICON_FONT_PATH = FONTS_DIR / 'elusive_icons.ttf'
 NAME_TO_ICON_CHAR_MAP = load_pyl(FONTS_DIR / 'elusive_icons.pyl')
 
-FIXED_WIDTH_FONT = base.loader.loadFont(str(MONO_SANS_FONT_PATH))
+MONO_SANS_FONT = base.loader.loadFont(str(MONO_SANS_FONT_PATH))
 ICON_FONT = base.loader.loadFont(str(ICON_FONT_PATH))
 
 FONT_SCALE = 18

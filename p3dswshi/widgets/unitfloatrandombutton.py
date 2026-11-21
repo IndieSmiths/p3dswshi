@@ -16,7 +16,7 @@ from panda3d.core import TextNode
 from ..p3dsetup import (
     base,
     get_mouse_pos,
-    FIXED_WIDTH_FONT,
+    MONO_SANS_FONT,
     ICON_FONT,
     NAME_TO_ICON_CHAR_MAP,
     SYNTAX_COLORS_MANAGER,
@@ -124,7 +124,7 @@ class UnitFloatRandomButton:
             OnscreenText(
                 parent=np,
                 text=title_text,
-                font=FIXED_WIDTH_FONT,
+                font=MONO_SANS_FONT,
                 scale=FONT_SCALE,
                 pos=(0, -0), # bottomleft
                 fg=(*SYNTAX_COLORS_MANAGER.fg_color, 1.),
@@ -163,7 +163,7 @@ class UnitFloatRandomButton:
             OnscreenText(
                 parent=random_button_np,
                 text="RANDOM",
-                font=FIXED_WIDTH_FONT,
+                font=MONO_SANS_FONT,
                 scale=FONT_SCALE,
                 pos=(0, -0), # bottomleft
                 fg=fg,
@@ -184,7 +184,7 @@ class UnitFloatRandomButton:
             OnscreenText(
                 parent=np,
                 text=SYNTAX_COLORS_MANAGER.wrap_float(str(self.value)),
-                font=FIXED_WIDTH_FONT,
+                font=MONO_SANS_FONT,
                 scale=FONT_SCALE,
                 pos=(0, -0), # bottomleft
                 fg=(*SYNTAX_COLORS_MANAGER.fg_color, 1.),

@@ -19,7 +19,7 @@ from panda3d.core import CardMaker, TextNode
 from ...p3dsetup import (
     base,
     get_mouse_pos,
-    FIXED_WIDTH_FONT,
+    MONO_SANS_FONT,
     ICON_FONT,
     NAME_TO_ICON_CHAR_MAP,
     SYNTAX_COLORS_MANAGER,
@@ -175,7 +175,7 @@ class ColorSelector:
                 OnscreenText(
                     parent=np,
                     text=label_text,
-                    font=FIXED_WIDTH_FONT,
+                    font=MONO_SANS_FONT,
                     scale=FONT_SCALE,
                     pos=(0, -0), # bottomleft
                     fg=(*SYNTAX_COLORS_MANAGER.fg_color, 1.),
@@ -190,7 +190,7 @@ class ColorSelector:
                 OnscreenText(
                     parent=np,
                     text="0.000",
-                    font=FIXED_WIDTH_FONT,
+                    font=MONO_SANS_FONT,
                     scale=FONT_SCALE,
                     pos=(0, -0), # bottomleft
                     fg=(*SYNTAX_COLORS_MANAGER.fg_color, 1.),
@@ -281,7 +281,7 @@ class ColorSelector:
             OnscreenText(
                 parent=np,
                 text=title_text,
-                font=FIXED_WIDTH_FONT,
+                font=MONO_SANS_FONT,
                 scale=FONT_SCALE,
                 pos=(0, -0), # bottomleft
                 fg=(*SYNTAX_COLORS_MANAGER.fg_color, 1.),
