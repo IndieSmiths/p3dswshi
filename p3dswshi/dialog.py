@@ -8,7 +8,7 @@ from functools import partial
 
 from direct.gui.OnscreenText import OnscreenText
 
-from panda3d.core import CardMaker, TextNode
+from panda3d.core import TextNode, PNMImage
 
 
 ### local imports
@@ -22,14 +22,27 @@ from .p3dsetup import (
     gui_anchor_np,
 )
 
+from .ourstdlibs.factorydict import FactoryDict
+
 from .pixel2dnputils.posmgmt import (
     NodePath2DPosManager,
     align_relative_to_each_other,
 )
 
+from .pixel2dnputils.visualstools import PANEL_BG_NP_GETTER_MAP
 
 
-BG_MAKER = CardMaker("Dialog bg card maker")
+
+def _get_bg_np_pm_pair(args):
+
+    np = PANEL_BG_NP_GETTER_MAP[args]()
+    pm = NodePath2DPosManager(np)
+
+    return (np, pm)
+
+
+BG_NP_PM_MAP = FactoryDict(_get_bg_np_pm_pair)
+
 WIDTH = 800
 
 class DialogManager:
@@ -186,21 +199,19 @@ class DialogManager:
         )
 
         ###
-        width, height = self.fg_anchor_pm.size
+        width, height = map(round, self.fg_anchor_pm.size)
 
         width += 20
         height += 20
 
-        BG_MAKER.setFrame(0, width, -height, 0)
+        bg_color = (.7, .7, .7)
 
-        bg_np = self.bg_np = (
-            self.bg_anchor_np.attachNewNode(BG_MAKER.generate())
-        )
+        bg_np, bg_pm = BG_NP_PM_MAP[(width, height, bg_color)]
 
-        self.bg_pm = NodePath2DPosManager(bg_np)
+        self.bg_np = bg_np
+        self.bg_pm = bg_pm
 
-        bg_np.setColor(.9, .9, .9, 1.)
-
+        self.bg_anchor_np.attachNewNode(bg_np.node())
         self.bg_anchor_pm.center = self.fg_anchor_pm.center
 
     def on_mouse_click(self):
@@ -304,7 +315,7 @@ class DialogManager:
     def exit(self):
 
         self.np.detachNode()
-        self.bg_np.removeNode()
+        self.bg_np.detachNode()
 
         button_data_tuples = self.button_data_tuples
 

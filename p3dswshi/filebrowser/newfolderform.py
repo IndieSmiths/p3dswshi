@@ -28,6 +28,7 @@ from ..p3dsetup import (
 )
 
 from ..pixel2dnputils.posmgmt import NodePath2DPosManager
+from ..pixel2dnputils.visualstools import PANEL_BG_NP_GETTER_MAP
 
 
 
@@ -45,11 +46,13 @@ class NewFolderForm:
 
         self.pm = NodePath2DPosManager(np)
 
-        _body_card = CardMaker("new folder form body")
-        _body_card.setFrame(0, 400, -(FONT_SCALE * 5), 0)
+        ###
 
-        body_np = np.attachNewNode(_body_card.generate())
-        body_np.setColor(.5, .5, .5, 1.)
+        width, height = (400, round(FONT_SCALE * 5))
+        color = (.8, .8, .8)
+
+        body_np = PANEL_BG_NP_GETTER_MAP[(width, height, color)]()
+        np.attachNewNode(body_np.node())
 
         body_pm = self.body_pm = NodePath2DPosManager(body_np)
 

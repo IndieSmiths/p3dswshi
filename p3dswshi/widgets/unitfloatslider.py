@@ -26,9 +26,9 @@ from ..p3dsetup import (
 )
 
 from ..pixel2dnputils.visualsmgmt import NodePath2DVisualsManager
-from ..pixel2dnputils.posmgmt import NodePath2DPosManager
+from ..pixel2dnputils.visualstools import draw_border
 
-from ..pnmdraw import draw_border
+from ..pixel2dnputils.posmgmt import NodePath2DPosManager
 
 from ..ourstdlibs.factorydict import FactoryDict
 

@@ -13,8 +13,7 @@ from panda3d.core import PNMImage, LVecBase4f
 ### local imports
 
 from ...pixel2dnputils.visualsmgmt import NodePath2DVisualsManager
-
-from ...pnmdraw import draw_border
+from ...pixel2dnputils.visualstools import draw_border
 
 
 
