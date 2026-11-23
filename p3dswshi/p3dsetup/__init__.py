@@ -208,10 +208,22 @@ def get_window_title():
 
 def set_window_title(new_title):
 
-    win_props = base.win.getProperties()
-    win_props.setTitle(new_title)
-    base.win.requestProperties(win_props)
+    new_win_props = WindowProperties()
+    new_win_props.addProperties(base.win.getProperties())
+    new_win_props.setTitle(new_title)
+    base.win.requestProperties(new_win_props)
 
-def has_unsaved_changes():
-    return get_window_title().startswith('*')
+def indicate_unsaved_changes():
+
+    title = get_window_title()
+
+    if not title.startswith('*'):
+        set_window_title(f"*{title}")
+
+def indicate_saved_changes():
+
+    title = get_window_title()
+
+    if title.startswith('*'):
+        set_window_title(title[1:])
 

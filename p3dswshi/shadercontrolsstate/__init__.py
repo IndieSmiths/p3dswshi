@@ -1,7 +1,10 @@
 """Facility with state where users navigate controls (text and widgets)."""
 
-### standard library import
+### standard library imports
+
 from functools import partialmethod
+
+from pathlib import Path
 
 
 ### third-party import
@@ -14,6 +17,7 @@ from ..config import REFS
 
 from ..p3dsetup import (
     base,
+    set_window_title,
     gui_anchor_np,
     is_key_pressed,
     get_mouse_pos,
@@ -120,6 +124,19 @@ class ShaderControlsState:
 
         }
 
+
+        ###
+        ppath = REFS.project_path
+
+        project_name = ppath.name
+
+        path_str = (
+            str(ppath.absolute()).replace(str(Path.home()), '~')
+            if Path.home() in [item.absolute() for item in ppath.parents]
+            else str(ppath)
+        )
+
+        set_window_title(f"{project_name} ({path_str}) - p3dswshi")
 
         ###
         self.update_shader_visualization()

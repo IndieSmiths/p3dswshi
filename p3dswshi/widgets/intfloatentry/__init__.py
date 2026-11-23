@@ -786,10 +786,12 @@ class IntFloatEntry:
         else:
             text = str(new_value)
 
-        self.value = new_value
-        self.range_visuals_routine()
-        self.value_osct.setText(text)
-        self.glsl_line.set_slice_text(SYNTAX_COLORS_MANAGER.wrap_float(text))
+        if new_value != self.value:
+
+            self.value = new_value
+            self.range_visuals_routine()
+            self.value_osct.setText(text)
+            self.glsl_line.set_slice_text(SYNTAX_COLORS_MANAGER.wrap_float(text))
 
     def hide_body_contents(self):
 

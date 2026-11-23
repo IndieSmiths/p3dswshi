@@ -22,6 +22,7 @@ from ....p3dsetup import (
     MONO_SANS_FONT,
     SYNTAX_COLORS_MANAGER,
     FONT_SCALE,
+    indicate_unsaved_changes,
 )
 
 from ....config import REFS
@@ -387,6 +388,9 @@ class SingleLine:
 
         ### update shader
         REFS.states.shader_controls.update_shader_visualization()
+
+        ### indicate unsaved changes (by adding asterisk to window title)
+        indicate_unsaved_changes()
 
     def get_shader_text(self):
         return (SYNTAX_COLORS_MANAGER.remove_highlighting(self.text),)
