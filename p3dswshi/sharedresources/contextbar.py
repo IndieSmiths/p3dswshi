@@ -1,5 +1,9 @@
 """Facility containing bar with buttons to switch between contexts."""
 
+### standard library import
+from functools import partialmethod
+
+
 ### third-party imports
 
 from direct.gui.OnscreenText import OnscreenText
@@ -159,6 +163,10 @@ class ContextBar:
                 child.children[0].show()
                 child.children[1].hide()
                 child.children[2].hide()
+
+    highlight_viz_button = (
+        partialmethod(highlight_button, 'visualization_controls')
+    )
 
     def press_button(self, button_key_name):
 

@@ -30,8 +30,6 @@ class ShaderControlsState:
 
     def __init__(self):
 
-        self.next_state = None
-
         vignette_example_dir = EXAMPLES_DIR / 'vignette' 
 
         swshi_map = self.swshi_map = {
@@ -136,7 +134,8 @@ class ShaderControlsState:
             swshi.np.hide()
 
     def set_viznav_as_next_state(self):
-        self.next_state = REFS.states.viz_navigation
+        REFS.next_state = REFS.states.viz_navigation
+        contextbar.highlight_viz_button()
 
     def enter(self):
 
@@ -203,7 +202,7 @@ class ShaderControlsState:
             ## if the mouse pos collides with the respective button
 
             if button_name == 'visualization_controls':
-                self.next_state = REFS.states.viz_navigation
+                REFS.next_state = REFS.states.viz_navigation
 
             ## otherwise switch to one of the existing shader interfaces
             ## (vertex or fragment), according to the button that collides
@@ -236,10 +235,8 @@ class ShaderControlsState:
 
     def update(self):
 
-        if self.next_state:
-
-            REFS.next_state = self.next_state
-            self.next_state = None
+        if REFS.next_state:
+            return
 
         ### move text if the wasd keys are pressed
 
@@ -268,7 +265,7 @@ class ShaderControlsState:
             on_cancel=lambda: setattr(REFS, 'next_state', self),
         )
 
-        self.next_state = fb
+        REFS.next_state = fb
 
     def check_dialog_manager(self):
 
@@ -288,4 +285,4 @@ class ShaderControlsState:
             ),
         )
 
-        self.next_state = dm
+        REFS.next_state = dm

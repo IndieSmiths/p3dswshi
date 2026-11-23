@@ -19,8 +19,6 @@ class VisualizationNavigationState:
 
     def __init__(self):
 
-        self.next_state = None
-
         self.event_handler_map = {
 
             'tab': self.set_shader_controls_as_next_state,
@@ -31,7 +29,15 @@ class VisualizationNavigationState:
         }
 
     def set_shader_controls_as_next_state(self):
-        self.next_state = REFS.states.shader_controls
+
+        sc = REFS.states.shader_controls
+        REFS.next_state = sc
+
+        contextbar.highlight_button(
+            'frag_shader_controls'
+            if REFS.shader_controls_key == 'frag'
+            else 'vert_shader_controls'
+        )
 
     def enter(self):
 
@@ -83,17 +89,13 @@ class VisualizationNavigationState:
             if button_name == 'frag_shader_controls':
 
                 REFS.shader_controls_key = 'frag'
-                self.next_state = REFS.states.shader_controls
+                REFS.next_state = REFS.states.shader_controls
 
             elif button_name == 'vert_shader_controls':
 
                 REFS.shader_controls_key = 'vert'
-                self.next_state = REFS.states.shader_controls
+                REFS.next_state = REFS.states.shader_controls
 
 
     def update(self):
-
-        if self.next_state:
-
-            REFS.next_state = self.next_state
-            self.next_state = None
+        pass
