@@ -110,12 +110,16 @@ class DialogManager:
 
         message,
         buttons=None,
+        dismissable=False,
 
     ):
 
         self.value_receiver_func = value_receiver_func
 
         self.message_osct.setText(message)
+
+        if dismissable:
+            self.event_handler_map['escape'] = self.dismiss
 
         if buttons is None:
 
@@ -312,6 +316,9 @@ class DialogManager:
     def update(self):
         pass
 
+    def dismiss(self):
+        self.value_receiver_func(None)
+
     def exit(self):
 
         self.np.detachNode()
@@ -327,3 +334,5 @@ class DialogManager:
         for event_name in self.event_handler_map:
             base.ignore(event_name)
 
+        if 'escape' in self.event_handler_map:
+            del self.event_handler_map['escape']

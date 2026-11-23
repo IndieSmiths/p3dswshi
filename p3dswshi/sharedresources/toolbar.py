@@ -128,7 +128,7 @@ class Toolbar:
 
         elif action == 'release':
 
-            for np, pm, button_text, button_operation in self.button_data_tuples:
+            for np, pm, _, button_operation in self.button_data_tuples:
 
                 if (
                     pm.collidepoint(x, y)
@@ -136,8 +136,6 @@ class Toolbar:
                 ):
 
                     np.setTag('is_pressed', 'False')
-
-                    print(f"Executing {button_text!r}")
                     button_operation()
 
                     return True
@@ -191,13 +189,13 @@ class Toolbar:
         return task.cont
 
     def open(self):
-        pass
+        print("Opening file")
 
     def save(self):
-        pass
+        print("Saving file")
 
     def save_as(self):
-        pass
+        print("Saving as...")
 
 
 toolbar = Toolbar()

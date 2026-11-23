@@ -283,6 +283,7 @@ class ShaderControlsState:
                 ("Ok", True),
                 ("Cancel", False),
             ),
+            dismissable=True,
         )
 
         REFS.next_state = dm
