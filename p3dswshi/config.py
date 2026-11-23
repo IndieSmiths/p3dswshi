@@ -20,6 +20,7 @@ Object = type('Object', (), {})
 ## object to hold app-wide references
 
 REFS = Object()
+REFS.project_path = EXAMPLES_DIR / 'vignette'
 REFS.shader_controls_key = 'frag'
 REFS.states = Object()
 REFS.state = None

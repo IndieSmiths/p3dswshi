@@ -1,12 +1,16 @@
 """Facility with state where users navigate controls (text and widgets)."""
 
+### standard library import
+from functools import partialmethod
+
+
 ### third-party import
 from panda3d.core import Shader
 
 
 ### local imports
 
-from ..config import REFS, EXAMPLES_DIR
+from ..config import REFS
 
 from ..p3dsetup import (
     base,
@@ -30,7 +34,22 @@ class ShaderControlsState:
 
     def __init__(self):
 
-        vignette_example_dir = EXAMPLES_DIR / 'vignette' 
+        self.build_interface()
+
+        ### 
+        self.event_handler_map = {
+
+            'home': self.go_to_origin,
+            'tab': self.set_viznav_as_next_state,
+            'mouse1-up': self.on_mouse_release,
+            'mouse1': self.on_mouse_click,
+            'escape': base.userExit,
+            'f': self.check_file_browser,
+            'f1': self.check_dialog_manager,
+
+        }
+
+    def build_interface(self):
 
         swshi_map = self.swshi_map = {
 
@@ -42,7 +61,7 @@ class ShaderControlsState:
                     shader_text=(
 
                         (
-                            vignette_example_dir / f'{key_name}.{key_name}'
+                            path
                         ).read_text(encoding='utf-8')
 
                     ),
@@ -51,13 +70,12 @@ class ShaderControlsState:
 
             )
 
-            for key_name in ('vert', 'frag')
+            for key_name, path in (
+                ('vert', self.get_vertex_shader_path()),
+                ('frag', self.get_fragment_shader_path())
+            )
 
         }
-
-        self.swshi = swshi_map[REFS.shader_controls_key]
-
-        self.go_to_origin()
 
         ###
 
@@ -68,6 +86,9 @@ class ShaderControlsState:
 
             swshi.np.set_bin('fixed', int(Layers2D.SWSHI))
             swshi.np.hide()
+
+        ###
+        self.swshi = swshi_map[REFS.shader_controls_key]
 
         ###
 
@@ -99,22 +120,29 @@ class ShaderControlsState:
 
         }
 
-        ### 
-
-        self.event_handler_map = {
-
-            'home': self.go_to_origin,
-            'tab': self.set_viznav_as_next_state,
-            'mouse1-up': self.on_mouse_release,
-            'mouse1': self.on_mouse_click,
-            'escape': base.userExit,
-            'f': self.check_file_browser,
-            'f1': self.check_dialog_manager,
-
-        }
 
         ###
         self.update_shader_visualization()
+
+    def get_shader_path(self, extension):
+
+        double_extension = [extension, '.glsl']
+
+        for path in REFS.project_path.iterdir():
+
+            if path.suffix.lower() == extension:
+                return path
+
+            elif (
+                [suffix.lower() for suffix in path.suffixes[-2:]]
+                == double_extension
+            ):
+                return path
+
+        raise FileNotFoundError(f"{extension} shader file not found")
+
+    get_vertex_shader_path = partialmethod(get_shader_path, '.vert')
+    get_fragment_shader_path = partialmethod(get_shader_path, '.frag')
 
     def update_shader_visualization(self):
 
@@ -134,6 +162,7 @@ class ShaderControlsState:
             swshi.np.hide()
 
     def set_viznav_as_next_state(self):
+
         REFS.next_state = REFS.states.viz_navigation
         contextbar.highlight_viz_button()
 

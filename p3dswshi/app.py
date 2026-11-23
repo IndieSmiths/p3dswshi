@@ -1,21 +1,14 @@
 """Facility with 3D level editor."""
 
-### standard library imports
-
+### standard library import
 from runpy import run_path
-
-from functools import partial
-
-
-### third-party import
-from direct.task import Task
 
 
 ### local imports
 
 from .p3dsetup import base
 
-from .config import REFS, EXAMPLES_DIR
+from .config import REFS
 
 from .shadercontrolsstate import ShaderControlsState
 from .viznavigationstate import VisualizationNavigationState
@@ -39,15 +32,9 @@ def run():
 
     ### instantiate and reference the viz manager
 
-    VizManager = (
-
-        run_path(
-            str(EXAMPLES_DIR / 'vignette' / 'vizmanager.py')
-        )['VizManager']
-
+    REFS.viz_manager = (
+        run_path(REFS.project_path / 'vizmanager.py')['VizManager']()
     )
-
-    REFS.viz_manager = VizManager()
 
     ### instantiate and store states
 
@@ -65,7 +52,7 @@ def run():
 
     ### app loop task
 
-    def advance_loop(_):
+    def advance_loop(task):
 
         if REFS.next_state is not None:
 
@@ -76,7 +63,7 @@ def run():
 
         REFS.state.update()
 
-        return Task.cont
+        return task.cont
 
     base.taskMgr.add(advance_loop)
 
