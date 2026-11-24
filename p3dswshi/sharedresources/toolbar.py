@@ -13,6 +13,8 @@ from panda3d.core import TextNode
 
 ### local imports
 
+from ..config import REFS
+
 from ..p3dsetup import (
     MONO_SANS_FONT,
     FONT_SCALE,
@@ -39,18 +41,42 @@ class Toolbar:
 
         np.set_bin('fixed', int(Layers2D.FOREGROUND_VISUALS))
 
+        label_osct = (
+
+            OnscreenText(
+                parent=np,
+                text="Project:",
+                font=MONO_SANS_FONT,
+                scale=FONT_SCALE,
+                pos=(0, -0), # bottomleft
+                fg=(.1, .1, .1, 1.),
+                align=TextNode.ALeft,
+                mayChange=True,
+            )
+
+        )
+
+        label_osct_pm = NodePath2DPosManager(label_osct)
+
+        ###
+
+        buttons_anchor_np = np.attachNewNode("buttons anchor")
+        buttons_anchor_pm = NodePath2DPosManager(buttons_anchor_np)
+
+        ###
+
         button_data_tuples = self.button_data_tuples = []
 
         for button_text, button_operation in (
 
-            ("Open project", self.open),
-            ("Save project", self.save),
-            ("Save project as...", self.save_as),
+            ("Open", open_new_project),
+            ("Save", save_current_project),
+            ("Save as...", save_current_project_and_changes_as_new_one),
 
         ):
 
             button_np = (
-                np.attachNewNode(f"{button_text!r} button")
+                buttons_anchor_np.attachNewNode(f"{button_text!r} button")
             )
 
             button_pm = NodePath2DPosManager(button_np)
@@ -106,6 +132,11 @@ class Toolbar:
             retrieve_pos_from='midright',
             assign_pos_to='midleft',
             offset_pos_by=(10, 0),
+        )
+
+        buttons_anchor_pm.midleft = (
+            label_osct_pm.right + 10,
+            label_osct_pm.centery,
         )
 
     def button_collided(self, x, y, action):
@@ -188,14 +219,32 @@ class Toolbar:
 
         return task.cont
 
-    def open(self):
-        print("Opening file")
 
-    def save(self):
-        print("Saving file")
+###
 
-    def save_as(self):
-        print("Saving as...")
+def open_new_project(self):
 
+    next_state = REFS.state
+
+    REFS.states.file_browser.request(
+        "Select project folder to load its contents",
+        on_confirm=REFS.states.shader_controls.load_project,
+        on_cancel=lambda: setattr(REFS, 'next_state', next_state),
+    )
+
+def save_current_project(self):
+    REFS.states.shader_controls.save()
+
+def save_current_project_and_changes_as_new_one(self):
+
+    next_state = REFS.state
+
+    REFS.states.file_browser.request(
+        "Select new project folder wherein to copy contents",
+        on_confirm=REFS.states.shader_controls.save_as,
+        on_cancel=lambda: setattr(REFS, 'next_state', next_state),
+    )
+
+###
 
 toolbar = Toolbar()

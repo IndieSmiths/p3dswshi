@@ -508,10 +508,21 @@ class FileBrowser:
         if self.selector_index is None:
             SELECTOR_NP.detachNode()
 
-    def prepare(self, on_confirm, on_cancel):
+    def request(self, user_instruction, on_confirm, on_cancel):
+
+        text = f"File Browser - {user_instruction}"
+
+        max_characters = 80
+
+        if len(text) > max_characters:
+            text = text[:max_characters-3] + '...'
+
+        self.title_osct.setText(text)
 
         self.on_confirm = on_confirm
         self.on_cancel = on_cancel
+
+        REFS.next_state = self
 
     def enter(self):
 
@@ -787,7 +798,7 @@ class FileBrowser:
         self.exit = self.exit_altogether
 
     def confirm(self):
-        self.on_confirm('value')
+        self.on_confirm(tuple(self.selected_contents))
 
     def cancel(self):
         self.on_cancel()

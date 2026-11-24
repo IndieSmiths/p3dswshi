@@ -13,6 +13,8 @@ from panda3d.core import TextNode, PNMImage
 
 ### local imports
 
+from .config import REFS
+
 from .p3dsetup import (
     MONO_SANS_FONT,
     FONT_SCALE,
@@ -102,7 +104,7 @@ class DialogManager:
             'mouse1-up': self.on_mouse_release,
         }
 
-    def prepare(
+    def request(
 
         self,
 
@@ -208,7 +210,7 @@ class DialogManager:
         width += 20
         height += 20
 
-        bg_color = (.7, .7, .7)
+        bg_color = (.9, .9, .9)
 
         bg_np, bg_pm = BG_NP_PM_MAP[(width, height, bg_color)]
 
@@ -217,6 +219,9 @@ class DialogManager:
 
         self.bg_anchor_np.attachNewNode(bg_np.node())
         self.bg_anchor_pm.center = self.fg_anchor_pm.center
+
+        ###
+        REFS.next_state = self
 
     def on_mouse_click(self):
 

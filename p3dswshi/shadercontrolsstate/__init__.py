@@ -40,6 +40,54 @@ class ShaderControlsState:
 
         self.build_interface()
 
+        ###
+
+        ppath = REFS.project_path
+
+        project_name = ppath.name
+
+        path_str = (
+            str(ppath.absolute()).replace(str(Path.home()), '~')
+            if Path.home() in [item.absolute() for item in ppath.parents]
+            else str(ppath)
+        )
+
+        set_window_title(f"{project_name} ({path_str}) - p3dswshi")
+
+        ###
+
+        transform_scale = FONT_SCALE
+
+        self.key_name_to_deltas = {
+
+            key_name: (
+
+                ## deltas (amount to increment/decrement)
+
+                delta_x * transform_scale,
+                delta_z * transform_scale,
+
+            )
+
+            for key_name, (delta_x, delta_z) in zip(
+
+                'wasd',
+
+                (
+                    (0, -1),
+                    (1, 0),
+                    (0, 1),
+                    (-1, 0),
+                ),
+
+            )
+
+        }
+
+
+        ###
+        self.update_shader_visualization()
+
         ### 
         self.event_handler_map = {
 
@@ -93,53 +141,6 @@ class ShaderControlsState:
 
         ###
         self.swshi = swshi_map[REFS.shader_controls_key]
-
-        ###
-
-        transform_scale = FONT_SCALE
-
-        self.key_name_to_deltas = {
-
-            key_name: (
-
-                ## deltas (amount to increment/decrement)
-
-                delta_x * transform_scale,
-                delta_z * transform_scale,
-
-            )
-
-            for key_name, (delta_x, delta_z) in zip(
-
-                'wasd',
-
-                (
-                    (0, -1),
-                    (1, 0),
-                    (0, 1),
-                    (-1, 0),
-                ),
-
-            )
-
-        }
-
-
-        ###
-        ppath = REFS.project_path
-
-        project_name = ppath.name
-
-        path_str = (
-            str(ppath.absolute()).replace(str(Path.home()), '~')
-            if Path.home() in [item.absolute() for item in ppath.parents]
-            else str(ppath)
-        )
-
-        set_window_title(f"{project_name} ({path_str}) - p3dswshi")
-
-        ###
-        self.update_shader_visualization()
 
     def get_shader_path(self, extension):
 
@@ -286,7 +287,13 @@ class ShaderControlsState:
 
         ### move text if the wasd keys are pressed
 
-        w, a, s, d = (is_key_pressed(key_name) for key_name in 'wasd')
+        w, a, s, d = (
+
+            is_key_pressed(key_name)
+
+            for key_name in 'wasd'
+
+        )
 
         key2deltas = self.key_name_to_deltas
 
@@ -304,25 +311,20 @@ class ShaderControlsState:
 
     def check_file_browser(self):
 
-        fb = REFS.states.file_browser
-
-        fb.prepare(
+        REFS.states.file_browser.request(
+            "user instructions",
             on_confirm=lambda value: (print(value), setattr(REFS, 'next_state', self)),
             on_cancel=lambda: setattr(REFS, 'next_state', self),
         )
 
-        REFS.next_state = fb
-
     def check_dialog_manager(self):
-
-        dm = REFS.states.dialog_manager
 
         def func(value):
 
             print(value)
             REFS.next_state = self
 
-        dm.prepare(
+        REFS.states.dialog_manager.request(
             value_receiver_func = func,
             message="This is a very important message!",
             buttons=(
@@ -331,5 +333,3 @@ class ShaderControlsState:
             ),
             dismissable=True,
         )
-
-        REFS.next_state = dm
