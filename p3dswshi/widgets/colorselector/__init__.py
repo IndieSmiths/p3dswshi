@@ -438,6 +438,11 @@ class ColorSelector:
             for cpkey in ('hue', 'lightness', 'saturation')
         )
 
+        new_value = hls_to_rgb(*hls)
+
+        if new_value == self.value:
+            return
+
         self.value = hls_to_rgb(*hls)
 
         slice_text = ', '.join(
