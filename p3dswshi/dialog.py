@@ -1,7 +1,10 @@
 """Facility for general-purpose dialogs."""
 
-### standard library import
+### standard library imports
+
 from functools import partial
+
+from textwrap import fill
 
 
 ### third-party imports
@@ -45,7 +48,8 @@ def _get_bg_np_pm_pair(args):
 
 BG_NP_PM_MAP = FactoryDict(_get_bg_np_pm_pair)
 
-WIDTH = 800
+WORDWRAP_CHAR_QUANTITY = 120
+
 
 class DialogManager:
 
@@ -77,7 +81,6 @@ class DialogManager:
                 scale=FONT_SCALE,
                 pos=(0, 0), # bottomleft
                 fg=(.1, .1, .1, 1.),
-                wordwrap=WIDTH-20,
                 align=TextNode.ALeft,
                 mayChange=True,
             )
@@ -118,7 +121,8 @@ class DialogManager:
 
         self.value_receiver_func = value_receiver_func
 
-        self.message_osct.setText(message)
+        wordwrapped_text = fill(message, WORDWRAP_CHAR_QUANTITY)
+        self.message_osct.setText(wordwrapped_text)
 
         if dismissable:
             self.event_handler_map['escape'] = self.dismiss

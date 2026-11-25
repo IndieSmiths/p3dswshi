@@ -15,7 +15,7 @@ from panda3d.core import Shader, LVecBase2d
 
 ### local imports
 
-from ..config import REFS
+from ..config import REFS, SOURCE_DIR
 
 from ..p3dsetup import (
     base,
@@ -92,8 +92,6 @@ class ShaderControlsState:
             'mouse1-up': self.on_mouse_release,
             'mouse1': self.on_mouse_click,
             'escape': base.userExit,
-            'f': self.check_file_browser,
-            'f1': self.check_dialog_manager,
 
         }
 
@@ -436,27 +434,31 @@ class ShaderControlsState:
 
         REFS.next_state = self
 
-    def check_file_browser(self):
+    def save(self):
 
-        REFS.states.file_browser.request(
-            "user instructions",
-            on_confirm=lambda value: (print(value), setattr(REFS, 'next_state', self)),
-            on_cancel=lambda: setattr(REFS, 'next_state', self),
-        )
+        ### if project is within the source we assume it is a project sample,
+        ### so we don't allow it to be changed (saved)
 
-    def check_dialog_manager(self):
+        if SOURCE_DIR in set(REFS.project_path.parents):
 
-        def func(value):
+            def func(_):
+                REFS.next_state = self
 
-            print(value)
-            REFS.next_state = self
+            message = (
+                "The current project loaded is a sample project."
+                " You can't save changes made on sample projects. Instead,"
+                " use \"Save as...\" to copy this sample project and changes"
+                " made so far to another location. This way you'll be able"
+                " to save the changes directly."
+            )
 
-        REFS.states.dialog_manager.request(
-            value_receiver_func = func,
-            message="This is a very important message!",
-            buttons=(
-                ("Ok", True),
-                ("Cancel", False),
-            ),
-            dismissable=True,
-        )
+            REFS.states.dialog_manager.request(
+
+                value_receiver_func = func,
+
+                message=message,
+                dismissable=True,
+
+            )
+
+            return

@@ -57,15 +57,23 @@ class NodePath2DVisualsManager:
     ===================================
 
     Due to the change in UV range in the texture (because we only use a portion
-    of the texture area), or at least that seems to be the cause, unwanted
-    "seams" appear at the edges of the visual in some cases.
+    of the texture area), unwanted "seams" appear at the edges of the visual in
+    some cases. Or, at least, that's what seems to be the cause.
 
     The current measure of using...
 
-    texture.setMinfilter(Texture.FT_nearest)
-    texture.setMagfilter(Texture.FT_nearest)
+        texture.setMinfilter(Texture.FT_nearest)
+        texture.setMagfilter(Texture.FT_nearest)
 
-    ...solves the problem.
+    ...plus slightly offsetting the value of the third argument by multiplying
+    it by .999 (the original solution only used "1-self.fV", without the
+    multiplication)
+
+    ...seems to solve the problem for most instances of this class used until
+    now (at the moment of writing, only the progressbar-like background of
+    int float entry widgets actually has a slight darker border showing at
+    their bottom and left sides, barely perceptible, which is something to
+    investigate in the future).
 
     However, other measures were attempted before and although they did not
     solve all instances where visuals had unwanted seams, they did succeed in
@@ -73,10 +81,16 @@ class NodePath2DVisualsManager:
     here in case new related problems arise or simply because they may still
     be useful in other specific similar cases.
 
+    I'll present such measures in the following paragraphs, but before that
+    I'd like to note that once I understand all of this problem better, in
+    case there isn't a single solution, I intend to allow the specific
+    solution (or combination of solutions) used to be requested via
+    a dedicated parameter in the __init__ method.
+
     One of such measures was setting the texture wrap mode like this:
 
-    texture.setWrapU(Texture.WM_clamp)
-    texture.setWrapV(Texture.WM_clamp)
+        texture.setWrapU(Texture.WM_clamp)
+        texture.setWrapV(Texture.WM_clamp)
 
     Another one (which was actually used in conjunction with the previous one),
     was to slightly shift the texture offset on the nodepath itself, which was
@@ -84,21 +98,21 @@ class NodePath2DVisualsManager:
     _set_np() method, it was like this (the accompanying comment used then was
     also included here for further context):
 
-    np.setTexOffset(
+        np.setTexOffset(
 
-        TextureStage.getDefault(),
+            TextureStage.getDefault(),
 
-        # in the original solution, this value was 0 rather than
-        # minus-half-a-pixel but, in addition to setting the WM_clamp
-        # wrap mode for the texture after creating it, this measure
-        # helps preventing what seems to be a texture wrapping problem
-        # or UV setting problem (most likely on our end);
-        -self.half_a_pixel_for_U,
+            # in the original solution, this value was 0 rather than
+            # minus-half-a-pixel but, in addition to setting the WM_clamp
+            # wrap mode for the texture after creating it, this measure
+            # helps preventing what seems to be a texture wrapping problem
+            # or UV setting problem (most likely on our end);
+            -self.half_a_pixel_for_U,
 
 
-        1-self.fV,
+            1-self.fV,
 
-    )
+        )
 
     This "half-a-pixel" was calculated like this in a previous step:
 
@@ -115,6 +129,26 @@ class NodePath2DVisualsManager:
 
     def __init__(self, path_str_or_pnm_image, keep_images=False):
         """Perform setups to promote reuse of visuals from given image.
+
+        Parameters
+        ==========
+
+        path_str_or_pnm_image (string or panda3d.core.PNMImage)
+
+            string representing path pointing to image file or PNMImage
+            instance providing the visuals to be used as a texture
+            in nodes generated from this instance. 
+
+        keep_images (bool)
+
+            whether to store the original images (the visuals received
+            via this method and the scaled version with power-of-2
+            dimensions created from it) that are used to create/set the
+            texture (the texture is kept regardless, as it is reused
+            whenever a new node is generated); if set to True, the images
+            are kept and it means you can later update the original one
+            and have the scaled version and the texture updated automatically
+            for you using the update_texture_visuals() method.
         """
 
         self.path_str_or_pnm_image = path_str_or_pnm_image
@@ -254,7 +288,7 @@ class NodePath2DVisualsManager:
         """Perform setups so visual are shown properly in np."""
 
         np.setTexture(self.texture)
-        np.setTexOffset(TextureStage.getDefault(), 0, 1-self.fV)
+        np.setTexOffset(TextureStage.getDefault(), 0, (1-self.fV)*.999)
 
         if self.has_alpha:
             np.setTransparency(TransparencyAttrib.MAlpha)

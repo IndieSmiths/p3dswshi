@@ -4,9 +4,9 @@ from pathlib import Path
 
 
 
-_this_folder = Path(__file__).parent
+SOURCE_DIR = Path(__file__).parent
 
-DATA_DIR = _this_folder / 'data'
+DATA_DIR = SOURCE_DIR / 'data'
 
 PROJECT_SAMPLES_DIR = DATA_DIR / 'project_samples'
 FONTS_DIR = DATA_DIR / 'fonts'

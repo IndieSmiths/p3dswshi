@@ -71,6 +71,7 @@ class Toolbar:
             ("Open", open_new_project),
             ("Save", save_current_project),
             ("Save as...", save_current_project_and_changes_as_new_one),
+            ("Reload", reload_current_project),
 
         ):
 
@@ -243,6 +244,9 @@ def save_current_project_and_changes_as_new_one():
         on_confirm=REFS.states.shader_controls.save_as,
         on_cancel=lambda: setattr(REFS, 'next_state', next_state),
     )
+
+def reload_current_project():
+    REFS.states.shader_controls.reload()
 
 ###
 
