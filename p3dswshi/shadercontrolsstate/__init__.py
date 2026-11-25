@@ -7,8 +7,8 @@ from functools import partialmethod
 from pathlib import Path
 
 
-### third-party import
-from panda3d.core import Shader
+### third-party imports
+from panda3d.core import Shader, LVecBase2d
 
 
 ### local imports
@@ -38,6 +38,8 @@ class ShaderControlsState:
 
     def __init__(self):
 
+        self.total_delta = LVecBase2d(0, 0)
+
         self.build_interface()
 
         ###
@@ -58,20 +60,29 @@ class ShaderControlsState:
 
         transform_scale = FONT_SCALE
 
-        self.key_name_to_deltas = {
+        self.key_name_pairs_to_deltas = {
 
-            key_name: (
+            key_name_pair: (
 
-                ## deltas (amount to increment/decrement)
+                LVecBase2d(
 
-                delta_x * transform_scale,
-                delta_z * transform_scale,
+                    ## deltas (amount to increment/decrement)
+
+                    delta_x * transform_scale,
+                    delta_z * transform_scale,
+
+                )
 
             )
 
-            for key_name, (delta_x, delta_z) in zip(
+            for key_name_pair, (delta_x, delta_z) in zip(
 
-                'wasd',
+                (
+                    ('w', 'arrow_up'),
+                    ('a', 'arrow_left'),
+                    ('s', 'arrow_down'),
+                    ('d', 'arrow_right'),
+                ),
 
                 (
                     (0, -1),
@@ -285,29 +296,23 @@ class ShaderControlsState:
         if REFS.next_state:
             return
 
-        ### move text if the wasd keys are pressed
+        ### move text if the wasd or arrow keys are pressed
 
-        w, a, s, d = (
+        total_delta = self.total_delta
+        total_delta.set(0, 0)
 
-            is_key_pressed(key_name)
+        for (key_name_a, key_name_b), delta in (
+            self.key_name_pairs_to_deltas.items()
+        ):
 
-            for key_name in 'wasd'
+            if is_key_pressed(key_name_a) or is_key_pressed(key_name_b):
+                total_delta += delta
 
-        )
 
-        key2deltas = self.key_name_to_deltas
+        x, z = total_delta.getX(), total_delta.getY()
 
-        if w and not s:
-            move_leaf_nodes(self.swshi.np, *key2deltas['w'])
-
-        elif s and not w:
-            move_leaf_nodes(self.swshi.np, *key2deltas['s'])
-
-        if a and not d:
-            move_leaf_nodes(self.swshi.np, *key2deltas['a'])
-
-        elif d and not a:
-            move_leaf_nodes(self.swshi.np, *key2deltas['d'])
+        if x or z:
+            move_leaf_nodes(self.swshi.np, x, z)
 
     def check_file_browser(self):
 
