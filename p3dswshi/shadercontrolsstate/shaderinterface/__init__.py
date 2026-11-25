@@ -85,6 +85,9 @@ class StandinWidgetsShaderInterface:
             offset_pos_by=(0, -10),
         )
 
+    ### alias __init__ as a set_up method
+    set_up = __init__
+
     def get_shader_text(self):
         """Gather and return shader text from each multiline_managers."""
 

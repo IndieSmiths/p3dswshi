@@ -23,24 +23,34 @@ class VizManager:
     plus your own custom methods as you see fit.
 
 
-    __init__() method
-    =================
+    set_up() and tear_down() methods
+    ================================
 
-    The __init__() method, of course, where you create/load visuals with
-    which to visualize your shader and perform other needed setups;
+    The set_up() method, of course, where you create/load visuals with
+    which to visualize your shader and perform other needed setups.
+
+    The tear_down() is its counterpart, which is responsible for cleanup.
+
+    set_up() is executed once after instantiating this viz manager class
+    and after that it is only executed again when reloading the vizualization,
+    but only after calling its tear_down() counterpart.
 
 
     set_shader()
     ============
 
-    A set_shader() method, where the shader is created and set on the
+    A set_shader() method, where the shader is received and set on the
     visual (nodepath) you loaded/created in order to visualize the shader.
 
+    It is called when this viz manager is instantiated, after the set_up()
+    method, but also called again every time the shader is edited via
+    widgets in the app.
 
-    enter() and exit() methods
-    ==========================
 
-    enter() and exit() methods to execute setups when entering/exitting
+    on_enter() and on_exit() methods
+    ================================
+
+    on_enter() and on_exit() methods to execute setups when entering/exitting
     the state where the user can control the visualization.
 
     These are used for you to enable/disable controls to help you better
@@ -48,16 +58,32 @@ class VizManager:
     geometry, model, etc).
 
     Enabling/disabling the default mouse-camera routine should be enough for
-    many cases (base.enableMouse/base.disableMouse).
+    many cases (base.enableMouse/base.disableMouse). To enable mouse-camera
+    routine, though, beware the needed additional steps, mentioned in the
+    manual:
+
+        https://docs.panda3d.org/1.10/python/programming/hardware-support
+        /mouse-support#re-enabling-mouse-control
+
+        "If you need to re-enable the mouse control of the camera, you have
+        to adjust mouseInterfaceNode to the current camera transformation:"
+
+        code:
+
+            mat = Mat4(camera.getMat())
+            mat.invertInPlace()
+            base.mouseInterfaceNode.setMat(mat)
+            base.enableMouse()
 
     For shaders that are displayed on a single plane you might even leave
-    those methods empty, since there should be no need for any extra controls
-    to visualize your shader.
+    the on_enter()/on_exit() methods empty, since there should be no need
+    for any extra controls to visualize your shader (that is, you don't
+    need to rotate the view).
 
     It all depends on each case.
     """
 
-    def __init__(self):
+    def set_up(self):
         """Load/create geometry/model for the visualization.
 
         Also perform other setups if needed.
@@ -65,6 +91,10 @@ class VizManager:
         We don't set the shader itself on the nodepath here, though.
         The reason for that is that this is done in the set_shader()
         method of this class.
+
+        This method is executed once after instantiation of the class, but it
+        will also be executed again when reloading the visualization (in which
+        case the tear_down() method will be executed before it)
         """
 
         ### here I create the geometry needed for visualizing the shader
@@ -76,8 +106,8 @@ class VizManager:
         _cm = CardMaker('plane')
         _cm.setFrameFullscreenQuad()
 
-        plane = self.plane = base.render2d.attachNewNode(_cm.generate())
-        plane.setX(1)
+        plane_np = self.plane_np = base.render2d.attachNewNode(_cm.generate())
+        plane_np.setX(1)
 
         self.reset_resolution_uniform()
 
@@ -92,24 +122,34 @@ class VizManager:
         Called when this is instantiated, then again every time the shader
         is changed via widgets.
         """
-        self.plane.set_shader(shader)
+        self.plane_np.set_shader(shader)
 
     ### since the visualization is a single plane, there's no need for extra
     ### controls or setups for the visualization when entering/leaving
-    ### visualization navigation mode, so we leave the methods empty
+    ### visualization navigation mode, so we leave the methods empty, but you
+    ### could use them to set up stuff to be available when within the
+    ### visualization context
 
-    def enter(self):
+    def on_enter(self):
         pass
 
-    def exit(self):
+    def on_exit(self):
         pass
 
+    ### cleanup method to undo what you did within set_up()
+
+    def tear_down(self):
+
+        base.ignore("aspectRatioChanged", self.reset_resolution_uniform)
+
+        self.plane_np.removeNode()
+        del self.plane_np
 
     ### you can add other methods as needed
 
     def reset_resolution_uniform(self):
 
-        self.plane.set_shader_input(
+        self.plane_np.set_shader_input(
 
             'resolution',
 

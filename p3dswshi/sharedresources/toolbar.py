@@ -31,7 +31,6 @@ from ..pixel2dnputils.posmgmt import (
 
 
 
-
 class Toolbar:
 
     def __init__(self):

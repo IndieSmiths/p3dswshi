@@ -6,6 +6,8 @@ from functools import partialmethod
 
 from pathlib import Path
 
+from runpy import run_path
+
 
 ### third-party imports
 from panda3d.core import Shader, LVecBase2d
@@ -38,23 +40,10 @@ class ShaderControlsState:
 
     def __init__(self):
 
+        self.swshi_map = {}
         self.total_delta = LVecBase2d(0, 0)
 
-        self.build_interface()
-
-        ###
-
-        ppath = REFS.project_path
-
-        project_name = ppath.name
-
-        path_str = (
-            str(ppath.absolute()).replace(str(Path.home()), '~')
-            if Path.home() in [item.absolute() for item in ppath.parents]
-            else str(ppath)
-        )
-
-        set_window_title(f"{project_name} ({path_str}) - p3dswshi")
+        self.perform_project_loading_setups()
 
         ###
 
@@ -95,10 +84,6 @@ class ShaderControlsState:
 
         }
 
-
-        ###
-        self.update_shader_visualization()
-
         ### 
         self.event_handler_map = {
 
@@ -112,37 +97,84 @@ class ShaderControlsState:
 
         }
 
+    def perform_project_loading_setups(self):
+
+        self.build_interface()
+
+        ###
+
+        ppath = REFS.project_path
+
+        project_name = ppath.name
+
+        path_str = (
+            str(ppath.absolute()).replace(str(Path.home()), '~')
+            if Path.home() in [item.absolute() for item in ppath.parents]
+            else str(ppath)
+        )
+
+        set_window_title(f"{project_name} ({path_str}) - p3dswshi")
+
+        ###
+        self.update_shader_visualization()
+
     def build_interface(self):
 
-        swshi_map = self.swshi_map = {
+        ### instantiate and set up viz manager
+
+        try:
+
+            viz_manager = (
+                run_path(REFS.project_path / 'vizmanager.py')['VizManager']()
+            )
+
+            viz_manager.set_up()
+
+        except Exception as err:
+
+            def func(_):
+                REFS.next_state = self
+
+            message_prefix = "Error when instantiating/setting up viz manager"
+
+            error_message = str(err)
+
+            REFS.states.dialog_manager.request(
+
+                value_receiver_func = func,
+
+                message=f"{message_prefix}: {error_message}.",
+                dismissable=True,
+
+            )
+
+            return
+
+        ### instantiate shader interfaces, populating the corresponding map
+
+        _temp_swshi_map = {
 
             key_name: (
 
                 StandinWidgetsShaderInterface(
 
                     parent=gui_anchor_np,
-                    shader_text=(
-
-                        (
-                            path
-                        ).read_text(encoding='utf-8')
-
-                    ),
+                    shader_text=path.read_text(encoding='utf-8'),
 
                 )
 
             )
 
             for key_name, path in (
-                ('vert', self.get_vertex_shader_path()),
-                ('frag', self.get_fragment_shader_path())
+                ('vert', self.get_vertex_shader_path(REFS.project_path)),
+                ('frag', self.get_fragment_shader_path(REFS.project_path))
             )
 
         }
 
         ###
 
-        for swshi in swshi_map.values():
+        for swshi in _temp_swshi_map.values():
 
             swshi.pm.left = contextbar.pm.left
             swshi.pm.top = contextbar.pm.bottom - FONT_SCALE
@@ -150,14 +182,35 @@ class ShaderControlsState:
             swshi.np.set_bin('fixed', int(Layers2D.SWSHI))
             swshi.np.hide()
 
-        ###
-        self.swshi = swshi_map[REFS.shader_controls_key]
+        ### clean up previous viz manager if there is one
 
-    def get_shader_path(self, extension):
+        if hasattr(REFS, 'viz_manager'):
+
+            REFS.viz_manager.tear_down()
+            del REFS.viz_manager
+
+        ### reference viz manager
+        REFS.viz_manager = viz_manager
+
+        ### clean up swshi map
+
+        for swshi in self.swshi_map.values():
+
+            # XXX implement tear_down() method to perform all the cleanup needed
+            #swshi.tear_down()
+            swshi.np.detachNode()
+
+        self.swshi_map.clear()
+        self.swshi_map.update(_temp_swshi_map)
+
+        ###
+        self.swshi = self.swshi_map[REFS.shader_controls_key]
+
+    def get_shader_path(self, extension, project_path):
 
         double_extension = [extension, '.glsl']
 
-        for path in REFS.project_path.iterdir():
+        for path in project_path.iterdir():
 
             if path.suffix.lower() == extension:
                 return path
@@ -313,6 +366,73 @@ class ShaderControlsState:
 
         if x or z:
             move_leaf_nodes(self.swshi.np, x, z)
+
+    def load_project(self, path_selection):
+
+        if len(path_selection) != 1:
+            
+            def func(_):
+                REFS.next_state = self
+
+            REFS.states.dialog_manager.request(
+
+                value_receiver_func = func,
+
+                message="You must select only a single project folder.",
+                dismissable=True,
+
+            )
+
+            return
+
+        path = path_selection[0]
+
+        if not path.is_dir():
+            
+            def func(_):
+                REFS.next_state = self
+
+            REFS.states.dialog_manager.request(
+
+                value_receiver_func = func,
+
+                message="Selected path must be folder.",
+                dismissable=True,
+
+            )
+
+            return
+
+        for method in (
+            self.get_vertex_shader_path,
+            self.get_fragment_shader_path,
+        ):
+
+            try:
+                method(path)
+
+            except FileNotFoundError as err:
+
+                def func(_):
+                    REFS.next_state = self
+
+                error_message = str(err)
+
+                REFS.states.dialog_manager.request(
+
+                    value_receiver_func = func,
+
+                    message=f"File not found: {error_message}.",
+                    dismissable=True,
+
+                )
+
+                return
+
+        ###
+
+        REFS.project_path = path
+        self.perform_project_loading_setups()
 
     def check_file_browser(self):
 

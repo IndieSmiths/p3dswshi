@@ -1,9 +1,5 @@
 """Facility with 3D level editor."""
 
-### standard library import
-from runpy import run_path
-
-
 ### local imports
 
 from .p3dsetup import base
@@ -28,12 +24,6 @@ def run():
     contextbar.pm.topleft = (
         toolbar.pm.left,
         toolbar.pm.bottom - 10,
-    )
-
-    ### instantiate and reference the viz manager
-
-    REFS.viz_manager = (
-        run_path(REFS.project_path / 'vizmanager.py')['VizManager']()
     )
 
     ### instantiate and store states
