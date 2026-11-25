@@ -136,7 +136,7 @@ class FileBrowser:
 
             OnscreenText(
                 parent=np,
-                text="Location: " + str(self.current_dir.absolute()),
+                text=str(self.current_dir.absolute()),
                 font=MONO_SANS_FONT,
                 scale=FONT_SCALE,
                 pos=(0, -0), # bottomleft
@@ -400,7 +400,7 @@ class FileBrowser:
         self.event_handler_map = {
             'mouse1': self.on_mouse_click,
             'mouse1-up': self.on_mouse_release,
-            'enter': self.confirm,
+            'enter': self.enter_selected_folder,
             'escape': self.cancel,
             'arrow_up': self.go_up,
             'arrow_down': self.go_down,
@@ -437,6 +437,8 @@ class FileBrowser:
             )
 
         )
+
+        self.current_dir_osct.setText(str(self.current_dir.absolute()))
 
         self.selector_index = None
 
@@ -704,9 +706,6 @@ class FileBrowser:
                         ):
 
                             self.current_dir = Path(slot_osct.getTag('path'))
-                            self.current_dir_osct.setText(
-                                str(self.current_dir.absolute())
-                            )
                             self.perform_dir_contents_setups()
 
                             slot_np.setTag('last_released_time', '0')
@@ -989,3 +988,14 @@ class FileBrowser:
                 self._perform_selecting_setups()
 
                 break
+
+    def enter_selected_folder(self):
+
+        if len(self.selected_contents) == 1:
+
+            path = tuple(self.selected_contents)[0]
+
+            if path.is_dir():
+
+                self.current_dir = path
+                self.perform_dir_contents_setups()

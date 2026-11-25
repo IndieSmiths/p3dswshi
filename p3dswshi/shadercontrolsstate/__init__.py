@@ -434,6 +434,8 @@ class ShaderControlsState:
         REFS.project_path = path
         self.perform_project_loading_setups()
 
+        REFS.next_state = self
+
     def check_file_browser(self):
 
         REFS.states.file_browser.request(

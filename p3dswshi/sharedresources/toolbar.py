@@ -221,7 +221,7 @@ class Toolbar:
 
 ###
 
-def open_new_project(self):
+def open_new_project():
 
     next_state = REFS.state
 
@@ -231,10 +231,10 @@ def open_new_project(self):
         on_cancel=lambda: setattr(REFS, 'next_state', next_state),
     )
 
-def save_current_project(self):
+def save_current_project():
     REFS.states.shader_controls.save()
 
-def save_current_project_and_changes_as_new_one(self):
+def save_current_project_and_changes_as_new_one():
 
     next_state = REFS.state
 

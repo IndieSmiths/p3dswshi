@@ -1,4 +1,4 @@
-
+"""Facility with vizualization manager class."""
 
 ### third-party imports
 
@@ -8,6 +8,29 @@ from direct.showbase.ShowBaseGlobal import base
 
 from panda3d.core import CardMaker
 
+
+
+### as can be seen in the imports above, for this visualization solution,
+### in addition to the showbase instance, all I needed was the card maker
+### class, but feel free to import whatever you need
+
+### if your visualization requires that you reference additional files in the
+### project folder, you can reference them using the stardard library class
+### pathlib.Path (plus panda3d.core.Filename, if required). For instance, if
+### there was a .gltf model in this folder, this is how I'd reference it:
+###
+###     from pathlib import Path
+###     from panda3d.core import Filename
+###
+###     THIS_FOLDER = Path(__file__).parent
+###     path_to_my_model = Filename(THIS_FOLDER / 'model.gltf')
+###
+### Of course, you can use any folder structure you'd like, perhaps saving
+### the model and other assets on their own dedicated folder.
+###
+### This is just to show you how to reference the project folder (the location
+### of this module we call THIS_FOLDER) in a platform-independent way, so you
+### can then reference other assets as needed.
 
 
 ### class definition
@@ -114,7 +137,7 @@ class VizManager:
         ### adding event listeners is okay; just make sure the actions performed
         ### don't conflict with actions performed on the app in response to the
         ### same events (just experiment)
-        base.accept("aspectRatioChanged", self.reset_resolution_uniform)
+        base.accept('aspectRatioChanged', self.reset_resolution_uniform)
 
     def set_shader(self, shader):
         """(Re)set shader.
@@ -140,7 +163,7 @@ class VizManager:
 
     def tear_down(self):
 
-        base.ignore("aspectRatioChanged", self.reset_resolution_uniform)
+        base.ignore('aspectRatioChanged')
 
         self.plane_np.removeNode()
         del self.plane_np
