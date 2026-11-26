@@ -57,7 +57,7 @@ class DialogManager:
 
         np = self.np = gui_anchor_np.attachNewNode("general purpose dialog")
 
-        np.set_bin('fixed', int(Layers2D.DIALOGS))
+        np.set_bin('fixed', Layers2D.DIALOGS)
         np.detachNode()
 
         ###

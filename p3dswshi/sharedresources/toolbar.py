@@ -38,7 +38,7 @@ class Toolbar:
         np = self.np = gui_anchor_np.attachNewNode("toolbar")
         pm = self.pm = NodePath2DPosManager(np)
 
-        np.set_bin('fixed', int(Layers2D.FOREGROUND_VISUALS))
+        np.set_bin('fixed', Layers2D.FOREGROUND_VISUALS)
 
         label_osct = (
 

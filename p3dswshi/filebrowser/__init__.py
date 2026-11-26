@@ -80,7 +80,7 @@ class FileBrowser:
         np = self.np = gui_anchor_np.attachNewNode("file browser anchor")
         pm = self.pm = NodePath2DPosManager(self.np)
 
-        np.set_bin('fixed', int(Layers2D.TEMPORARY_PANELS))
+        np.set_bin('fixed', Layers2D.TEMPORARY_PANELS)
 
         np.detachNode()
 

@@ -6,12 +6,26 @@ import builtins
 
 from enum import IntEnum
 
+from itertools import count
+
+from functools import partial
+
 
 ### third-party imports
 
 from direct.showbase.ShowBase import ShowBase
 
-from panda3d.core import loadPrcFile, WindowProperties, Filename
+from direct.gui.OnscreenText import OnscreenText
+
+from direct.interval.LerpInterval import LerpPosInterval
+from direct.interval.IntervalGlobal import Sequence, Wait
+
+from panda3d.core import (
+    loadPrcFile,
+    WindowProperties,
+    Filename,
+    TextNode,
+)
 
 
 ### local imports
@@ -19,6 +33,8 @@ from panda3d.core import loadPrcFile, WindowProperties, Filename
 from ..config import CONFIG_PRC_FILEPATH, FONTS_DIR
 
 from ..ourstdlibs.pyl import load_pyl
+
+from ..pixel2dnputils.posmgmt import NodePath2DPosManager
 
 from .basesetup import _setup_base_and_get_window_size
 
@@ -164,12 +180,20 @@ Layers2D = (
 
         'Layers2D',
 
-        (
-            ('SWSHI', 1), # shader controls (text and widgets)
-            ('FOREGROUND_VISUALS', 2), # elements like the contextbar
-            ('TEMPORARY_PANELS', 3), # elements like the file browser
-            ('DIALOGS', 4),
-            ('TYPED_TEXT', 5),
+        zip(
+
+            (
+
+                'SWSHI', # shader controls (text and widgets)
+                'FOREGROUND_VISUALS', # elements like the contextbar
+                'TEMPORARY_PANELS', # elements like the file browser
+                'DIALOGS',
+                'TYPED_TEXT',
+                'STATUS_OSCT',
+            ),
+
+            count(start=1),
+
         )
 
     )
@@ -213,6 +237,9 @@ def set_window_title(new_title):
     new_win_props.setTitle(new_title)
     base.win.requestProperties(new_win_props)
 
+def are_there_unsaved_changes():
+    return get_window_title().startswith('*')
+
 def indicate_unsaved_changes():
 
     title = get_window_title()
@@ -226,4 +253,75 @@ def indicate_saved_changes():
 
     if title.startswith('*'):
         set_window_title(title[1:])
+
+
+## onscreentext used as a slide-in notification widget
+
+_notif_osct = (
+
+    OnscreenText(
+        parent=gui_anchor_np,
+        text="Status",
+        font=MONO_SANS_FONT,
+        scale=FONT_SCALE,
+        pos=(0, 0), # bottomleft
+        fg=(.9, .9, .9, 1.),
+        bg=(.1, .1, .1, .85),
+        align=TextNode.ALeft,
+        mayChange=True,
+    )
+
+)
+
+_notif_osct.set_bin('fixed', Layers2D.STATUS_OSCT)
+
+_notif_osct_pm = NodePath2DPosManager(_notif_osct)
+_notif_osct_pm = NodePath2DPosManager(_notif_osct)
+
+# bottomright pos when notification is on screen
+_bottomright_on_screen = (base.win.getXSize() - 20, -base.win.getYSize() + 100)
+
+# bottomleft pos when notification is out of screen
+
+_bottomleft_out_of_screen = (base.win.getXSize() + 20, -base.win.getYSize() + 100)
+
+def show_slide_in_notification(message):
+
+    _notif_osct.setText(f"Status: {message}")
+
+    _notif_osct_pm.bottomleft = _bottomleft_out_of_screen
+    start_pos = _notif_osct.get_pos()
+
+    _notif_osct_pm.bottomright = _bottomright_on_screen
+    middle_pos = _notif_osct.get_pos()
+
+    end_pos = start_pos
+
+    seq = (
+
+        Sequence(
+
+            LerpPosInterval(
+                _notif_osct,
+                .6, # seconds,
+                middle_pos,
+                startPos=start_pos,
+                blendType='easeInOut',
+            ),
+
+            Wait(4),
+
+            LerpPosInterval(
+                _notif_osct,
+                .6, # seconds,
+                end_pos,
+                startPos=middle_pos,
+                blendType='easeInOut',
+            ),
+
+        )
+
+    )
+
+    seq.start()
 

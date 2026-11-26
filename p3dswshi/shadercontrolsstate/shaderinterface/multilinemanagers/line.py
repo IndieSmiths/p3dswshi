@@ -526,6 +526,11 @@ class MultilineComment:
             return
 
 
+        ### XXX rename "node/nodes" variables to "nodepath/nodepaths"
+        ### or "np/nps", since it is important to make clear distinction
+        ### between what is a node and what is a nodepath (a handle to
+        ### a node
+
         nodes = [*yield_leaf_nodes(self.swshi.np)]
 
         start_pos_map = {

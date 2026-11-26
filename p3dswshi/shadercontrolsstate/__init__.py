@@ -19,6 +19,8 @@ from ..config import REFS, SOURCE_DIR
 
 from ..p3dsetup import (
     base,
+    show_slide_in_notification,
+    are_there_unsaved_changes,
     set_window_title,
     gui_anchor_np,
     is_key_pressed,
@@ -114,6 +116,9 @@ class ShaderControlsState:
         set_window_title(f"{project_name} ({path_str}) - p3dswshi")
 
         ###
+        show_slide_in_notification(f"Loaded {project_name!r} project")
+
+        ###
         self.update_shader_visualization()
 
     def build_interface(self):
@@ -177,7 +182,7 @@ class ShaderControlsState:
             swshi.pm.left = contextbar.pm.left
             swshi.pm.top = contextbar.pm.bottom - FONT_SCALE
 
-            swshi.np.set_bin('fixed', int(Layers2D.SWSHI))
+            swshi.np.set_bin('fixed', Layers2D.SWSHI)
             swshi.np.hide()
 
         ### clean up previous viz manager if there is one
@@ -435,6 +440,17 @@ class ShaderControlsState:
         REFS.next_state = self
 
     def save(self):
+
+        ### if there are no unsaved changes, there's no point in proceeding,
+        ### so we just notify it return
+
+        if not are_there_unsaved_changes():
+
+            show_slide_in_notification(
+                "Didn't need to save since there are no unsaved changes."
+            )
+
+            return
 
         ### if project is within the source we assume it is a project sample,
         ### so we don't allow it to be changed (saved)

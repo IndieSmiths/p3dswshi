@@ -178,7 +178,7 @@ class TypingState:
             self.np = gui_anchor_np.attachNewNode('typing branch')
             self.pm = NodePath2DPosManager(self.np)
 
-            self.np.set_bin('fixed', int(Layers2D.TYPED_TEXT))
+            self.np.set_bin('fixed', Layers2D.TYPED_TEXT)
 
             self.cursor_np = self.np.attachNewNode(_tcc_node)
             self.cursor_pm = NodePath2DPosManager(self.cursor_np)

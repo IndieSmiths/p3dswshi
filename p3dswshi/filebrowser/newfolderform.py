@@ -40,7 +40,7 @@ class NewFolderForm:
     def __init__(self):
 
         np = self.np = gui_anchor_np.attachNewNode('new folder form')
-        np.set_bin('fixed', int(Layers2D.TEMPORARY_PANELS))
+        np.set_bin('fixed', Layers2D.TEMPORARY_PANELS)
 
         np.detachNode()
 
