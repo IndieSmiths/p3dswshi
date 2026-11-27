@@ -124,6 +124,8 @@ class DialogManager:
         wordwrapped_text = fill(message, WORDWRAP_CHAR_QUANTITY)
         self.message_osct.setText(wordwrapped_text)
 
+        self.dismissable = dismissable
+
         if dismissable:
             self.event_handler_map['escape'] = self.dismiss
 
@@ -300,6 +302,10 @@ class DialogManager:
         x, y = mouse_pos
 
         if not self.bg_pm.collidepoint(x, y):
+
+            if self.dismissable:
+                self.dismiss()
+
             return
 
         for np, pm, _, button_value in self.button_data_tuples:
