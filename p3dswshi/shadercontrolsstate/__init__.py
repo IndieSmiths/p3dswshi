@@ -19,7 +19,6 @@ from ..config import REFS, SOURCE_DIR
 
 from ..p3dsetup import (
     base,
-    show_slide_in_notification,
     are_there_unsaved_changes,
     set_window_title,
     gui_anchor_np,
@@ -29,9 +28,12 @@ from ..p3dsetup import (
     FONT_SCALE,
 )
 
+
 from ..pixel2dnputils.posmgmt import move_leaf_nodes
 
 from ..sharedresources import toolbar, contextbar
+
+from ..slideinnotifsystem import show_slide_in_notification
 
 from .shaderinterface import StandinWidgetsShaderInterface
 
