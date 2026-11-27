@@ -20,6 +20,7 @@ from ..config import REFS, SOURCE_DIR
 from ..p3dsetup import (
     base,
     are_there_unsaved_changes,
+    indicate_saved_changes,
     set_window_title,
     gui_anchor_np,
     is_key_pressed,
@@ -157,9 +158,17 @@ class ShaderControlsState:
 
         ### instantiate shader interfaces, populating the corresponding map
 
-        _temp_swshi_map = {
+        _temp_swshi_map = {}
 
-            key_name: (
+        for key_name, path in (
+            ('vert', self.get_vertex_shader_path(REFS.project_path)),
+            ('frag', self.get_fragment_shader_path(REFS.project_path))
+        ):
+
+
+            setattr(REFS, f'{key_name}_shader_path', path)
+
+            _temp_swshi_map[key_name] = (
 
                 StandinWidgetsShaderInterface(
 
@@ -169,13 +178,6 @@ class ShaderControlsState:
                 )
 
             )
-
-            for key_name, path in (
-                ('vert', self.get_vertex_shader_path(REFS.project_path)),
-                ('frag', self.get_fragment_shader_path(REFS.project_path))
-            )
-
-        }
 
         ###
 
@@ -480,3 +482,26 @@ class ShaderControlsState:
             )
 
             return
+
+        ### otherwise, save contents on shader files
+
+        for key_name in ('vert', 'frag'):
+
+            (
+
+                getattr(
+
+                    REFS,
+                    f'{key_name}_shader_path',
+
+                ).write_text(
+
+                    self.swshi_map[key_name].get_shader_text(),
+                    encoding='utf-8',
+
+                )
+
+            )
+
+        ### indicate the presence of unsaved changes
+        indicate_saved_changes()
