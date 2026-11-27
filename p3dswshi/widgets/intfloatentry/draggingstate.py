@@ -72,6 +72,8 @@ class IntFloatEntryDraggingState:
 
         hide_cursor()
 
+        self.int_float_entry.drag_mode_osct.show()
+
         self.pointer_moving_supported = (
             base.win.movePointer(0, *_get_screen_center())
         )
@@ -119,6 +121,12 @@ class IntFloatEntryDraggingState:
 
         )
 
+        self.int_float_entry.drag_mode_osct.setText(
+            "Holding shift for greater precision"
+            if shift_pressed
+            else "Hold shift for greater precision"
+        )
+
         ### assign the current value displayed as the
         ### base value which will be the target of the
         ### incrementation/decrementation performed
@@ -136,6 +144,7 @@ class IntFloatEntryDraggingState:
             base.win.movePointer(0, *self.initial_mouse_pos)
 
         show_cursor()
+        self.int_float_entry.drag_mode_osct.hide()
 
         for event_name in self.event_handler_map:
             base.ignore(event_name)

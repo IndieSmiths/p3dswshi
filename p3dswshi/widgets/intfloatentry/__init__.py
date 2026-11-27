@@ -648,6 +648,32 @@ class IntFloatEntry:
 
         ###
 
+        drag_mode_osct = self.drag_mode_osct = (
+
+            OnscreenText(
+                parent=np,
+                text='dragging',
+                font=MONO_SANS_FONT,
+                scale=FONT_SCALE,
+                pos=(0, -0), # bottomleft
+                fg=(*SYNTAX_COLORS_MANAGER.fg_color, 1.),
+                align=TextNode.ALeft,
+                mayChange=True,
+            )
+
+        )
+
+        drag_mode_osct.hide()
+
+        drag_mode_osct_pm = NodePath2DPosManager(drag_mode_osct)
+
+        drag_mode_osct_pm.topleft = (
+            bg_pm.left,
+            bg_pm.bottom - 10,
+        )
+
+        pms.append(drag_mode_osct_pm)
+
         ###
         self.pm = NodePath2DPosManager(self.np)
 
