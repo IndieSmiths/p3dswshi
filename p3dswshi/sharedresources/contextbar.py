@@ -69,9 +69,9 @@ class ContextBar:
         )
 
         button_key_names = self.button_key_names = (
-            'vert_shader_controls',
-            'frag_shader_controls',
-            'visualization_controls',
+            'vert_shader_context',
+            'frag_shader_context',
+            'visualization_context',
         )
 
         pos_managers = self.pos_managers = []
@@ -165,8 +165,21 @@ class ContextBar:
                 child.children[2].hide()
 
     highlight_viz_button = (
-        partialmethod(highlight_button, 'visualization_controls')
+        partialmethod(highlight_button, 'visualization_context')
     )
+
+    def get_current_context_name(self):
+
+        for child_index, child in enumerate(self.buttons_anchor_np.children):
+
+            if (
+                child.children[0].isHidden()
+                and child.children[1].isHidden()
+                and not child.children[2].isHidden()
+            ):
+                break
+
+        return self.button_key_names[child_index]
 
     def press_button(self, button_key_name):
 

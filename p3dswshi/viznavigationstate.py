@@ -34,9 +34,9 @@ class VisualizationNavigationState:
         REFS.next_state = sc
 
         contextbar.highlight_button(
-            'frag_shader_controls'
+            'frag_shader_context'
             if REFS.shader_controls_key == 'frag'
-            else 'vert_shader_controls'
+            else 'vert_shader_context'
         )
 
     def enter(self):
@@ -86,12 +86,12 @@ class VisualizationNavigationState:
             ## set the shader controls as the next state if the mouse pos
             ## collides with one of the corresponding buttons
 
-            if button_name == 'frag_shader_controls':
+            if button_name == 'frag_shader_context':
 
                 REFS.shader_controls_key = 'frag'
                 REFS.next_state = REFS.states.shader_controls
 
-            elif button_name == 'vert_shader_controls':
+            elif button_name == 'vert_shader_context':
 
                 REFS.shader_controls_key = 'vert'
                 REFS.next_state = REFS.states.shader_controls

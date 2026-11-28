@@ -128,15 +128,13 @@ class ShaderControlsState:
 
     def build_interface(self):
 
-        ### instantiate and set up viz manager
+        ### instantiate viz manager
 
         try:
 
             viz_manager = (
                 run_path(REFS.project_path / 'vizmanager.py')['VizManager']()
             )
-
-            viz_manager.set_up()
 
         except Exception as err:
 
@@ -198,8 +196,10 @@ class ShaderControlsState:
             REFS.viz_manager.tear_down()
             del REFS.viz_manager
 
-        ### reference viz manager
+        ### reference viz manager and perform its setups
+
         REFS.viz_manager = viz_manager
+        viz_manager.set_up()
 
         ### clean up swshi map
 
@@ -302,14 +302,14 @@ class ShaderControlsState:
             ## set the visualization navigation as the next state
             ## if the mouse pos collides with the respective button
 
-            if button_name == 'visualization_controls':
+            if button_name == 'visualization_context':
                 REFS.next_state = REFS.states.viz_navigation
 
             ## otherwise switch to one of the existing shader interfaces
             ## (vertex or fragment), according to the button that collides
 
             elif (
-                button_name == 'vert_shader_controls'
+                button_name == 'vert_shader_context'
                 and REFS.shader_controls_key == 'frag'
             ):
 
@@ -319,7 +319,7 @@ class ShaderControlsState:
                 self.swshi.np.show()
 
             elif (
-                button_name == 'frag_shader_controls'
+                button_name == 'frag_shader_context'
                 and REFS.shader_controls_key == 'vert'
             ):
 
@@ -626,6 +626,24 @@ class ShaderControlsState:
 
         REFS.next_state = self
 
+    def reload(self):
+
+        ### TODO before everything, if there are unsaved changes, ask user via
+        ### dialog whether to proceed or not
+
+        ### load everything again
+        self.perform_project_loading_setups()
+
+        ### perform additional setups depending on whether we are
+        ### or not showing shader controls/context
+
+        if REFS.state is self:
+
+            self.swshi = self.swshi_map[REFS.shader_controls_key]
+            self.swshi.np.show()
+
+        else:
+            REFS.next_state = REFS.states.viz_navigation
 
 ### utility function
 
