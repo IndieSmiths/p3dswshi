@@ -2,11 +2,13 @@
 
 ### standard library imports
 
-from functools import partialmethod
+from functools import partial
 
 from pathlib import Path
 
 from runpy import run_path
+
+from shutil import copytree
 
 
 ### third-party imports
@@ -161,8 +163,8 @@ class ShaderControlsState:
         _temp_swshi_map = {}
 
         for key_name, path in (
-            ('vert', self.get_vertex_shader_path(REFS.project_path)),
-            ('frag', self.get_fragment_shader_path(REFS.project_path))
+            ('vert', get_vertex_shader_path(REFS.project_path)),
+            ('frag', get_fragment_shader_path(REFS.project_path))
         ):
 
 
@@ -213,25 +215,6 @@ class ShaderControlsState:
         ###
         self.swshi = self.swshi_map[REFS.shader_controls_key]
 
-    def get_shader_path(self, extension, project_path):
-
-        double_extension = [extension, '.glsl']
-
-        for path in project_path.iterdir():
-
-            if path.suffix.lower() == extension:
-                return path
-
-            elif (
-                [suffix.lower() for suffix in path.suffixes[-2:]]
-                == double_extension
-            ):
-                return path
-
-        raise FileNotFoundError(f"{extension} shader file not found")
-
-    get_vertex_shader_path = partialmethod(get_shader_path, '.vert')
-    get_fragment_shader_path = partialmethod(get_shader_path, '.frag')
 
     def update_shader_visualization(self):
 
@@ -410,13 +393,13 @@ class ShaderControlsState:
 
             return
 
-        for method in (
-            self.get_vertex_shader_path,
-            self.get_fragment_shader_path,
+        for shader_getter_func in (
+            get_vertex_shader_path,
+            get_fragment_shader_path,
         ):
 
             try:
-                method(path)
+                shader_getter_func(path)
 
             except FileNotFoundError as err:
 
@@ -503,5 +486,165 @@ class ShaderControlsState:
 
             )
 
-        ### indicate the presence of unsaved changes
+        ### indicate the absence of unsaved changes
         indicate_saved_changes()
+
+    def save_as(self, path_selection):
+
+        if len(path_selection) != 1:
+            
+            def func(_):
+                REFS.next_state = self
+
+            REFS.states.dialog_manager.request(
+
+                value_receiver_func = func,
+
+                message="You must select only a single project folder.",
+                dismissable=True,
+
+            )
+
+            return
+
+        ### try creating the dir
+
+        path = path_selection[0]
+
+        if not path.exists():
+
+            try:
+                path.mkdir()
+
+            except Exception as err:
+
+                def func(_):
+                    REFS.next_state = self
+
+                path_str = str(path.absolute())
+
+                error_prefix = (
+                    f"Error while trying to create {path_str} folder"
+                )
+
+                error_message = str(err)
+
+                REFS.states.dialog_manager.request(
+
+                    value_receiver_func = func,
+
+                    message=f"{error_prefix}: {error_message}",
+                    dismissable=True,
+
+                )
+
+                return
+
+        elif path.is_file():
+
+            def func(_):
+                REFS.next_state = self
+
+            message = (
+                "Given path points to an existing file (must use a folder)"
+            )
+
+            REFS.states.dialog_manager.request(
+
+                value_receiver_func = func,
+
+                message=message,
+                dismissable=True,
+
+            )
+
+            return
+
+        ### otherwise we have an existing folder, so we can finally
+        ### try copying the content/changes into it
+
+        try:
+
+            copytree(
+                REFS.project_path,
+                path,
+                dirs_exist_ok=True,
+            )
+
+        except Exception as err:
+
+            def func(_):
+                REFS.next_state = self
+
+            project_path_str = str(REFS.project_path.absolute())
+            path_str = str(path.absolute())
+
+            error_prefix = (
+                f"Error while trying to copy {project_path_str} folder"
+                f" into {path_str}"
+            )
+
+            error_message = str(err)
+
+            REFS.states.dialog_manager.request(
+
+                value_receiver_func = func,
+
+                message=f"{error_prefix}: {error_message}",
+                dismissable=True,
+
+            )
+
+            return
+
+        ### now that the contents were copied, we copy the changes made via
+        ### widget if there are unsaved changes
+
+        if are_there_unsaved_changes():
+
+            for key_name in ('vert', 'frag'):
+
+                get_shader_path(
+
+                    extension=f'.{key_name}',
+                    project_path=path,
+
+                ).write_text(
+
+                    self.swshi_map[key_name].get_shader_text(),
+                    encoding='utf-8',
+
+                )
+
+            ### indicate the absence of unsaved changes
+            indicate_saved_changes()
+
+        ###
+
+        REFS.project_path = path
+        self.perform_project_loading_setups()
+
+        REFS.next_state = self
+
+
+### utility function
+
+def get_shader_path(extension, project_path):
+
+    double_extension = [extension, '.glsl']
+
+    for path in project_path.iterdir():
+
+        if path.suffix.lower() == extension:
+            return path
+
+        elif (
+            [suffix.lower() for suffix in path.suffixes[-2:]]
+            == double_extension
+        ):
+            return path
+
+    raise FileNotFoundError(f"{extension} shader file not found")
+
+get_vertex_shader_path = partial(get_shader_path, '.vert')
+get_fragment_shader_path = partial(get_shader_path, '.frag')
