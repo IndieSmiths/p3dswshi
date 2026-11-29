@@ -626,10 +626,53 @@ class ShaderControlsState:
 
         REFS.next_state = self
 
-    def reload(self):
+    def check_unsaved_changes_before_reloading(self):
 
-        ### TODO before everything, if there are unsaved changes, ask user via
-        ### dialog whether to proceed or not
+        ### if there are unsaved changes, ask user via dialog whether to
+        ### proceed or not
+
+        if are_there_unsaved_changes():
+
+            REFS.states.dialog_manager.request(
+
+                value_receiver_func = self.reload_if_user_confirms,
+
+                message="There are unsaved changes. Want to reload anyway?",
+                buttons=(
+                    ("Yes, reload.", True),
+                    ("No, cancel reloading", False),
+                ),
+                dismissable=True,
+
+            )
+
+        else:
+            self.reload()
+
+    def reload_if_user_confirms(self, must_reload):
+
+        if must_reload:
+
+            ### load everything again
+            self.perform_project_loading_setups()
+
+        ### set next state based on highlighted context button
+
+        REFS.next_state = (
+
+            REFS.states.viz_navigation
+
+            if (
+                contextbar
+                .get_current_context_name()
+                == 'visualization_context'
+            )
+
+            else REFS.states.shader_controls
+
+        )
+
+    def reload(self):
 
         ### load everything again
         self.perform_project_loading_setups()
@@ -644,6 +687,7 @@ class ShaderControlsState:
 
         else:
             REFS.next_state = REFS.states.viz_navigation
+
 
 ### utility function
 

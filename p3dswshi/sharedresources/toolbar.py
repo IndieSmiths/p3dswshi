@@ -44,7 +44,7 @@ class Toolbar:
 
             OnscreenText(
                 parent=np,
-                text="Project:",
+                text="Toolbar:",
                 font=MONO_SANS_FONT,
                 scale=FONT_SCALE,
                 pos=(0, -0), # bottomleft
@@ -72,6 +72,7 @@ class Toolbar:
             ("Save", save_current_project),
             ("Save as...", save_current_project_and_changes_as_new_one),
             ("Reload", reload_current_project),
+            ("About", show_about_dialog),
 
         ):
 
@@ -246,7 +247,35 @@ def save_current_project_and_changes_as_new_one():
     )
 
 def reload_current_project():
-    REFS.states.shader_controls.reload()
+    REFS.states.shader_controls.check_unsaved_changes_before_reloading()
+
+
+_ABOUT_MESSAGE = (
+    "p3dswshi (\"Panda3D's sushi\" - Stand-in Widgets SHader Interface):"
+    " software created by Kennedy Richard S. Guerra (kennedyrichard.com)."
+    " Repository: https://github.com/IndieSmiths/p3dswshi"
+)
+
+def show_about_dialog():
+
+    next_state = REFS.state
+
+    def func(_):
+
+        ### set current state as the next one when one of the dialog buttons
+        ### is pressed or the dialog is dismissed
+        REFS.next_state = next_state
+
+    ###
+
+    REFS.states.dialog_manager.request(
+
+        value_receiver_func = func,
+
+        message=_ABOUT_MESSAGE,
+        dismissable=True,
+
+    )
 
 ###
 
