@@ -10,6 +10,7 @@ DATA_DIR = SOURCE_DIR / 'data'
 
 PROJECT_SAMPLES_DIR = DATA_DIR / 'project_samples'
 FONTS_DIR = DATA_DIR / 'fonts'
+IMAGES_DIR = DATA_DIR / 'images'
 
 CONFIG_PRC_FILEPATH = DATA_DIR / 'config.prc'
 

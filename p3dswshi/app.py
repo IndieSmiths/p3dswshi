@@ -12,6 +12,7 @@ from .intervalstate import IntervalState
 from .typingstate import TypingState
 from .filebrowser import FileBrowser
 from .dialog import DialogManager
+from .slideinsplash import trigger_slide_in_splash
 
 from .sharedresources import toolbar, contextbar
 
@@ -56,6 +57,9 @@ def run():
         return task.cont
 
     base.taskMgr.add(advance_loop)
+
+    ### trigger temporary display of splash visuals
+    trigger_slide_in_splash()
 
     ### run
     base.run()
