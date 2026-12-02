@@ -29,6 +29,8 @@ from ..pixel2dnputils.posmgmt import (
     align_relative_to_each_other,
 )
 
+from ..slideinsplash import slide_in_splash
+
 
 
 class Toolbar:
@@ -72,6 +74,7 @@ class Toolbar:
             ("Save", save_current_project),
             ("Save as...", save_current_project_and_changes_as_new_one),
             ("Reload", reload_current_project),
+            ("Splash", slide_in_splash.show),
             ("About", show_about_dialog),
 
         ):
@@ -252,8 +255,10 @@ def reload_current_project():
 
 _ABOUT_MESSAGE = (
     "p3dswshi (\"Panda3D's sushi\" - Stand-in Widgets SHader Interface):"
-    " software created by Kennedy Richard S. Guerra (kennedyrichard.com)."
-    " No GenAI/LLMs used. Repository: https://github.com/IndieSmiths/p3dswshi"
+    " software created by Kennedy Richard S. Guerra (kennedyrichard.com)"
+    " as part of the Indie Smiths project (really just a fancy name for the"
+    " collection of his open-source projects). No GenAI/LLMs used."
+    " Repository: https://github.com/IndieSmiths/p3dswshi"
 )
 
 def show_about_dialog():

@@ -1,4 +1,8 @@
 
+### standard library import
+from functools import partial
+
+
 ### third-party imports
 
 from direct.gui.OnscreenText import OnscreenText
@@ -31,176 +35,243 @@ from .pixel2dnputils.visualstools import PANEL_BG_NP_GETTER_MAP
 
 
 
-def trigger_slide_in_splash():
+class SlideInSplash:
 
-    np = gui_anchor_np.attachNewNode("splash")
-    pm = NodePath2DPosManager(np)
+    def __init__(self):
 
-    ##
-    bg_anchor_np = np.attachNewNode("bg anchor")
+        self.showing = False
 
-    ###
+        np = self.np = gui_anchor_np.attachNewNode("splash")
+        np.detachNode()
 
-    fg_anchor_np = np.attachNewNode("fg anchor")
-    fg_anchor_pm = NodePath2DPosManager(fg_anchor_np)
+        pm = self.pm = NodePath2DPosManager(np)
 
-    ##
+        ##
+        bg_anchor_np = np.attachNewNode("bg anchor")
 
-    (
-        swshi_logo_np,
-        no_ai_logo_np,
+        ###
 
-    ) = (
+        fg_anchor_np = np.attachNewNode("fg anchor")
+        fg_anchor_pm = NodePath2DPosManager(fg_anchor_np)
 
-        NodePath2DVisualsManager(
-            Filename(IMAGES_DIR / filename)
-        ).get_new_nodepath()
+        ##
 
-        for filename in ('swshi_logo.png', 'no_ai_logo.png')
-    )
+        (
+            swshi_logo_np,
+            indie_smiths_logo_np,
+            kennedy_logo_np,
+            no_ai_icon_np,
 
-    fg_anchor_np.attachNewNode(swshi_logo_np.node())
-    swshi_logo_pm = NodePath2DPosManager(swshi_logo_np)
+        ) = images_nps = tuple(
 
-    fg_anchor_np.attachNewNode(no_ai_logo_np.node())
-    no_ai_logo_pm = NodePath2DPosManager(no_ai_logo_np)
+            NodePath2DVisualsManager(
+                Filename(IMAGES_DIR / filename)
+            ).get_new_nodepath()
 
-    ##
-
-    title_osct = (
-
-        OnscreenText(
-            parent=fg_anchor_np,
-            text="Swshi (p3dswshi)",
-            font=MONO_SANS_FONT,
-            scale=30,
-            pos=(0, 0), # bottomleft
-            fg=(.1, .1, .1, 1.),
-            align=TextNode.ALeft,
-            mayChange=True,
+            for filename in (
+                'swshi_logo.png',
+                'indie_smiths_logo.png',
+                'kennedy_logo.png',
+                'no_ai_icon.png',
+            )
         )
 
-    )
+        for image_np in images_nps:
+            fg_anchor_np.attachNewNode(image_np.node())
 
-    title_osct_pm = NodePath2DPosManager(title_osct)
+        (
 
-    ##
+            swshi_logo_pm,
+            indie_smiths_logo_pm,
+            kennedy_logo_pm,
+            no_ai_icon_pm,
 
-    version_osct = (
+        ) = images_pms = tuple(
 
-        OnscreenText(
-            parent=fg_anchor_np,
-            text=f"v{APP_VERSION_EXPANDED_STRING}",
-            font=MONO_SANS_FONT,
-            scale=FONT_SCALE,
-            pos=(0, 0), # bottomleft
-            fg=(.1, .1, .1, 1.),
-            align=TextNode.ALeft,
-            mayChange=True,
+            NodePath2DPosManager(image_np)
+            for image_np in images_nps
+            
         )
 
-    )
+        ##
 
-    version_osct_pm = NodePath2DPosManager(version_osct)
+        title_osct = (
 
-    ###
-    github_url_osct = (
+            OnscreenText(
+                parent=fg_anchor_np,
+                text="swshi (p3dswshi)",
+                font=MONO_SANS_FONT,
+                scale=30,
+                pos=(0, 0), # bottomleft
+                fg=(.1, .1, .1, 1.),
+                align=TextNode.ALeft,
+                mayChange=True,
+            )
 
-        OnscreenText(
-            parent=fg_anchor_np,
-            text="https://github.com/IndieSmiths/p3dswshi",
-            font=MONO_SANS_FONT,
-            scale=FONT_SCALE,
-            pos=(0, 0), # bottomleft
-            fg=(.1, .1, .1, 1.),
-            align=TextNode.ALeft,
-            mayChange=True,
         )
 
-    )
+        title_osct_pm = NodePath2DPosManager(title_osct)
 
-    github_url_osct_pm = NodePath2DPosManager(github_url_osct)
+        ##
 
-    ##
+        version_osct = (
 
-    title_osct_pm.topleft = (
-        swshi_logo_pm.right + 10,
-        swshi_logo_pm.top - 5,
-    )
+            OnscreenText(
+                parent=fg_anchor_np,
+                text=f"v{APP_VERSION_EXPANDED_STRING}",
+                font=MONO_SANS_FONT,
+                scale=FONT_SCALE,
+                pos=(0, 0), # bottomleft
+                fg=(.1, .1, .1, 1.),
+                align=TextNode.ALeft,
+                mayChange=True,
+            )
 
-    version_osct_pm.topleft = (
-        title_osct_pm.left,
-        title_osct_pm.bottom - 10,
-    )
+        )
 
-    github_url_osct_pm.topleft = (
-        version_osct_pm.left,
-        version_osct_pm.bottom - 10,
-    )
+        version_osct_pm = NodePath2DPosManager(version_osct)
 
-    ##
+        ###
 
-    no_ai_logo_pm.topleft = (
-        github_url_osct_pm.left,
-        github_url_osct_pm.bottom - 10,
-    )
+        github_url_osct = (
 
-    ##
+            OnscreenText(
+                parent=fg_anchor_np,
+                text="https://github.com/IndieSmiths/p3dswshi",
+                font=MONO_SANS_FONT,
+                scale=FONT_SCALE,
+                pos=(0, 0), # bottomleft
+                fg=(.1, .1, .1, 1.),
+                align=TextNode.ALeft,
+                mayChange=True,
+            )
 
-    width, height = fg_anchor_pm.size
+        )
 
-    width = round(width)
-    height = round(height)
+        github_url_osct_pm = NodePath2DPosManager(github_url_osct)
 
-    width += 20
-    height += 20
-    color = (.9, .9, .9)
+        ##
 
-    body_np = PANEL_BG_NP_GETTER_MAP[(width, height, color)]()
-    bg_anchor_np.attachNewNode(body_np.node())
+        title_osct_pm.topleft = (
+            swshi_logo_pm.right + 15,
+            swshi_logo_pm.top - 5,
+        )
 
-    body_pm = NodePath2DPosManager(body_np)
+        version_osct_pm.topleft = (
+            title_osct_pm.left,
+            title_osct_pm.bottom - 10,
+        )
 
-    body_pm.center = fg_anchor_pm.center
+        github_url_osct_pm.topleft = (
+            version_osct_pm.left,
+            version_osct_pm.bottom - 10,
+        )
 
-    ##
+        ##
 
-    right = base.win.getXSize() - 20
+        left, top = github_url_osct_pm.bottomleft
+        top += -10
 
-    pm.bottomright = (right, 20)
-    top_a = pm.top
+        for image_pm, accompanying_text in (
+            (indie_smiths_logo_pm, "https://indiesmiths.com"),
+            (kennedy_logo_pm, "https://kennedyrichard.com"),
+            (no_ai_icon_pm, "No genAI/LLMs used"),
+        ):
 
-    pm.topright = (right, -40)
-    top_b = pm.top
+            image_pm.topleft = (left, top)
 
-    pm.bottomright = (right, 20)
+            osct = (
+                OnscreenText(
+                    parent=fg_anchor_np,
+                    text=accompanying_text,
+                    font=MONO_SANS_FONT,
+                    scale=FONT_SCALE,
+                    pos=(0, 0), # bottomleft
+                    fg=(.1, .1, .1, 1.),
+                    align=TextNode.ALeft,
+                    mayChange=True,
+                )
+            )
 
-    def lerp_pm_pos(t):
-        pm.top = lerp(top_a, top_b, t)
+            osct_pm = NodePath2DPosManager(osct)
 
-    ###
+            osct_pm.midleft = (
+                image_pm.right + 10,
+                image_pm.centery,
+            )
 
-    Sequence(
+            top = image_pm.bottom - 5
 
-        LerpFunctionInterval(
-            lerp_pm_pos,
-            fromData=0.,
-            toData=1.,
-            duration=1.6, # seconds,
-            blendType='easeInOut',
-        ),
+        ##
 
-        Wait(4),
+        width, height = fg_anchor_pm.size
 
-        LerpFunctionInterval(
-            lerp_pm_pos,
-            fromData=1.,
-            toData=0.,
-            duration=1.6, # seconds,
-            blendType='easeInOut',
-        ),
+        width = round(width)
+        height = round(height)
 
-        Func(np.removeNode),
+        width += 20
+        height += 20
+        color = (.9, .9, .9)
 
-    ).start()
+        body_np = PANEL_BG_NP_GETTER_MAP[(width, height, color)]()
+        bg_anchor_np.attachNewNode(body_np.node())
 
+        body_pm = NodePath2DPosManager(body_np)
+
+        body_pm.center = fg_anchor_pm.center
+
+        ##
+
+        right = base.win.getXSize() - 20
+
+        pm.bottomright = (right, 20)
+        self.top_a = pm.top
+
+        pm.topright = (right, -40)
+        self.top_b = pm.top
+
+        pm.bottomright = (right, 20)
+
+        self.seq = (
+
+            Sequence(
+
+                LerpFunctionInterval(
+                    self.lerp_pm_pos,
+                    fromData=0.,
+                    toData=1.,
+                    duration=1.6, # seconds,
+                    blendType='easeInOut',
+                ),
+
+                Wait(4),
+
+                LerpFunctionInterval(
+                    self.lerp_pm_pos,
+                    fromData=1.,
+                    toData=0.,
+                    duration=1.6, # seconds,
+                    blendType='easeInOut',
+                ),
+
+                Func(np.detachNode),
+                Func(partial(setattr, self, 'showing', False)),
+
+            )
+        )
+
+    def show(self):
+
+        if self.showing:
+            return
+
+        self.showing = True
+
+        gui_anchor_np.attachNewNode(self.np.node())
+
+        self.seq.start()
+
+    def lerp_pm_pos(self, t):
+        self.pm.top = lerp(self.top_a, self.top_b, t)
+
+slide_in_splash = SlideInSplash()
