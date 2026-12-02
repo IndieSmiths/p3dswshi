@@ -253,7 +253,7 @@ def reload_current_project():
 _ABOUT_MESSAGE = (
     "p3dswshi (\"Panda3D's sushi\" - Stand-in Widgets SHader Interface):"
     " software created by Kennedy Richard S. Guerra (kennedyrichard.com)."
-    " Repository: https://github.com/IndieSmiths/p3dswshi"
+    " No GenAI/LLMs used. Repository: https://github.com/IndieSmiths/p3dswshi"
 )
 
 def show_about_dialog():

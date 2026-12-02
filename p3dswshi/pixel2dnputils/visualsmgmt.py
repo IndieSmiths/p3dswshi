@@ -24,6 +24,7 @@ from panda3d.core import (
     Point2,
     TextureStage,
     TransparencyAttrib,
+    Filename,
 )
 
 
@@ -127,17 +128,17 @@ class NodePath2DVisualsManager:
     or used that value.
     """
 
-    def __init__(self, path_str_or_pnm_image, keep_images=False):
+    def __init__(self, visuals_source, keep_images=False):
         """Perform setups to promote reuse of visuals from given image.
 
         Parameters
         ==========
 
-        path_str_or_pnm_image (string or panda3d.core.PNMImage)
+        visuals_source (panda3d.core.PNMImage or panda3d.core.Filename)
 
-            string representing path pointing to image file or PNMImage
-            instance providing the visuals to be used as a texture
-            in nodes generated from this instance. 
+            It is either a PNMImage instance with the visuals to be used
+            or a Filename pointing to a image file from which to retrieve
+            visuals for a new PNMImage to be created.
 
         keep_images (bool)
 
@@ -151,34 +152,40 @@ class NodePath2DVisualsManager:
             for you using the update_texture_visuals() method.
         """
 
-        self.path_str_or_pnm_image = path_str_or_pnm_image
         self.keep_images = keep_images
 
-        self.set_data_for_visual()
+        if isinstance(visuals_source, Filename):
 
-    def set_data_for_visual(self):
-        """Trigger calculations, instantiations, etc."""
+            self._set_data_for_visuals_from_image_file(
+                p3d_filename=visuals_source
+            )
 
-        visual_source = self.path_str_or_pnm_image
+        elif isinstance(visuals_source, PNMImage):
+            self._set_data_for_visual_from_pnm_image(pnm_image=visuals_source)
 
-        if isinstance(visual_source, str):
-            self._set_data_for_visuals_from_image_file(img_path=visual_source)
+        else:
 
-        elif isinstance(visual_source, PNMImage):
-            self._set_data_for_visual_from_pnm_image(pnm_image=visual_source)
+            _type = type(visual_source)
 
-    def _set_data_for_visuals_from_image_file(self, img_path):
+            raise TypeError(
+                "Type of 'p3d_pnm_image_or_p3d_filename' must be"
+                " panda3d.core.PNMImage or panda3d.core.Filename,"
+                f" not {_type}"
+            )
+
+    def _set_data_for_visuals_from_image_file(self, p3d_filename):
         """Create/calculate objects/values for reuse of image from path."""
 
         pnm_image = PNMImage()
 
-        if pnm_image.read(img_path):
+        if pnm_image.read(p3d_filename):
             self._set_data_for_visual_from_pnm_image(pnm_image)
 
         else:
 
             raise ValueError(
-                f"Couldn't read image from given path {img_path!r}"
+                "Couldn't read image from given panda3d.core.Filename"
+                f" {p3d_filename!r}"
             )
 
     def _set_data_for_visual_from_pnm_image(self, pnm_image):
