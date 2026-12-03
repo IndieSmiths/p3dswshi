@@ -5,29 +5,82 @@
 ### create and publish media about stand-in widgets, then add link to it here where it is missing
 -->
 
-`swshi` stands for **S**tand-in **W**idget **SH**ader **I**nterface and is also the Welsh word for sushi. I recommend reading this [brief essay on stand-in widgets/GUIFT interfaces]() to understand what they are and their purpose.
+`swshi` stands for **S**tand-in **W**idget **SH**ader **I**nterface and is also the Welsh word for sushi. I recommend reading this [brief essay on stand-in widgets/GUIFT interfaces](https://kennedyrichard.com/essays/new-gui-approach-guift-stand-in-widgets.html) to understand what they are and their purpose.
 
 <!--
 ### TODO
 ### add screenshot here showing text, widgets and visualization on background of it all
 -->
 
-It is a simple Panda3D app that servers as a visual interface for creating and experimenting with shaders.
+It is a simple Panda3D app that servers as a visual interface for experimenting with shaders. It allows users to see and edit the GLSL code using widgets, as well as visualize the corresponding shaders running in real time.
 
 p3dswshi is made with pure Python on top of the [panda3d][] framework (and a bit of the excellent [Pygments][] library as well), by [Kennedy Richard Silva Guerra][] (born in 1990), as part of the [Indie Smiths][] project (which is just a fancy name for the collection of his open-source projects).
 
 
-## Launching and navigating the app
+## How to use the app
 
-It actually comes with an example you can run right away. To see it in action, launch the app by executing `python3 run.py` or `python3 -m p3dswshi` from the command line at the top of the repository (depending on your system, you might need to use `python` instead of `python3` and/or it may also be possible for you to just click the `run.py` file for the app to run.
+Once you launch the app (you can see how in the **installing/launching** section of this README document), a sample project is loaded by default so you can play with it. Press the "Save as..." button at the top left corner of the screen and save a copy of the project in another folder. If you want you can create a new folder at the location where you want to save a copy of the project within the file browser panel that shows, using the button highlighted on the image below:
 
-Once you launch the app, it will present you:
+<!--
+# TODO
+# add image with highlighted button here
+-->
 
-1. text for a vertex shader and a fragment shader
-2. various widgets tied to specific values on that text
-3. a real-time visualization behind the text, demonstrating the shader in action
+Once you selected the folder wherein you want to save a copy of the project within the file browser and confirm by pressing the "Ok" button, a new copy of the project will be save at the selected folder and loaded right away on the app.
 
-The widgets described in item 2 appear interleaved with lines of text, below the lines containing the value they are tied to.
+At this point you can look into that folder with the file browser/explorer of your system. This is what you'll find:
+
+- a **.vert or **.vert.glsl** file containing the GLSL vertex shader code
+- a **.frag or **.frag.glsl** file containing the GLSL fragment shader code
+- a **vizmanager.py** script containing a **VizManager** class used to set up the shader visualization
+
+Now if you want you can replace the GLSL files by the GLSL files for your own shader. You can also edit the Python script to customize the visualization. Perhaps instead of a plane you want to load a model instead. Just include any extra file you need into that folder (perhaps nested in other folder if you wish) and edit the script as you see fit. The script itself has plenty of comments instructing people on who to use/edit it.
+
+The Python script must be named `vizmanager.py` and have a class named `VizManager`, but the shader files can have any name, as long as they have proper extensions (either `.vert`/`.vert.glsl` for the vertex shader and either `.frag`/`.frag.glsl` for the fragment shader).
+
+Once you have replaced the files/edited the script, you can already hit the `Reload` button and your shader code and respective visualization will appear on the app. You can also load your project by hitting the `Open` button and selecting the folder containing your files.
+
+However, at this point you might notice the GLSL code showing in the app has no widgets to edit their values. That's because you need to tell p3dswshi which parts of your GLSL code you want to control via widgets. You do that by adding comments on the GLSL code indicating where to put the widgets and optionally providing extra configurations to customize the widgets themselves.
+
+Here's how to do it:
+
+<!--
+# TODO
+# write this portion
+-->
+
+
+## How to use the app
+
+Once p3dswshi is launched, a sample project is already loaded by default (a vignette shader).
+
+The screenshot below depicts the app's screen when the sample vignette shader is loaded.
+
+<!--
+# TODO
+# add image
+-->
+
+As you can see in the screenshot, at the top left corner of the app's screen there are various buttons with project-related operations (open, save, etc.) and 03 buttons that act as switchers for different contexts (vertex, fragment and visualization). You can see that the fragment context is on, since the corresponding button is highlighted. Below those buttons you can see the GLSL code for the fragment shader, whose lines are interleaved with various widgets that allow people to edit values within those lines of GLSL code. The rightmost half of the screen shows a visualization of the vignette shader.
+
+Since that is a sample project, one can play with it and edit its values at will, but in order to save, users have to use the "Save as..." file operation to save a copy of that project (and the changes made so far) in another location. This way the app will recognize the project as not being a sample project and allow users to edit and save the changes.
+
+When looking for a location wherein to save the copy of the sample project, on the file browser that appears, you can use the button highlighted in the image below to create a new folder.
+
+<!--
+# TODO
+# add image of file browser with "create folder button" highlighted
+-->
+
+Assuming you selected a folder wherein the save a copy of the sample project and confirmed, the files within the sample project's folder will be copied into that location and loaded right away into the app.
+
+To edit a GLSL shader in p3dswshi, all users need is to point the app to a folder containing 3 specific files:
+
+- a .vert or .vert.glsl file containing the GLSL vertex shader code
+- a .frag or .frag.glsl file containing the GLSL fragment shader code
+- a vizmanager.py script containing a VizManager class created from a provided template
+
+
 
 
 ## How to use the app
@@ -39,7 +92,7 @@ The app as-is is meant as a demonstration on how to load the shader code, define
 So how is it supposed to be used to serve as a playground for you? The answer is: it is meant to be copied elsewhere so you can edit it as you see fit. You can copy and paste the contents elsewhere on your disk or clone the repo and create branches to text your ideas, all the while using the original code as reference on how to do things.
 
 
-## Installation/usage
+## Installing/launching
  
 To launch and use this app you can either install it with `pip` or just download the source and launch it as a standalone/portable application (that is, without installing it).
 
@@ -58,14 +111,17 @@ pip install --upgrade --pre p3dswshi
 If everything goes well, after installing you should be able to launch the app by typing `p3dswshi` or `python -m p3dswshi` in your command line (or `python3 -m p3dswshi` depending on you system).
 
 
-### Using Nodezator as a standalone/portable app (without installing it)
+### Using p3dswshi as a standalone/portable app (without installing it)
 
 If you want to use p3dswshi without installing it, you'll need 02 things:
 
 - to have Python installed in your system along with the [panda3d][] and [Pygments][] libraries;
-- to download p3dswshi's source (the `p3dswshi` folder at the top level of this repository).
+- to download the repository;
 
-Then, to launch the app, you just need to go to the location where you put the `p3dswshi` folder containing the source (not inside it), open the command line and run `python -m p3dswshi` or `python3 -m p3dswshi`, depending on your system.
+Then there's 02 ways to launch the app:
+
+1. you can execute the `run.py` script at the top of the repository; or
+1. within a terminal, go to top level directory (where you can see the inner `p3dswshi` folder and other files like the `README.md`) and run `python -m p3dswshi` or `python3 -m p3dswshi`, depending on your system.
 
 
 
