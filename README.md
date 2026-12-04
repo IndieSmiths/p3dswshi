@@ -2,15 +2,11 @@
 
 <!--
 ### TODO
-### create and publish media about stand-in widgets, then add link to it here where it is missing
+### add GIF here showing app in action
 -->
 
 `swshi` stands for **S**tand-in **W**idget **SH**ader **I**nterface and is also the Welsh word for sushi. I recommend reading this [brief essay on stand-in widgets/GUIFT interfaces](https://kennedyrichard.com/essays/new-gui-approach-guift-stand-in-widgets.html) to understand what they are and their purpose.
 
-<!--
-### TODO
-### add screenshot here showing text, widgets and visualization on background of it all
--->
 
 It is a simple Panda3D app that servers as a visual interface for experimenting with shaders. It allows users to see and edit the GLSL code using widgets, as well as visualize the corresponding shaders running in real time.
 
