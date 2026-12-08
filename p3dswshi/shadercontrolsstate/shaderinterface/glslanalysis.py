@@ -219,7 +219,7 @@ def _expand_directives_if_needed(range_span_tags_lines, directives_map):
         _get_extra_defs_tag(directive_text): line_index
 
         for line_index, directive_text in directives_map.items()
-        if 'extra-defs-tag' in directive_text
+        if 'extra-defs-id' in directive_text
 
     }
 
@@ -291,10 +291,10 @@ def _expand_directives_if_needed(range_span_tags_lines, directives_map):
 
                 directives_map[index] += contents
 
-TAG_NAME_PATTERN = 'extra-defs-tag=(.*)'
+ID_NAME_PATTERN = 'extra-defs-id=(.*)'
 
 def _get_extra_defs_tag(directive_text):
-    return search(TAG_NAME_PATTERN, directive_text).groups()[0].strip()
+    return search(ID_NAME_PATTERN, directive_text).groups()[0].strip()
 
 
 UFS = 'unit float slider'
@@ -478,8 +478,8 @@ def _yield_line_info(range_span_tags_lines, directives_map):
                 raise ValueError(f"Malformed directive: {directive!r}")
 
 
-            if 'extra-defs-tag' in sw_kwargs:
-                sw_kwargs.pop('extra-defs-tag')
+            if 'extra-defs-id' in sw_kwargs:
+                sw_kwargs.pop('extra-defs-id')
 
             yield (
                 line_index,

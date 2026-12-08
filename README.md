@@ -2,7 +2,7 @@
 
 <!--
 ### TODO
-### add GIF here showing app in action
+### add GIFs here showing app in action
 -->
 
 `swshi` stands for **S**tand-in **W**idget **SH**ader **I**nterface and is also the Welsh word for sushi. I recommend reading this [brief essay on stand-in widgets/GUIFT interfaces](https://kennedyrichard.com/essays/new-gui-approach-guift-stand-in-widgets.html) to understand what they are and their purpose.
@@ -14,6 +14,9 @@ p3dswshi is made with pure Python on top of the [panda3d][] framework (and a bit
 
 
 ## How to use the app
+
+
+### loading your code/visualization
 
 Once you launch the app (you can see how in the **installing/launching** section of this README document), a sample project is loaded by default so you can play with it. Press the "Save as..." button at the top left corner of the screen and save a copy of the project in another folder. If you want you can create a new folder at the location where you want to save a copy of the project within the file browser panel that shows, using the button highlighted on the image below:
 
@@ -30,32 +33,122 @@ At this point you can look into that folder with the file browser/explorer of yo
 - a **.frag or **.frag.glsl** file containing the GLSL fragment shader code
 - a **vizmanager.py** script containing a **VizManager** class used to set up the shader visualization
 
-Now if you want you can replace the GLSL files by the GLSL files for your own shader. You can also edit the Python script to customize the visualization. Perhaps instead of a plane you want to load a model instead. Just include any extra file you need into that folder (perhaps nested in other folder if you wish) and edit the script as you see fit. The script itself has plenty of comments instructing people on who to use/edit it.
+Now if you want you can replace the GLSL files by the GLSL files for your own shader. You can also edit the Python script to customize the visualization. Perhaps instead of a plane you want to load a model instead. Just include any extra file you need into that folder (perhaps nested in other folders if you wish) and edit the script as you see fit. The script itself has plenty of comments instructing people on who to use/edit it (in fact, the vast majority of the file is comprised of comments or documentation strings, since it is possible to achieve a lot with very little code).
 
 The Python script must be named `vizmanager.py` and have a class named `VizManager`, but the shader files can have any name, as long as they have proper extensions (either `.vert`/`.vert.glsl` for the vertex shader and either `.frag`/`.frag.glsl` for the fragment shader).
 
-Once you have replaced the files/edited the script, you can already hit the `Reload` button and your shader code and respective visualization will appear on the app. You can also load your project by hitting the `Open` button and selecting the folder containing your files.
+Once you replace the files/edited the script, if the app windows is still open, you can hit the `Reload` button and your shader code and respective visualization will appear on the app. If the app was closed, just launch it and load your project by hitting the `Open` button and selecting the folder containing your files in the file browser.
 
-However, at this point you might notice the GLSL code showing in the app has no widgets to edit their values. That's because you need to tell p3dswshi which parts of your GLSL code you want to control via widgets. You do that by adding comments on the GLSL code indicating where to put the widgets and optionally providing extra configurations to customize the widgets themselves.
+However, once everything loads, you might notice the GLSL code shown in the app has no widgets to edit their values. That's because you need to tell p3dswshi which parts of your GLSL code you want to control via widgets. It can actually be as simple as adding a comment like the one below in the line where you want to put your widget:
 
-Here's how to do it:
+```glsl
+const float outerRadius = 0.65; // swshi: unit float slider
+```
+
+<!--
+### TODO
+### add GIF showing default slider in action
+-->
+
+That is, you are requesting `swshi` to put a unit float slider widget on that line (the widget will stand-in for the first float or double found on that line and will allow you to drag it to edit the value in the range `0.0 <= value <= 1.0`.
+
+The next section will show you all the needed details to pick the available widgets and define extra configurations for them.
+
+
+### telling p3dswshi which widgets to use
+
+You tell p3dswshi which widgets to use by adding comments on the GLSL code indicating where to put the widgets and optionally providing extra configurations to customize the widgets themselves.
+
+In fact, you can see some of such comments on the GIFs showing the app at the top of this document (but because the quality of the GIFs is poor in order to keep their size manageable, I'll show such comments here, along with more complete information that is not shown on the GIFs).
+
+In summary, you append a `// swshi:` comment to the line containing the value or set of values your widget will stand in for, followed by instructions that will tell the app which widget to use and optional additional configurations.
+
+Additionally, for more complex widgets there can be a lot of extra configuration, which would result in a very large comment, so there's also a way to simply mark a line where you want to put the widget with a short comment and provide the extra configurations in a multiline comment later in the file (we recommend putting it either right after the line with the respective short comment or at the very end of the file).
+
+The next subsections will explain all of it.
+
+
+#### unit float slider
+
+For instance, to add a slider widget that handles floating values in the range `0.0 <= value <= 1.0`, you simply add a comment to a line containing a GLSL float/double. The comment simply communicates the name of the widget after the `// swshi:` part, which is `unit float slider`:
+
+```glsl
+const float outerRadius = 0.65; // swshi: unit float slider
+```
+
+<!--
+### TODO
+### add GIF showing default slider in action
+-->
+
+The first float/double found on that line will be controlled by a unit float slider.
+
+Additionally, after the name of the widget, you can pass comma-separated `key=value` pairs describing extra configuration for the widget:
+
+```glsl
+const float innerRadius = 0.3; // swshi: unit float slider; value_range=300
+```
+
+<!--
+### TODO
+### add GIF showing slider with value_range=300 in action
+-->
+
+The comment on the line shown above requests the value range of the widget to be 300, instead of the default one. This means the draggable area of the slide will be 300 pixels wide, providing a higher precision of the values provided in that `0.0 <= value <= 1.0` range.
+
+
+#### int float entry
+
+An int float entry is an entry widget that replaces either integers or float/double numbers.
+
+To request an entry for editing integers, use `int entry` as the name of the widget.
+
+To request an entry for editing floats/doubles, use `float entry` as the name of the widget.
+
+Int float entries are very versatile entry widgets that allow one to:
+
+1. type in values
+1. type in some expressions
+1. click and drag the widget to change the value
+1. click the buttons on its sides in order to decrement or increment the value
+1. define lower and upper boundaries for the value it holds (minimum and maximum)
+
+If (and only if) you define lower and upper boundaries, the background of the area that holds the value turns into a progressbar-like indicator, showing how far along the allowed range the value is.
+
+Here's a demonstration of a float entry in action.
+
+<!--
+### TODO
+### add GIF showing int float entry in action (dragging, clicking buttons, typing expressions)
+-->
+
+Because int float entries have so many capabilities with their respective configurations, comments requesting and providing configurations for them could quickly become too large.
+
+Because complex widgets like int float entries with their many configurations, swshi provides an alternative way to provide instructions defining the widget to be used and its configurations. We teach you this way using a float entry as an example.
+
+First you need to do is marking the line with a `// swshi: ` comment providing a custom identifer:
+
+```glsl
+const float intensity = 0.6 // swshi: extra-defs-id=my_float_entry
+```
 
 <!--
 # TODO
-# write this portion
+# finish writing
 -->
+
+
+#### color selector
+
+```glsl
+int red = 1.0 // swshi: unit float slider
+int green = 1.0 // swshi: unit float slider
+int blue = 1.0 // swshi: unit float slider
+int alpha = 1.0 // swshi: unit float slider
+```
 
 
 ## How to use the app
-
-Once p3dswshi is launched, a sample project is already loaded by default (a vignette shader).
-
-The screenshot below depicts the app's screen when the sample vignette shader is loaded.
-
-<!--
-# TODO
-# add image
--->
 
 As you can see in the screenshot, at the top left corner of the app's screen there are various buttons with project-related operations (open, save, etc.) and 03 buttons that act as switchers for different contexts (vertex, fragment and visualization). You can see that the fragment context is on, since the corresponding button is highlighted. Below those buttons you can see the GLSL code for the fragment shader, whose lines are interleaved with various widgets that allow people to edit values within those lines of GLSL code. The rightmost half of the screen shows a visualization of the vignette shader.
 
