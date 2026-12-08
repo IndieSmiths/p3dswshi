@@ -126,11 +126,37 @@ Because int float entries have so many capabilities with their respective config
 
 Because complex widgets like int float entries with their many configurations, swshi provides an alternative way to provide instructions defining the widget to be used and its configurations. We teach you this way using a float entry as an example.
 
-First you need to do is marking the line with a `// swshi: ` comment providing a custom identifer:
+First you need to mark the line with a `// swshi: ` comment providing a custom identifer:
 
 ```glsl
 const float intensity = 0.6 // swshi: extra-defs-id=my_float_entry
 ```
+
+Now, anywhere else in the file you put a multiline comment providing extra definitions. We recommend placing this comment either right after the line with the custom indentifier (perhaps with an empty line between them for extra readability) or at/near the very end of the file. You can create as many of those multiline comments as you wish or you can create a single one containing definitions for multiple ids. Here's the multine comment for the `my_float_entry` id we defined above:
+
+```glsl
+/* swshi-extra-defs:
+
+my_float_entry
+
+    float entry
+
+        ndigits=2,
+        min_value=.0,
+        max_value=1.,
+        normal_drag_increment=.1,
+        preciser_drag_increment=.01,
+        normal_click_increment=.1,
+        preciser_click_increment=.01,
+
+*/
+```
+
+As can be seen in the multiline comment, it starts with `/* swshi-extra-defs:`. Then, it contains the definitions for each id (a single `my_float_entry` id in this case). Note that the parts of the definitions are separated by indentation.
+
+First, with no indentation you put the id (in this case `my_float_entry`), then you provide the name of the widget in the next level of indentation (in this case `float entry`) and finally in the last level of indentation you provide the `key=value` pairs.
+
+In summary, we want our `my_float_entry` widget to be a `float entry` widget, with the number of decimal digits being `2` (this is the same as the `ndigits` parameter of Python's built-in function `round()`), a minimum allowed value of `.0`, maximum allowed value of `1.`, a various other configuration that define the precision of incrementing/decrementing the value via dragging or clicking the buttons on its sides.
 
 <!--
 # TODO
