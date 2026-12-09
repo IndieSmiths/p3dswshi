@@ -65,8 +65,6 @@ class ColorSelector:
         glsl_line,
 
         # widget settings
-
-        alpha=False,
         name='color selector',
 
     ):
@@ -81,15 +79,11 @@ class ColorSelector:
             more precisely, the excerpt of that line that this widget stands in
             for.
 
-        alpha (bool)
-            if True, includes elements to control the alpha component.
-
         name (str)
             optional name for the widget; if not given, a default text is used
             instead.
         """
         self.glsl_line = glsl_line
-        self.alpha = alpha
         self.name = name
 
         self.active_component = None

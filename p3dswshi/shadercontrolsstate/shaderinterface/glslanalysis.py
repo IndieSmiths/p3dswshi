@@ -14,6 +14,7 @@ from re import search
 ### local imports
 
 from ...p3dsetup import SYNTAX_COLORS_MANAGER
+
 from ...pygmentssetup import get_tokens_as_span_tags_per_line
 
 
@@ -298,9 +299,7 @@ def _get_extra_defs_tag(directive_text):
 
 
 UFS = 'unit float slider'
-UFRB = 'unit float random button'
 RGB = 'rgb'
-RGBA = 'rgba'
 FE = 'float entry'
 IE = 'int entry'
 
@@ -370,21 +369,10 @@ def _yield_line_info(range_span_tags_lines, directives_map):
                 )
 
 
-            elif lower_directive == UFRB:
-
-                standin_widget_name = UFRB
-                sw_kwargs = {}
-
-                ###
-
-                text_slices, standin_slice_index = (
-                    get_slices_and_index_for_float(span_tags)
-                )
-
             elif lower_directive == RGB:
 
                 standin_widget_name = RGB
-                sw_kwargs = {'alpha': 'False'}
+                sw_kwargs = {}
 
                 ###
 

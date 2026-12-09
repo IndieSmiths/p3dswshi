@@ -5,12 +5,19 @@
 ### add GIFs here showing app in action
 -->
 
-`swshi` stands for **S**tand-in **W**idget **SH**ader **I**nterface and is also the Welsh word for sushi. I recommend reading this [brief essay on stand-in widgets/GUIFT interfaces](https://kennedyrichard.com/essays/new-gui-approach-guift-stand-in-widgets.html) to understand what they are and their purpose.
+Panda3D sushi (p3dswshi) is a desktop Panda3D app that servers as a visual interface for assisting in the development, edition and experimentation of GLSL shaders. It allows users to see and edit GLSL code using widgets, as well as visualize the corresponding shaders running in real time.
 
+> [!IMPORTANT]
+> GenAI/LLMs were **not** used in the making of this app. All code/visuals/writing were made by the author or other people.
+> 
+> However, the creator/maintainer respects people who think differently. If you think genAI/LLMs are appropriate/good tools for software development, you are kindly invited to fork the project, developing your own version to your liking. It was released with perhaps the most permissive public domain license there is. Just please, make sure to use a different visual identity and name in order not to confuse people.
 
-It is a simple Panda3D app that servers as a visual interface for experimenting with shaders. It allows users to see and edit the GLSL code using widgets, as well as visualize the corresponding shaders running in real time.
+`p3d` (p-three-d) stands for **Panda3D** and `swshi` (sushi) stands for **S**tand-in **W**idget **SH**ader **I**nterface (swshi is also the Welsh word for sushi). It uses a GUI approach called **GUIFT** or **Stand-in Widgets**, which is presented/proposed in [this essay](https://kennedyrichard.com/essays/new-gui-approach-guift-stand-in-widgets.html). Please, consider reading that essay in order to understand what they are and their purpose.
 
-p3dswshi is made with pure Python on top of the [panda3d][] framework (and a bit of the excellent [Pygments][] library as well), by [Kennedy Richard Silva Guerra][] (born in 1990), as part of the [Indie Smiths][] project (which is just a fancy name for the collection of his open-source projects).
+p3dswshi is made with pure Python on top of the [panda3d][] framework (and a bit of the excellent [Pygments][] library as well), by [Kennedy Richard Silva Guerra][] (born in 1990), as part of the [Indie Smiths][] project (which is really just a fancy name for the collection of his open-source projects).
+
+> [!IMPORTANT]
+> The app is already fully functional, but in beta pre-release (v1.0.0 beta). Regardless, the API is not expected to change significantly anymore, that is, it is only expected to be incremented/improved in backward-compatible ways, mostly by adding new useful widgets as needed. Check the **Roadmap** section of this document for a bit more info.
 
 
 ## How to use the app
@@ -96,6 +103,29 @@ const float innerRadius = 0.3; // swshi: unit float slider; value_range=300
 
 The comment on the line shown above requests the value range of the widget to be 300, instead of the default one. This means the draggable area of the slide will be 300 pixels wide, providing a higher precision of the values provided in that `0.0 <= value <= 1.0` range.
 
+In addition to `value_range`, unit float sliders also have a `ndigits` configuration, which works exactly like the `ndigits` parameter in Python's built-in function round().
+
+Although we don't have a slider widget to pick from a range of integers yet, but they should be implemented in the next round of development (more precisely, the underlying class will be extend to handle both float/double and integers, but users don't need to worry about such details because the exposed API already provides all configurations needed).
+
+However, even though we don't have such integers slider yet, because the GUIFT/stand-in widgets approach that the app uses is very versatile, you can already achieve this with some creativity:
+
+```glsl
+float progress_along_range = 0.3; // swshi: unit float slider
+
+int integer_from_0_to_100 = round(progress_along_range * 100);
+
+/*
+
+if you wanted, you could have also incremented/decremented the integer
+to alter the range:
+
+int integer_from_20_to_120 = round(progress_along_range * 100) + 20;
+
+*/
+```
+
+Even so, a dedicated slider for integers should be made available as soon as possible.
+
 
 #### int float entry
 
@@ -156,55 +186,36 @@ As can be seen in the multiline comment, it starts with `/* swshi-extra-defs:`. 
 
 First, with no indentation you put the id (in this case `my_float_entry`), then you provide the name of the widget in the next level of indentation (in this case `float entry`) and finally in the last level of indentation you provide the `key=value` pairs.
 
-In summary, we want our `my_float_entry` widget to be a `float entry` widget, with the number of decimal digits being `2` (this is the same as the `ndigits` parameter of Python's built-in function `round()`), a minimum allowed value of `.0`, maximum allowed value of `1.`, a various other configuration that define the precision of incrementing/decrementing the value via dragging or clicking the buttons on its sides.
+In summary, we want our `my_float_entry` widget to be a `float entry` widget, with the number of decimal digits being `2` (this is the same as the `ndigits` parameter of Python's built-in function `round()`), a minimum allowed value of `.0`, maximum allowed value of `1.` and various other configurations that define the precision of incrementing/decrementing the value via dragging or clicking the buttons on its sides.
 
-<!--
-# TODO
-# finish writing
--->
+Although not used in the example above, the entries also have a `width` configuration you can use to control the width of the editing area.
+
+In an earlier version of the app, there's was a different widget called "unit float random button" which as the name implies was just a button to generate a random float value in the range `0.0 <= value <= 1.0`. Its purpose was to help people experiment with random values (sometimes trying things at random can produce surprisingly useful/relevant results). However, it was removed because soon it will be added as part of the int float entry, generating random integers and floating numbers. This way users will have access to the best of both worlds: randomness by clicking the "random button" and precision by either typing in a desired value, dragging the mouse over the widget or clicking the buttons on the entry's sides.
 
 
-#### color selector
+#### rgb/color selector
+
+The rgb or color selector widget, as the name implies, allows one to pick a color. It stands in for the first 03 (three) comma-separated floats in a GLSL line. Here's how to request it:
 
 ```glsl
-int red = 1.0 // swshi: unit float slider
-int green = 1.0 // swshi: unit float slider
-int blue = 1.0 // swshi: unit float slider
-int alpha = 1.0 // swshi: unit float slider
+vec4 color = vec4(1.0, 1.0, 1.0, 1.0); // swshi: rgb
 ```
 
-
-## How to use the app
-
-As you can see in the screenshot, at the top left corner of the app's screen there are various buttons with project-related operations (open, save, etc.) and 03 buttons that act as switchers for different contexts (vertex, fragment and visualization). You can see that the fragment context is on, since the corresponding button is highlighted. Below those buttons you can see the GLSL code for the fragment shader, whose lines are interleaved with various widgets that allow people to edit values within those lines of GLSL code. The rightmost half of the screen shows a visualization of the vignette shader.
-
-Since that is a sample project, one can play with it and edit its values at will, but in order to save, users have to use the "Save as..." file operation to save a copy of that project (and the changes made so far) in another location. This way the app will recognize the project as not being a sample project and allow users to edit and save the changes.
-
-When looking for a location wherein to save the copy of the sample project, on the file browser that appears, you can use the button highlighted in the image below to create a new folder.
-
 <!--
-# TODO
-# add image of file browser with "create folder button" highlighted
+### TODO
+### add GIF showing rgb widget in action
 -->
 
-Assuming you selected a folder wherein the save a copy of the sample project and confirmed, the files within the sample project's folder will be copied into that location and loaded right away into the app.
+Ironically, despite the name (rgb), it doesn't include red/green/blue controls yet, but they should be included in one of the next rounds of development, including a control for the alpha channel. However, because GUIs based on the GUIFT/stand-in widgets approach are very versatile, you can actually already do so with some creativity:
 
-To edit a GLSL shader in p3dswshi, all users need is to point the app to a folder containing 3 specific files:
+```glsl
+float red = 1.0; // swshi: unit float slider
+float green = 1.0; // swshi: unit float slider
+float blue = 1.0; // swshi: unit float slider
+float alpha = 1.0; // swshi: unit float slider
 
-- a .vert or .vert.glsl file containing the GLSL vertex shader code
-- a .frag or .frag.glsl file containing the GLSL fragment shader code
-- a vizmanager.py script containing a VizManager class created from a provided template
-
-
-
-
-## How to use the app
-
-This app is small, but very flexible and powerful, not because of its code per se, but what it delivers. That is, since it is a fully-fledged Panda3D app/real-time environment, with all that it entails, you can edit the shader and underlying visualization as you like, which provides you with a playground to create and experiment with shaders.
-
-The app as-is is meant as a demonstration on how to load the shader code, define which values are controlled by widgets and setup the visualization.
-
-So how is it supposed to be used to serve as a playground for you? The answer is: it is meant to be copied elsewhere so you can edit it as you see fit. You can copy and paste the contents elsewhere on your disk or clone the repo and create branches to text your ideas, all the while using the original code as reference on how to do things.
+vec4 color = vec4(red, green, blue, alpha);
+```
 
 
 ## Installing/launching
@@ -239,10 +250,23 @@ Then there's 02 ways to launch the app:
 1. within a terminal, go to top level directory (where you can see the inner `p3dswshi` folder and other files like the `README.md`) and run `python -m p3dswshi` or `python3 -m p3dswshi`, depending on your system.
 
 
+## Roadmap
+
+Having reached a v1.0.0, even though we are still in beta pre-release, the software already features a stable API and it should only be changed in backward-compatible ways, that is, it should only receive new features, refactoring passes, increments and the eventual fixes.
+
+Most of the increments are expected to be new widgets to provide even more editing capabilities to users.
+
+A version 2 could eventually be made one day, but not in the foreseeable future and only if the feedback and experience/knowledge gathered until then justifies such version. Until then, we expect to only keep adding new features and widgets.
+
+One of the new features I'm considering is the ability to assign multiple stand-in widgets to the same value/set of values. This way users would have access to multiple meaningfully different ways to change those values. I'm still thinking about it though, not only the design, but whether it is worth or not.
+
 
 ## Contributing
 
-Everyone is welcome to suggest and contribute changes.
+> [!IMPORTANT]
+> Use the `develop` branch for submitting PRs, not the `main` branch. No AI-generated/assisted contributions are allowed.
+
+Everyone is welcome to suggest and contribute changes. AI-generated/assisted code, visuals, writing (including translations) are not allowed.
 
 If the proposed change is small enough, you can submit your pull request (PR) for analysis right away to the `develop` branch and it will be answered ASAP.
 

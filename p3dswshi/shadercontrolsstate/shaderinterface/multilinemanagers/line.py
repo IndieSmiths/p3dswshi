@@ -34,7 +34,6 @@ from ....pixel2dnputils.posmgmt import (
     align_relative_to_each_other,
 )
 
-from ....widgets.unitfloatrandombutton import UnitFloatRandomButton
 from ....widgets.unitfloatslider import UnitFloatSlider
 from ....widgets.colorselector import ColorSelector
 from ....widgets.intfloatentry import IntFloatEntry
@@ -154,7 +153,6 @@ class SingleLine:
 
                 if standin_widget_name in (
                     'unit float slider',
-                    'unit float random button',
                     'rgb',
                     'int float entry',
                 ):
@@ -193,18 +191,7 @@ class SingleLine:
 
                 ###
 
-                if standin_widget_name == 'unit float random button':
-
-                    self.widget = (
-
-                        UnitFloatRandomButton(
-                            glsl_line=self,
-                            **standin_widget_kwargs,
-                        )
-
-                    )
-
-                elif standin_widget_name == 'rgb':
+                if standin_widget_name == 'rgb':
 
                     self.widget = (
 
