@@ -131,9 +131,27 @@ Even so, a dedicated slider for integers should be made available as soon as pos
 
 An int float entry is an entry widget that replaces either integers or float/double numbers.
 
-To request an entry for editing integers, use `int entry` as the name of the widget.
+To request an entry for editing integers, use `int entry` as the name of the widget:
+
+```glsl
+const int amount = 10; // swshi: int entry
+```
+
+<!--
+### TODO
+### add GIF for int entry here
+-->
 
 To request an entry for editing floats/doubles, use `float entry` as the name of the widget.
+
+```glsl
+const float intensity = 0.6; // swshi: float entry
+```
+
+<!--
+### TODO
+### add GIF for float entry here
+-->
 
 Int float entries are very versatile entry widgets that allow one to:
 

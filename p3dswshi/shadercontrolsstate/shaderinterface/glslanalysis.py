@@ -459,7 +459,7 @@ def _yield_line_info(range_span_tags_lines, directives_map):
                 ###
 
                 text_slices, standin_slice_index = (
-                    get_slices_and_index_for_float(span_tags)
+                    get_slices_and_index_for_integer(span_tags)
                 )
 
             else:
@@ -537,6 +537,59 @@ def get_slices_and_index_for_float(span_tags):
 
     return text_slices, slice_index
 
+def get_slices_and_index_for_integer(span_tags):
+
+    text_slices = []
+
+    got_int = False
+
+    got_int = False
+    accumulator = ''
+
+    slice_index = 0
+
+    previous_tag = None
+
+    for span_tag in span_tags:
+
+        if got_int:
+            accumulator += get_highlighted_text(span_tag)
+
+        elif (
+
+            span_tag.attrib['class'] == 'mi'
+
+            or (
+                span_tag.attrib['class'] == 'mo'
+                and span_tag.text == '0'
+            )
+
+        ):
+
+            if accumulator:
+
+                text_slices.append(accumulator)
+                accumulator = ''
+                slice_index += 1
+
+            got_int = True
+
+            text_slices.append(get_highlighted_text(span_tag))
+
+        else:
+            accumulator += get_highlighted_text(span_tag)
+
+        previous_tag = span_tag
+
+    if accumulator:
+        text_slices.append(accumulator)
+
+    if not got_int:
+
+        line_text = ''.join(span_tag.text for span_tag in span_tags)
+        raise ValueError(f"No integer in given string: {line_text!r}")
+
+    return text_slices, slice_index
 
 def get_slices_and_index_for_03_commasep_floats(span_tags):
 

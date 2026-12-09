@@ -207,7 +207,10 @@ class IntFloatEntryDraggingState:
         clamped_value = self.clamp_max(self.clamp_min(value))
 
         ### we then set the value in the entry
-        self.int_float_entry.update_value(clamped_value)
+
+        self.int_float_entry.update_value(
+            self.int_float_entry.ensure_num_type(clamped_value)
+        )
 
         ### get screen center and its x component
 
