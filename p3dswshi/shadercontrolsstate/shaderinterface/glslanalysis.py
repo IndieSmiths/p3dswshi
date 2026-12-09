@@ -496,6 +496,9 @@ def _yield_line_info(range_span_tags_lines, directives_map):
             yield line_index
 
 
+def _is_float(span_tag):
+    return span_tag.attrib['class'] == 'mf'
+
 def get_slices_and_index_for_float(span_tags):
 
     text_slices = []
@@ -507,12 +510,24 @@ def get_slices_and_index_for_float(span_tags):
 
     slice_index = 0
 
+    possible_unary_op_tag = None
+
     for span_tag in span_tags:
+
+        if possible_unary_op_tag is not None and not _is_float(span_tag):
+
+            accumulator += get_highlighted_text(possible_unary_op_tag)
+            possible_unary_op_tag = None
+
+        ###
 
         if got_float:
             accumulator += get_highlighted_text(span_tag)
 
-        elif span_tag.attrib['class'] == 'mf':
+        elif span_tag.attrib['class'] == 'o' and span_tag.text in ('+', '-'):
+            possible_unary_op_tag = span_tag
+
+        elif _is_float(span_tag):
 
             if accumulator:
 
@@ -522,10 +537,21 @@ def get_slices_and_index_for_float(span_tags):
 
             got_float = True
 
-            text_slices.append(get_highlighted_text(span_tag))
+            if possible_unary_op_tag is None:
+                text_slices.append(get_highlighted_text(span_tag))
+
+            else:
+
+                text_slices.append(
+                    get_highlighted_text(possible_unary_op_tag)
+                    + get_highlighted_text(span_tag)
+                )
+
+                possible_unary_op_tag = None
 
         else:
             accumulator += get_highlighted_text(span_tag)
+
 
     if accumulator:
         text_slices.append(accumulator)
@@ -536,6 +562,20 @@ def get_slices_and_index_for_float(span_tags):
         raise ValueError(f"No float in given string: {line_text!r}")
 
     return text_slices, slice_index
+
+
+def _is_int(span_tag):
+
+    return (
+
+        span_tag.attrib['class'] == 'mi'
+
+        or (
+            span_tag.attrib['class'] == 'mo'
+            and span_tag.text == '0'
+        )
+
+    )
 
 def get_slices_and_index_for_integer(span_tags):
 
@@ -548,23 +588,24 @@ def get_slices_and_index_for_integer(span_tags):
 
     slice_index = 0
 
-    previous_tag = None
+    possible_unary_op_tag = None
 
     for span_tag in span_tags:
+
+        if possible_unary_op_tag is not None and not _is_int(span_tag):
+
+            accumulator += get_highlighted_text(possible_unary_op_tag)
+            possible_unary_op_tag = None
+
+        ###
 
         if got_int:
             accumulator += get_highlighted_text(span_tag)
 
-        elif (
+        elif span_tag.attrib['class'] == 'o' and span_tag.text in ('+', '-'):
+            possible_unary_op_tag = span_tag
 
-            span_tag.attrib['class'] == 'mi'
-
-            or (
-                span_tag.attrib['class'] == 'mo'
-                and span_tag.text == '0'
-            )
-
-        ):
+        elif _is_int(span_tag):
 
             if accumulator:
 
@@ -574,12 +615,21 @@ def get_slices_and_index_for_integer(span_tags):
 
             got_int = True
 
-            text_slices.append(get_highlighted_text(span_tag))
+            if possible_unary_op_tag is None:
+                text_slices.append(get_highlighted_text(span_tag))
+
+            else:
+
+                text_slices.append(
+                    get_highlighted_text(possible_unary_op_tag)
+                    + get_highlighted_text(span_tag)
+                )
+
+                possible_unary_op_tag = None
 
         else:
             accumulator += get_highlighted_text(span_tag)
 
-        previous_tag = span_tag
 
     if accumulator:
         text_slices.append(accumulator)
