@@ -1,6 +1,7 @@
-"""Facility for picking specific manager for give multiline datum."""
+"""Facility for picking specific manager for given multiline datum."""
 
 from .line import MultilineComment, SingleLine
+
 
 
 def get_proper_manager(swshi, multilines_datum, scale):
@@ -22,7 +23,7 @@ def get_proper_manager(swshi, multilines_datum, scale):
 
         length = len(multilines_datum)
 
-        ## single line with stand-in widgets
+        ## single line with stand-in widget
 
         if length == 5:
 
@@ -37,9 +38,9 @@ def get_proper_manager(swshi, multilines_datum, scale):
 
             )
 
-        ## regular single line or multline comment
-
         elif length == 2:
+
+            ## regular single line
 
             if isinstance(multilines_datum[1], str):
 
@@ -54,6 +55,8 @@ def get_proper_manager(swshi, multilines_datum, scale):
 
                 )
 
+            ## multiline comment
+
             else:
 
                 return (
@@ -66,6 +69,22 @@ def get_proper_manager(swshi, multilines_datum, scale):
                     )
 
                 )
+
+        ## single line with a malformed swshi directive
+        ## (if any are found)
+
+        elif length == 3:
+
+            return (
+
+                SingleLine(
+                    swshi=swshi,
+                    parent=swshi.np,
+                    line_info=multilines_datum,
+                    scale=scale,
+                )
+
+            )
 
         else:
             raise ValueError(f"Length must be 5 or 2, not {length}")

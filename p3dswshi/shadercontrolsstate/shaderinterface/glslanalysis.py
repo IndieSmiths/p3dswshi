@@ -213,11 +213,11 @@ def _expand_directives_if_needed(range_span_tags_lines, directives_map):
 
     ]
 
-    ## map tags to index of respective directive
+    ## map ids to index of respective directive
 
-    tag_to_index_map = {
+    swshi_id_to_index_map = {
 
-        _get_extra_defs_tag(directive_text): line_index
+        _get_extra_defs_id(directive_text): line_index
 
         for line_index, directive_text in directives_map.items()
         if 'extra-defs-id' in directive_text
@@ -226,7 +226,7 @@ def _expand_directives_if_needed(range_span_tags_lines, directives_map):
 
     ## reset directives on those indices
 
-    for line_index in tag_to_index_map.values():
+    for line_index in swshi_id_to_index_map.values():
         directives_map[line_index] = ''
 
     ## now fill the directives again with given extra definitions
@@ -253,26 +253,44 @@ def _expand_directives_if_needed(range_span_tags_lines, directives_map):
         ### otherwise, process extra arguments and expand directive data with
         ### them
 
-        tag = ''
+        swshi_id = ''
 
         for line in other_lines:
 
-            ## ignore (skip) empty lines
+            ## ignore (skip) empty lines and lines containing the substring
+            ## the closes the comment ('*/')
 
-            if not line:
+            if (not line or '*/' in line.strip()):
                 continue
 
-            ## if line doesn't start with whitespace, it defines a tag
+            ## if line doesn't start with whitespace, it references a swshi_id
 
             elif line == line.lstrip():
-                tag = line.strip()
 
-            ## if it starts with whitespace, it has key-value pair(s),
-            ## so append it to directive referenced by the tag
+                ### first, we clear the swshi id that might exist previously
+                swshi_id = ''
 
-            else:
+                ### then we replace it by the contents of this line, but only
+                ### if it is referenced in the swshi_id_to_index_map
 
-                index = tag_to_index_map[tag]
+                if (stripped_line := line.strip()) in swshi_id_to_index_map:
+                    swshi_id = stripped_line
+
+                ### if it is not reference in that map though, then the id
+                ### is invalid (the user might have mistyped it); for now we
+                ### print a message in order to let the user know
+
+                else:
+                    print(f"extra-defs-id not found: {stripped_line}")
+
+            ## if we reach this elif scenario, then we have an indented
+            ## non-empty line, which means its content is part of a swshi
+            ## directive, so we append it to directive referenced by the
+            ## swshi_id, that is, if we have a valid swshi_id
+
+            elif swshi_id:
+
+                index = swshi_id_to_index_map[swshi_id]
                 directive_text = directives_map[index]
 
                 contents = line.strip()
@@ -294,7 +312,7 @@ def _expand_directives_if_needed(range_span_tags_lines, directives_map):
 
 ID_NAME_PATTERN = 'extra-defs-id=(.*)'
 
-def _get_extra_defs_tag(directive_text):
+def _get_extra_defs_id(directive_text):
     return search(ID_NAME_PATTERN, directive_text).groups()[0].strip()
 
 
@@ -337,145 +355,205 @@ def _yield_line_info(range_span_tags_lines, directives_map):
             span_tags = fromstring(f'<line>{content}</line>')
 
             lower_directive = directive.lower()
+
+            try:
             
-            if lower_directive.startswith(UFS):
+                if lower_directive.startswith(UFS):
 
-                standin_widget_name = UFS
+                    standin_widget_name = UFS
 
-                if lower_directive == UFS:
+                    if lower_directive == UFS:
+                        sw_kwargs = {}
+
+                    elif lower_directive.removeprefix(UFS)[0] == ';':
+
+                        sw_kwargs = dict(
+
+                            tuple(
+                                subitem.strip()
+                                for subitem in item.split('=')
+                            )
+
+                            for item in
+                            lower_directive.removeprefix(UFS+';').split(',')
+
+                        )
+
+                        if 'value_range' in sw_kwargs:
+
+                            sw_kwargs['value_range'] = (
+                                int(sw_kwargs['value_range'])
+                            )
+
+                    else:
+                        raise ValueError(f"Malformed directive: {directive!r}")
+
+                    ###
+
+                    text_slices, standin_slice_index = (
+                        get_slices_and_index_for_float(span_tags)
+                    )
+
+
+                elif lower_directive == RGB:
+
+                    standin_widget_name = RGB
                     sw_kwargs = {}
 
-                elif lower_directive.removeprefix(UFS)[0] == ';':
+                    ###
 
-                    sw_kwargs = dict(
-
-                        tuple(subitem.strip() for subitem in item.split('='))
-
-                        for item in
-                        lower_directive.removeprefix(UFS+';').split(',')
-
+                    text_slices, standin_slice_index = (
+                        get_slices_and_index_for_03_commasep_floats(span_tags)
                     )
 
-                    if 'value_range' in sw_kwargs:
-                        sw_kwargs['value_range'] = int(sw_kwargs['value_range'])
+                elif lower_directive.startswith(FE):
+
+                    standin_widget_name = 'int float entry'
+
+                    if lower_directive == FE:
+                        sw_kwargs = {'type_name': 'floating'}
+
+                    elif lower_directive.removeprefix(FE)[0] == ';':
+
+                        sw_kwargs = dict(
+
+                            tuple(
+                                subitem.strip()
+                                for subitem in item.split('=')
+                            )
+
+                            for item in
+
+                            filter(
+
+                                bool,
+
+                                (
+                                    lower_directive
+                                    .removeprefix(FE+';').split(',')
+                                ),
+
+                            )
+
+                        )
+
+                        for param_name in (
+                            'ndigits',
+                            'min_value',
+                            'max_value',
+                            'normal_drag_increment',
+                            'preciser_drag_increment',
+                            'normal_click_increment',
+                            'preciser_click_increment',
+                        ):
+
+                            if param_name in sw_kwargs:
+
+                                sw_kwargs[param_name] = (
+                                    literal_eval(sw_kwargs[param_name])
+                                )
+
+                        sw_kwargs['type_name'] = 'floating'
+
+                    else:
+                        raise ValueError(f"Malformed directive: {directive!r}")
+
+                    ###
+
+                    text_slices, standin_slice_index = (
+                        get_slices_and_index_for_float(span_tags)
+                    )
+
+                elif lower_directive.startswith(IE):
+
+                    standin_widget_name = 'int float entry'
+
+                    if lower_directive == IE:
+                        sw_kwargs = {'type_name': 'integer'}
+
+                    elif lower_directive.removeprefix(IE)[0] == ';':
+
+                        sw_kwargs = dict(
+
+                            tuple(
+                                subitem.strip()
+                                for subitem in item.split('=')
+                            )
+
+                            for item in
+
+                            filter(
+
+                                bool,
+
+                                (
+                                    lower_directive
+                                    .removeprefix(IE+';').split(',')
+                                ),
+
+                            )
+
+                        )
+
+                        for param_name in (
+                            'ndigits',
+                            'min_value',
+                            'max_value',
+                            'normal_drag_increment',
+                            'preciser_drag_increment',
+                            'normal_click_increment',
+                            'preciser_click_increment',
+                        ):
+
+                            if param_name in sw_kwargs:
+
+                                sw_kwargs[param_name] = (
+                                    literal_eval(sw_kwargs[param_name])
+                                )
+
+                        sw_kwargs['type_name'] = 'integer'
+
+                    else:
+                        raise ValueError(f"Malformed directive: {directive!r}")
+
+                    ###
+
+                    text_slices, standin_slice_index = (
+                        get_slices_and_index_for_integer(span_tags)
+                    )
 
                 else:
                     raise ValueError(f"Malformed directive: {directive!r}")
 
-                ###
+            except Exception as err:
 
-                text_slices, standin_slice_index = (
-                    get_slices_and_index_for_float(span_tags)
-                )
+                err_type_name = type(err).__name__
+                err_str = str(err)
 
+                yield (
 
-            elif lower_directive == RGB:
+                    line_index,
 
-                standin_widget_name = RGB
-                sw_kwargs = {}
+                    ''.join(
 
-                ###
+                        get_highlighted_text(span_tag)
+                        for span_tag in fromstring(f'<line>{content}</line>')
 
-                text_slices, standin_slice_index = (
-                    get_slices_and_index_for_03_commasep_floats(span_tags)
-                )
+                    ),
 
-            elif lower_directive.startswith(FE):
+                    f"{err_type_name}: {err_str}",
 
-                standin_widget_name = 'int float entry'
-
-                if lower_directive == FE:
-                    sw_kwargs = {'type_name': 'floating'}
-
-                elif lower_directive.removeprefix(FE)[0] == ';':
-
-                    sw_kwargs = dict(
-
-                        tuple(subitem.strip() for subitem in item.split('='))
-
-                        for item in
-                        filter(bool, lower_directive.removeprefix(FE+';').split(','))
-
-                    )
-
-                    for param_name in (
-                        'ndigits',
-                        'min_value',
-                        'max_value',
-                        'normal_drag_increment',
-                        'preciser_drag_increment',
-                        'normal_click_increment',
-                        'preciser_click_increment',
-                    ):
-                        if param_name in sw_kwargs:
-                            sw_kwargs[param_name] = literal_eval(sw_kwargs[param_name])
-
-                    sw_kwargs['type_name'] = 'floating'
-
-                else:
-                    raise ValueError(f"Malformed directive: {directive!r}")
-
-                ###
-
-                text_slices, standin_slice_index = (
-                    get_slices_and_index_for_float(span_tags)
-                )
-
-            elif lower_directive.startswith(IE):
-
-                standin_widget_name = 'int float entry'
-
-                if lower_directive == IE:
-                    sw_kwargs = {'type_name': 'integer'}
-
-                elif lower_directive.removeprefix(IE)[0] == ';':
-
-                    sw_kwargs = dict(
-
-                        tuple(subitem.strip() for subitem in item.split('='))
-
-                        for item in
-                        filter(bool, lower_directive.removeprefix(IE+';').split(','))
-
-                    )
-
-                    for param_name in (
-                        'ndigits',
-                        'min_value',
-                        'max_value',
-                        'normal_drag_increment',
-                        'preciser_drag_increment',
-                        'normal_click_increment',
-                        'preciser_click_increment',
-                    ):
-                        if param_name in sw_kwargs:
-                            sw_kwargs[param_name] = literal_eval(sw_kwargs[param_name])
-
-                    sw_kwargs['type_name'] = 'integer'
-
-                else:
-                    raise ValueError(f"Malformed directive: {directive!r}")
-
-                ###
-
-                text_slices, standin_slice_index = (
-                    get_slices_and_index_for_integer(span_tags)
                 )
 
             else:
-                raise ValueError(f"Malformed directive: {directive!r}")
 
-
-            if 'extra-defs-id' in sw_kwargs:
-                sw_kwargs.pop('extra-defs-id')
-
-            yield (
-                line_index,
-                text_slices,
-                standin_slice_index,
-                standin_widget_name,
-                sw_kwargs,
-            )
+                yield (
+                    line_index,
+                    text_slices,
+                    standin_slice_index,
+                    standin_widget_name,
+                    sw_kwargs,
+                )
 
         elif content:
 

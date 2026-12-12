@@ -20,6 +20,8 @@ from ....p3dsetup import (
     base,
     get_mouse_pos,
     MONO_SANS_FONT,
+    ICON_FONT,
+    NAME_TO_ICON_CHAR_MAP,
     SYNTAX_COLORS_MANAGER,
     FONT_SCALE,
     indicate_unsaved_changes,
@@ -73,6 +75,10 @@ class SingleLine:
         self.char_width = self.get_char_width()
         self.tab_width = self.char_width * 4
 
+        self.pressed = False
+
+        ###
+
         get_onscreen_text = self.get_onscreen_text
 
         max_digits = swshi.glsl_info.max_lineno_digits
@@ -114,6 +120,71 @@ class SingleLine:
                         parent=parent,
                     )
 
+                )
+
+                self.text = line_text
+
+            elif length == 3:
+
+                line_index, line_text, error_message = line_info
+
+                self.error_message = error_message
+
+                lineno = str(line_index+1).rjust(max_digits, '0')
+                text_for_osct = f'{lineno} {line_text}'
+
+                self.np = parent.attachNewNode("content")
+
+                line_text_osct = (
+
+                    get_onscreen_text(
+                        text_for_osct,
+                        mayChange=False,
+                        parent=self.np,
+                    )
+
+                )
+
+                line_text_osct_pm = NodePath2DPosManager(line_text_osct)
+
+                warning_icon_osct = (
+
+                    OnscreenText(
+                        parent=self.np,
+                        text=NAME_TO_ICON_CHAR_MAP['warning-sign'],
+                        font=ICON_FONT,
+                        scale=FONT_SCALE,
+                        pos=(0, -0), # bottomleft
+                        fg=(1., 0., 0., 1.),
+                        bg=bg,
+                        align=TextNode.ALeft,
+                        mayChange=True,
+                    )
+
+                )
+
+                warning_icon_osct_pm = NodePath2DPosManager(warning_icon_osct)
+
+                error_msg_osct = (
+
+                    get_onscreen_text(
+                        "Malformed swshi directive (click for extra info)",
+                        mayChange=False,
+                        parent=self.np,
+                    )
+
+                )
+
+                error_msg_osct_pm = NodePath2DPosManager(error_msg_osct)
+
+                warning_icon_osct_pm.topleft = (
+                    line_text_osct_pm.left,
+                    line_text_osct_pm.bottom - 10,
+                )
+
+                error_msg_osct_pm.midleft = (
+                    warning_icon_osct_pm.right + 10,
+                    warning_icon_osct_pm.centery,
                 )
 
                 self.text = line_text
@@ -324,19 +395,73 @@ class SingleLine:
 
     def on_mouse_click(self, mouse_pos):
 
-        if not hasattr(self, 'widget'):
-            return
+        if (
+            hasattr(self, 'widget')
+            and self.widget.pm.collidepoint(*mouse_pos)
+        ):
 
-        if self.widget.pm.collidepoint(*mouse_pos):
             self.widget.on_mouse_click(mouse_pos)
+
+        elif hasattr(self, 'error_message'):
+
+            self.pressed = True
+
+            base.taskMgr.add(
+                self.watch_mouse,
+                "Watch Mouse (single line with error)",
+            )
 
     def on_mouse_release(self, mouse_pos):
 
-        if not hasattr(self, 'widget'):
-            return
+        if (
+            hasattr(self, 'widget')
+            and self.widget.pm.collidepoint(*mouse_pos)
+        ):
 
-        if self.widget.pm.collidepoint(*mouse_pos):
             self.widget.on_mouse_release(mouse_pos)
+
+        elif hasattr(self, 'error_message'):
+
+            ### if flag is on, turn it off
+
+            if self.pressed:
+                self.pressed = False
+
+            ### if it is off, leave the method (we must only execute
+            ### this method if line was previously "pressed")
+            else:
+                return
+
+            self.trigger_error_message_dialog()
+
+    def watch_mouse(self, task):
+
+        ### if the pressed flag is off, it means the task is done
+
+        if not self.pressed:
+            return task.done
+
+        ### if mouse is out of screen, task is done
+        ###
+        ### we just turn off the pressed flag before being done with the task
+
+        if (mouse_pos := get_mouse_pos()) is None:
+
+            self.pressed = False
+            return task.done
+
+        ### if the mouse does not collide with the pressed visual anymore,
+        ### the task is done
+        ###
+        ### we just turn off the pressed flag before being done with the task
+
+        if not self.pm.collidepoint(*mouse_pos):
+
+            self.pressed = False
+            return task.done
+
+        ### otherwise, the task goes on
+        return task.cont
 
     def get_slice_text(self):
         return self.value_osct.getText()
@@ -381,6 +506,26 @@ class SingleLine:
 
     def get_shader_text(self):
         return (SYNTAX_COLORS_MANAGER.remove_highlighting(self.text),)
+
+    def trigger_error_message_dialog(self):
+
+        next_state = REFS.state
+
+        def func(_):
+
+            ### set current state as the next one when leaving dialog
+            REFS.next_state = next_state
+
+        ###
+
+        REFS.states.dialog_manager.request(
+
+            value_receiver_func = func,
+
+            message=self.error_message,
+            dismissable=True,
+
+        )
 
 
 class MultilineComment:
