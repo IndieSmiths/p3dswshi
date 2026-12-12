@@ -128,66 +128,23 @@ class SingleLine:
 
                 line_index, line_text, error_message = line_info
 
+                self.text = line_text
                 self.error_message = error_message
 
-                lineno = str(line_index+1).rjust(max_digits, '0')
-                text_for_osct = f'{lineno} {line_text}'
-
+                ##
                 self.np = parent.attachNewNode("content")
+                ##
 
-                line_text_osct = (
-
-                    get_onscreen_text(
-                        text_for_osct,
-                        mayChange=False,
-                        parent=self.np,
-                    )
-
+                click_me_message = (
+                    "Malformed swshi directive (click for extra info)"
                 )
 
-                line_text_osct_pm = NodePath2DPosManager(line_text_osct)
-
-                warning_icon_osct = (
-
-                    OnscreenText(
-                        parent=self.np,
-                        text=NAME_TO_ICON_CHAR_MAP['warning-sign'],
-                        font=ICON_FONT,
-                        scale=FONT_SCALE,
-                        pos=(0, -0), # bottomleft
-                        fg=(1., 0., 0., 1.),
-                        bg=bg,
-                        align=TextNode.ALeft,
-                        mayChange=True,
-                    )
-
+                self.build_with_error_message(
+                    line_index,
+                    max_digits,
+                    click_me_message=click_me_message,
                 )
 
-                warning_icon_osct_pm = NodePath2DPosManager(warning_icon_osct)
-
-                error_msg_osct = (
-
-                    get_onscreen_text(
-                        "Malformed swshi directive (click for extra info)",
-                        mayChange=False,
-                        parent=self.np,
-                    )
-
-                )
-
-                error_msg_osct_pm = NodePath2DPosManager(error_msg_osct)
-
-                warning_icon_osct_pm.topleft = (
-                    line_text_osct_pm.left,
-                    line_text_osct_pm.bottom - 10,
-                )
-
-                error_msg_osct_pm.midleft = (
-                    warning_icon_osct_pm.right + 10,
-                    warning_icon_osct_pm.centery,
-                )
-
-                self.text = line_text
 
             elif length == 5:
 
@@ -205,6 +162,16 @@ class SingleLine:
 
                 ###
 
+                self.np = parent.attachNewNode('content')
+                self.widgets_np = self.np.attachNewNode('widgets')
+
+                ###
+
+                slices_np = self.slices_np = self.np.attachNewNode('text slices')
+                slice_pms = self.slice_pms = []
+
+                ###
+
                 lineno = str(line_index+1).rjust(max_digits, '0')
                 text_slices.insert(0, f"{lineno}")
                 text_slices[1] = " " + text_slices[1]
@@ -216,18 +183,6 @@ class SingleLine:
                 self.text_slices = text_slices
 
                 self.standin_slice_index = standin_slice_index
-
-                self.np = parent.attachNewNode('content')
-
-                slices_np = self.slices_np = self.np.attachNewNode('text slices')
-                slice_pms = self.slice_pms = []
-
-                if standin_widget_name in (
-                    'unit float slider',
-                    'rgb',
-                    'int float entry',
-                ):
-                    self.widgets_np = self.np.attachNewNode('widgets')
 
                 for index, text_slice in enumerate(text_slices):
 
@@ -252,7 +207,6 @@ class SingleLine:
                         self.value_osct = osct
                         self.value_osct_pm = osct_pm
 
-
                 align_relative_to_each_other(
                     self.slice_pms,
                     retrieve_pos_from='topright',
@@ -260,42 +214,135 @@ class SingleLine:
                     offset_pos_by=(4, 0),
                 )
 
-                ###
+                try:
 
-                if standin_widget_name == 'rgb':
+                    if standin_widget_name == 'rgb':
 
-                    self.widget = (
+                        self.widget = (
 
-                        ColorSelector(
-                            glsl_line=self,
-                            **standin_widget_kwargs,
+                            ColorSelector(
+                                glsl_line=self,
+                                **standin_widget_kwargs,
+                            )
+
                         )
 
-                    )
+                    elif standin_widget_name == 'unit float slider':
 
-                elif standin_widget_name == 'unit float slider':
+                        self.widget = (
 
-                    self.widget = (
+                            UnitFloatSlider(
+                                glsl_line=self,
+                                **standin_widget_kwargs,
+                            )
 
-                        UnitFloatSlider(
-                            glsl_line=self,
-                            **standin_widget_kwargs,
                         )
 
-                    )
+                    elif standin_widget_name == 'int float entry':
 
-                elif standin_widget_name == 'int float entry':
+                        self.widget = (
 
-                    self.widget = (
+                            IntFloatEntry(
+                                glsl_line=self,
+                                **standin_widget_kwargs,
+                            )
 
-                        IntFloatEntry(
-                            glsl_line=self,
-                            **standin_widget_kwargs,
                         )
 
+                    else:
+
+                        raise ValueError(
+                            "widget name not listed among if/elif blocks:"
+                            f" {standin_widget_name}"
+                        )
+
+                except Exception as err:
+
+                    self.widgets_np.removeNode()
+                    self.slices_np.removeNode()
+                    del self.text_slices
+
+                    err_type_name = type(err).__name__
+                    err_str = str(err)
+
+                    self.error_message = f"{err_type_name}: {err_str}"
+
+                    click_me_message = (
+                        "Error when instantiating widget"
+                        " (click for extra info)"
                     )
+
+                    self.build_with_error_message(
+                        line_index,
+                        max_digits,
+                        click_me_message=click_me_message,
+                    )
+
 
         self.pm = NodePath2DPosManager(self.np)
+
+    def build_with_error_message(
+        self,
+        line_index,
+        max_digits,
+        click_me_message,
+    ):
+
+        lineno = str(line_index+1).rjust(max_digits, '0')
+        text_for_osct = f'{lineno} {self.text}'
+
+        line_text_osct = (
+
+            self.get_onscreen_text(
+                text_for_osct,
+                mayChange=False,
+                parent=self.np,
+            )
+
+        )
+
+        line_text_osct_pm = NodePath2DPosManager(line_text_osct)
+
+        warning_icon_osct = (
+
+            OnscreenText(
+                parent=self.np,
+                text=NAME_TO_ICON_CHAR_MAP['warning-sign'],
+                font=ICON_FONT,
+                scale=FONT_SCALE,
+                pos=(0, -0), # bottomleft
+                fg=(1., 0., 0., 1.),
+                shadowOffset=(.09,.09),
+                shadow=(.2,.2,.2,1.),
+                align=TextNode.ALeft,
+                mayChange=True,
+            )
+
+        )
+
+        warning_icon_osct_pm = NodePath2DPosManager(warning_icon_osct)
+
+        error_msg_osct = (
+
+            self.get_onscreen_text(
+                click_me_message,
+                mayChange=False,
+                parent=self.np,
+            )
+
+        )
+
+        error_msg_osct_pm = NodePath2DPosManager(error_msg_osct)
+
+        warning_icon_osct_pm.topleft = (
+            line_text_osct_pm.left + 30,
+            line_text_osct_pm.bottom - 10,
+        )
+
+        error_msg_osct_pm.midleft = (
+            warning_icon_osct_pm.right + 10,
+            warning_icon_osct_pm.centery,
+        )
 
     def get_char_width(self):
 
@@ -355,7 +402,7 @@ class SingleLine:
 
     def check_indentation(self):
 
-        if isinstance(self.np, OnscreenText):
+        if not hasattr(self, 'text_slices'):
             return
 
         cw = self.char_width
