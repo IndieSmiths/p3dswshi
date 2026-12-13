@@ -35,6 +35,7 @@ from ....pixel2dnputils.posmgmt import (
     move_leaf_nodes,
     align_relative_to_each_other,
 )
+from ....pixel2dnputils.visualstools import PANEL_BG_NP_GETTER_MAP
 
 from ....widgets.unitfloatslider import UnitFloatSlider
 from ....widgets.colorselector import ColorSelector
@@ -303,17 +304,25 @@ class SingleLine:
 
         line_text_osct_pm = NodePath2DPosManager(line_text_osct)
 
+        ##
+
+        message_bg_np = self.np.attachNewNode("message bg")
+        message_bg_pm = self.message_bg_pm = (
+            NodePath2DPosManager(message_bg_np)
+        )
+
+        message_fg_np = self.np.attachNewNode("message fg")
+        message_fg_pm = NodePath2DPosManager(message_fg_np)
+
         warning_icon_osct = (
 
             OnscreenText(
-                parent=self.np,
+                parent=message_fg_np,
                 text=NAME_TO_ICON_CHAR_MAP['warning-sign'],
                 font=ICON_FONT,
                 scale=FONT_SCALE,
                 pos=(0, -0), # bottomleft
                 fg=(1., 0., 0., 1.),
-                shadowOffset=(.09,.09),
-                shadow=(.2,.2,.2,1.),
                 align=TextNode.ALeft,
                 mayChange=True,
             )
@@ -327,22 +336,37 @@ class SingleLine:
             self.get_onscreen_text(
                 click_me_message,
                 mayChange=False,
-                parent=self.np,
+                parent=message_fg_np,
             )
 
         )
 
         error_msg_osct_pm = NodePath2DPosManager(error_msg_osct)
 
-        warning_icon_osct_pm.topleft = (
-            line_text_osct_pm.left + 30,
-            line_text_osct_pm.bottom - 10,
-        )
-
         error_msg_osct_pm.midleft = (
             warning_icon_osct_pm.right + 10,
             warning_icon_osct_pm.centery,
         )
+
+        ##
+
+        width, height = (
+            round(dimension) + 20
+            for dimension in message_fg_pm.size
+        )
+
+        color = (1., 1., .2)
+
+        bg_body_np = PANEL_BG_NP_GETTER_MAP[(width, height, color)]()
+        message_bg_np.attachNewNode(bg_body_np.node())
+
+        message_bg_pm.topleft = (
+            line_text_osct_pm.left + 50,
+            line_text_osct_pm.bottom - 10,
+        )
+
+        message_fg_pm.center = message_bg_pm.center
+
 
     def get_char_width(self):
 
@@ -449,7 +473,10 @@ class SingleLine:
 
             self.widget.on_mouse_click(mouse_pos)
 
-        elif hasattr(self, 'error_message'):
+        elif (
+            hasattr(self, 'error_message')
+            and self.message_bg_pm.collidepoint(*mouse_pos)
+        ):
 
             self.pressed = True
 
@@ -467,7 +494,10 @@ class SingleLine:
 
             self.widget.on_mouse_release(mouse_pos)
 
-        elif hasattr(self, 'error_message'):
+        elif (
+            hasattr(self, 'error_message')
+            and self.message_bg_pm.collidepoint(*mouse_pos)
+        ):
 
             ### if flag is on, turn it off
 
@@ -502,7 +532,7 @@ class SingleLine:
         ###
         ### we just turn off the pressed flag before being done with the task
 
-        if not self.pm.collidepoint(*mouse_pos):
+        if not self.message_bg_pm.collidepoint(*mouse_pos):
 
             self.pressed = False
             return task.done
