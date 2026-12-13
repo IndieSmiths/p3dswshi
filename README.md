@@ -1,16 +1,23 @@
 # p3dswshi (Panda3D sushi) - Edit/visualize GLSL code/shaders in Panda3D via custom widgets (GUIFT interface)
 
-<!--
-### TODO
-### add GIFs here showing app in action
--->
-
 Panda3D sushi (p3dswshi) is a desktop Panda3D app that servers as a visual interface for assisting in the development, edition and experimentation of GLSL shaders. It allows users to see and edit GLSL code using widgets, as well as visualize the corresponding shaders running in real time.
+
+<p align="center">
+<img alt="Animated GIF showing usage of p3dswshi app (more specifically, the unit float slider widgets)." src="https://i.imgur.com/OYR8qf9.gif" />
+</p>
+
+<p align="center">
+<img alt="Animated GIF showing usage of p3dswshi app (more specifically, the int float entry widget)." src="https://i.imgur.com/74yCmMf.gif" />
+</p>
+
+<p align="center">
+<img alt="Animated GIF showing usage of p3dswshi app (more specifically, the color selector widget)." src="https://i.imgur.com/0nrVrsJ.gif" />
+</p>
 
 > [!IMPORTANT]
 > GenAI/LLMs were **not** used in the making of this app. All code/visuals/writing were made by the author or other people.
 > 
-> However, the creator/maintainer respects people who think differently. If you think genAI/LLMs are appropriate/good tools for software development, you are kindly invited to fork the project, developing your own version to your liking. It was released with perhaps the most permissive public domain license there is. Just please, make sure to use a different visual identity and name in order not to confuse people.
+> If you think genAI/LLMs are appropriate/good tools for software development, the creator/maintainer respects your opinion and kindly invites you to fork the project and develop your own version to your liking. It was released with perhaps the most permissive public domain license there is. Just please, make sure to use a different visual identity and name in order not to confuse people.
 
 `p3d` (p-three-d) stands for **Panda3D** and `swshi` (sushi) stands for **S**tand-in **W**idget **SH**ader **I**nterface (swshi is also the Welsh word for sushi). It uses a GUI approach called **GUIFT** or **Stand-in Widgets**, which is presented/proposed in [this essay](https://kennedyrichard.com/essays/new-gui-approach-guift-stand-in-widgets.html). Please, consider reading that essay in order to understand what they are and their purpose.
 
@@ -22,15 +29,16 @@ p3dswshi is made with pure Python on top of the [panda3d][] framework (and a bit
 
 ## How to use the app
 
+Although the GIFs above show a very simple interface to visualize/edit a relatively simple vignette shader, the swshi app can 
+
 
 ### loading your code/visualization
 
-Once you launch the app (you can see how in the **installing/launching** section of this README document), a sample project is loaded by default so you can play with it. Press the "Save as..." button at the top left corner of the screen and save a copy of the project in another folder. If you want you can create a new folder at the location where you want to save a copy of the project within the file browser panel that shows, using the button highlighted on the image below:
+Once you launch the app (you can see how in the **installing/launching** section of this README document), a sample project is loaded by default so users can play with it to try the app. Press the "Save as..." button at the top left corner of the screen and save a copy of the project in another folder. If you want you can create a new folder at the location where you want to save a copy of the project within the file browser panel that shows, using the button highlighted on the image below:
 
-<!--
-# TODO
-# add image with highlighted button here
--->
+<p align="center">
+<img alt="Image showing the top of the file browser within swshi, with the button to create a new folder highlighted." src="https://i.imgur.com/YQqz5jU.png" />
+</p>
 
 Once you selected the folder wherein you want to save a copy of the project within the file browser and confirm by pressing the "Ok" button, a new copy of the project will be save at the selected folder and loaded right away on the app.
 
@@ -52,12 +60,9 @@ However, once everything loads, you might notice the GLSL code shown in the app 
 const float outerRadius = 0.65; // swshi: unit float slider
 ```
 
-<!--
-### TODO
-### add GIF showing default slider in action
--->
+![Default slider in action](https://i.imgur.com/qEIqqpG.gif)
 
-That is, you are requesting `swshi` to put a unit float slider widget on that line (the widget will stand-in for the first float or double found on that line and will allow you to drag it to edit the value in the range `0.0 <= value <= 1.0`.
+That is, you are requesting `swshi` to put a unit float slider widget on that line (the widget will stand-in for the first float or double found on that line and will allow you to drag it to edit the value in the range `0.0 <= value <= 1.0`).
 
 The next section will show you all the needed details to pick the available widgets and define extra configurations for them.
 
@@ -83,10 +88,7 @@ For instance, to add a slider widget that handles floating values in the range `
 const float outerRadius = 0.65; // swshi: unit float slider
 ```
 
-<!--
-### TODO
-### add GIF showing default slider in action
--->
+![Unit float slider in action](https://i.imgur.com/qEIqqpG.gif)
 
 The first float/double found on that line will be controlled by a unit float slider.
 
@@ -96,10 +98,7 @@ Additionally, after the name of the widget, you can pass comma-separated `key=va
 const float innerRadius = 0.3; // swshi: unit float slider; value_range=300
 ```
 
-<!--
-### TODO
-### add GIF showing slider with value_range=300 in action
--->
+![Unit float slider in action, with a value range configuration](https://i.imgur.com/YkSJ5Ea.gif)
 
 The comment on the line shown above requests the value range of the widget to be 300, instead of the default one. This means the draggable area of the slide will be 300 pixels wide, providing a higher precision of the values provided in that `0.0 <= value <= 1.0` range.
 
@@ -137,10 +136,7 @@ To request an entry for editing integers, use `int entry` as the name of the wid
 const int amount = 10; // swshi: int entry
 ```
 
-<!--
-### TODO
-### add GIF for int entry here
--->
+![Entry for editing integers](https://i.imgur.com/oK57LQ7.gif)
 
 To request an entry for editing floats/doubles, use `float entry` as the name of the widget.
 
@@ -148,39 +144,34 @@ To request an entry for editing floats/doubles, use `float entry` as the name of
 const float intensity = 0.6; // swshi: float entry
 ```
 
-<!--
-### TODO
-### add GIF for float entry here
--->
+![Entry for editing float/double numbers](https://i.imgur.com/9aV40tu.gif)
 
 Int float entries are very versatile entry widgets that allow one to:
 
 1. type in values
 1. type in some expressions
-1. click and drag the widget to change the value
+1. click and drag the widget to change the value (optionally holding the shift key for extra precision)
 1. click the buttons on its sides in order to decrement or increment the value
 1. define lower and upper boundaries for the value it holds (minimum and maximum)
 
 If (and only if) you define lower and upper boundaries, the background of the area that holds the value turns into a progressbar-like indicator, showing how far along the allowed range the value is.
 
-Here's a demonstration of a float entry in action.
+In an earlier version of the app, there's was a different widget called "unit float random button" which as the name implies was just a button to generate a random float value in the range `0.0 <= value <= 1.0`. Its purpose was to help people experiment with random values (sometimes trying things at random can produce surprisingly useful/relevant results). However, it was removed because soon it will be added as part of the int float entry, generating random integers and floating numbers. This way users will have access to the best of both worlds: randomness by clicking the "random button" and precision by either typing in a desired value, dragging the mouse over the widget or clicking the buttons on the entry's sides.
 
-<!--
-### TODO
-### add GIF showing int float entry in action (dragging, clicking buttons, typing expressions)
--->
+> [!IMPORTANT]
+> The paragraphs below teach an alternative way to pick a widget and custom configurations for them, which applies to all widgets (it is specially useful when the widget has many configurations, to avoid creating a very long comment in the line where you want to put your widget)
 
-Because int float entries have so many capabilities with their respective configurations, comments requesting and providing configurations for them could quickly become too large.
+Since int float entries have so many capabilities with their respective configurations, comments requesting and providing configurations for them can quickly become too long. Because of this fact, and because other widgets are expected to be introduced that also have many configurations, swshi provides an alternative way to provide instructions defining the widget to be used and its configurations.
 
-Because complex widgets like int float entries with their many configurations, swshi provides an alternative way to provide instructions defining the widget to be used and its configurations. We teach you this way using a float entry as an example.
+We'll teach you this way using a float entry as an example.
 
-First you need to mark the line with a `// swshi: ` comment providing a custom identifer:
+First, you need to mark the line with a `// swshi: ` comment providing a custom identifer:
 
 ```glsl
 const float intensity = 0.6 // swshi: extra-defs-id=my_float_entry
 ```
 
-Now, anywhere else in the file you put a multiline comment providing extra definitions. We recommend placing this comment either right after the line with the custom indentifier (perhaps with an empty line between them for extra readability) or at/near the very end of the file. You can create as many of those multiline comments as you wish or you can create a single one containing definitions for multiple ids. Here's the multine comment for the `my_float_entry` id we defined above:
+Then, anywhere else in the file you put a multiline comment providing extra definitions. We recommend placing this comment either right after the line with the custom indentifier (perhaps with an empty line between them for extra readability) or at/near the very end of the file. You can create as many of those multiline comments as you wish or you can create a single one containing definitions for multiple ids. Here's the multine comment for the `my_float_entry` id we defined above:
 
 ```glsl
 /* swshi-extra-defs:
@@ -206,9 +197,16 @@ First, with no indentation you put the id (in this case `my_float_entry`), then 
 
 In summary, we want our `my_float_entry` widget to be a `float entry` widget, with the number of decimal digits being `2` (this is the same as the `ndigits` parameter of Python's built-in function `round()`), a minimum allowed value of `.0`, maximum allowed value of `1.` and various other configurations that define the precision of incrementing/decrementing the value via dragging or clicking the buttons on its sides.
 
-Although not used in the example above, the entries also have a `width` configuration you can use to control the width of the editing area.
+Now that we have...
 
-In an earlier version of the app, there's was a different widget called "unit float random button" which as the name implies was just a button to generate a random float value in the range `0.0 <= value <= 1.0`. Its purpose was to help people experiment with random values (sometimes trying things at random can produce surprisingly useful/relevant results). However, it was removed because soon it will be added as part of the int float entry, generating random integers and floating numbers. This way users will have access to the best of both worlds: randomness by clicking the "random button" and precision by either typing in a desired value, dragging the mouse over the widget or clicking the buttons on the entry's sides.
+1. a single-line comment marking the line where we want to put our widget and providing an id to identify it (`// swshi: extra-defs-id=my_float_entry`)
+1. a multiline comment starting with `/* swshi-extra-defs:` providing the widget name and respective configurations shown previously
+
+...this is the resulting widget:
+
+![float entry with custom configuration retrieve from a swshi-extra-defs multiline comment](https://i.imgur.com/LLWsPWc.gif)
+
+Although not used in the examples above, the entries also have a `width` configuration you can use to control the width of the editing area.
 
 
 #### rgb/color selector
@@ -219,10 +217,7 @@ The rgb or color selector widget, as the name implies, allows one to pick a colo
 vec4 color = vec4(1.0, 1.0, 1.0, 1.0); // swshi: rgb
 ```
 
-<!--
-### TODO
-### add GIF showing rgb widget in action
--->
+![rgb widget in action](https://i.imgur.com/GyvWz7o.gif)
 
 Ironically, despite the name (rgb), it doesn't include red/green/blue controls yet, but they should be included in one of the next rounds of development, including a control for the alpha channel. However, because GUIs based on the GUIFT/stand-in widgets approach are very versatile, you can actually already do so with some creativity:
 
@@ -234,6 +229,8 @@ float alpha = 1.0; // swshi: unit float slider
 
 vec4 color = vec4(red, green, blue, alpha);
 ```
+
+With the example above, you get 4 controls for each component of a rgba color. Remember that you can even provide extra `value_range` configurations to the unit float sliders above in order to increase the precision of the value for each component.
 
 
 ## Installing/launching
@@ -250,9 +247,9 @@ pip install --upgrade --pre p3dswshi
 ```
 
 > [!IMPORTANT]
-> By default, if you remove the `--pre` option, the `pip` command above won't install pre-releases (alpha, beta, release candidate, etc.). If the version you want to install is a pre-release version though, make sure to include the `--pre` option: `pip install --upgrade --pre p3dswshi`. An alternative is to simply specify the desired version: for instance, if you want `1.0.0b1`, just execute `pip install p3dswshi==1.0.0b1`.
+> By default, if you remove the `--pre` option, the `pip` command above won't install pre-releases (alpha, beta, release candidate, etc.). If the version you want to install is a pre-release version though, make sure to include the `--pre` option: `pip install --upgrade --pre p3dswshi`. An alternative is to simply specify the desired version: for instance, if you want `1.0.0b1`, just execute `pip install p3dswshi==1.0.0b1`. By the time this README is first published, only a beta pre-release will likely be available, so make sure to use the `--pre` option in case trying to install the app without it doesn't work.
 
-If everything goes well, after installing you should be able to launch the app by typing `p3dswshi` or `python -m p3dswshi` in your command line (or `python3 -m p3dswshi` depending on you system).
+If everything goes well, after installing you should be able to launch the app by typing `p3dswshi` or `python -m p3dswshi` in your command line (or `python3 -m p3dswshi` depending on your system).
 
 
 ### Using p3dswshi as a standalone/portable app (without installing it)
@@ -288,6 +285,8 @@ Everyone is welcome to suggest and contribute changes. AI-generated/assisted cod
 
 If the proposed change is small enough, you can submit your pull request (PR) for analysis right away to the `develop` branch and it will be answered ASAP.
 
+For larger changes, please create a discussion first in order to make sure the planned changes are aligned with the design planned for the app.
+
 Please, if submitting a pull request, use the `develop` branch, not the `main` branch. This way it is easier to refine/complement your changes before merging them with `main`.
 
 
@@ -319,11 +318,11 @@ Nevertheless, never hesitate to ask for help, even if you don't have much info a
 
 If however, the problem is not as serious/urgent, that is, it doesn't cause the app to crash or malfunction, then, please, open a discussion on [GitHub discussions][] instead. There's a dedicated category for this kind of problem called "Minor issue".
 
-It doesn't mean your issue is any less important. It is just that for this app and other Indie Smiths's repos we use [GitHub issues][] for things that crash the app or otherwise prevent the user from doing something that is supposed to be available (things that cause crashes or malfunctioning). Usually, when such a critical issue appears, any other work is paused and all attention is given to that issue so that it can be fixed ASAP.
+It doesn't mean your issue is any less important. It is just that for this app and other Indie Smiths's repos we use [GitHub issues][] exclusively for things that crash the app or otherwise prevent the user from doing something that is supposed to be available (things that cause crashes or malfunctioning). Usually, when such a critical issue appears, any other work is paused and all attention is given to that issue so that it can be fixed ASAP.
 
-This measure is taken for the benefit of the users: by doing things this way, whenever you have an urgent/critical issue, it won't compete for time with other less urgent matters. We'll be able to promptly schedule time to solve the issue.
+This measure is taken for the benefit of the users: by doing things this way, whenever you have an urgent/critical issue, it won't be mixed with and compete for time with other less urgent matters. It will be easier identify/manage and schedule time to solve the issue.
 
-Minor issues, suggestions of improvements, feature requests, feedback about bad experiences, etc. are all important, but they don't have the same urgency as something that crashes the app or causes it to malfunction. This is why we use [GitHub discussions][] for the less urgent stuff. They'll be tended to all the same, just not with the same urgency.
+Minor issues, suggestions of improvements, feature requests, feedback about bad experiences, etc. are all important, but we don't regard them as **issues**. That is, they don't have the same urgency as something that crashes the app or causes it to malfunction. This is why we use [GitHub discussions][] for the less urgent stuff. They'll be tended to all the same, just not with the same urgency.
 
 Of course, [GitHub discussions][] is used for many other important stuff as well, as we'll see in the next section.
 
