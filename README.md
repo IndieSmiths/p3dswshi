@@ -14,6 +14,8 @@ Panda3D sushi (p3dswshi) is a desktop Panda3D app that servers as a visual inter
 <img alt="Animated GIF showing usage of p3dswshi app (more specifically, the color selector widget)." src="https://i.imgur.com/0nrVrsJ.gif" />
 </p>
 
+Although the GIFs above show a very simple interface to visualize/edit a relatively simple vignette shader, the swshi app can be used to edit/visualize shaders of any complexity, as long as the shader can be handled by Panda3D. To visualize and edit their shaders, users provide their shader code and edit a small template script in order to customize the visualization (for instance, optionally providing a 3D model to load instead of using a plane, etc.).
+
 > [!IMPORTANT]
 > GenAI/LLMs were **not** used in the making of this app. All code/visuals/writing were made by the author or other people.
 > 
@@ -28,8 +30,6 @@ p3dswshi is made with pure Python on top of the [panda3d][] framework (and a bit
 
 
 ## How to use the app
-
-Although the GIFs above show a very simple interface to visualize/edit a relatively simple vignette shader, the swshi app can 
 
 
 ### loading your code/visualization
