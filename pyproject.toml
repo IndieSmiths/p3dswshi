@@ -1,0 +1,51 @@
+[project]
+name = "p3dswshi"
+dynamic = ["version"]
+dependencies = [
+    "Panda3D",
+    "Pygments",
+]
+authors = [
+  { name="Kennedy Richard", email="kennedy@kennedyrichard.com" },
+]
+description = "Edit/visualize GLSL code/shaders in Panda3D via custom widgets (GUIFT interface)"
+keywords = [
+    "gui",
+    "desktop",
+    "application",
+    "Panda3D",
+    "guift",
+]
+readme = "README.md"
+requires-python = ">=3.7"
+classifiers = [
+    "Intended Audience :: End Users/Desktop",
+    "Intended Audience :: Developers",
+    "Development Status :: 4 - Beta",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: Implementation :: CPython",
+    "Topic :: Artistic Software",
+    "Topic :: Scientific/Engineering",
+    "Topic :: Desktop Environment",
+    "Topic :: Software Development",
+    "Topic :: Software Development :: User Interfaces",
+]
+license = "Unlicense"
+license-files = ["UNLICENSE"]
+
+[project.urls]
+Homepage = "https://p3dswshi.indiesmiths.com"
+"Source Code" = "https://github.com/IndieSmiths/p3dswshi"
+Forum = "https://github.com/IndieSmiths/p3dswshi/discussions"
+"Bug Tracker" = "https://github.com/IndieSmiths/p3dswshi/issues"
+Donate = "https://indiesmiths.com/donate"
+
+[project.gui-scripts]
+p3dswshi = "p3dswshi.app:run"
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.dynamic]
+version = {attr = "p3dswshi.__version__"}

@@ -1,102 +1,66 @@
 """Facility with 3D level editor."""
 
-### standard library import
-from functools import partial
-
-
-### third-party import
-from direct.task import Task
-
-
 ### local imports
 
-from .p3dsetup.constants import base
+from .p3dsetup import base
 
-from .text2d import Text2D
+from .config import REFS
 
+from .shadercontrolsstate import ShaderControlsState
+from .viznavigationstate import VisualizationNavigationState
+from .intervalstate import IntervalState
+from .typingstate import TypingState
+from .filebrowser import FileBrowser
+from .dialog import DialogManager
+from .slideinsplash import slide_in_splash
 
-
-text = """
-Hello my friend, we meet again!
-It's been a while!
-Where should we begin?
-Feels like forever!
-""".strip()
+from .sharedresources import toolbar, contextbar
 
 
 
 def run():
 
-    ###
-    text2d = Text2D(text)
+    toolbar.pm.topleft = (10, -10)
 
-    ###
-    base.accept('escape', base.userExit)
+    contextbar.pm.topleft = (
+        toolbar.pm.left,
+        toolbar.pm.bottom - 10,
+    )
 
-    ###
+    ### instantiate and store states
 
-    sx = base.pixel2d.getSx()
-    sz = base.pixel2d.getSz()
+    REFS.states.shader_controls = ShaderControlsState()
+    REFS.states.viz_navigation = VisualizationNavigationState()
+    REFS.states.interval = IntervalState()
+    REFS.states.typing = TypingState()
+    REFS.states.file_browser = FileBrowser()
+    REFS.states.dialog_manager = DialogManager()
 
-    key_name_to_movement_op = {
+    ### assign the current state and enter it
 
-        key_name: (
+    REFS.state = REFS.states.shader_controls
+    REFS.state.enter()
 
-            partial(
+    ### app loop task
 
-                getattr(base.camera2d, f'set_{component_name}'),
-                base.camera2d,
+    def advance_loop(task):
 
-                # delta
+        if REFS.next_state is not None:
 
-                (
-                    (1 if signal == '+' else -1) # increment/decrement
-                    * (sx if component_name == 'x' else sz) # amount/scale
-                    * (20 if use_multiplier == '1' else 1) # multiplier
-                ),
-            )
+            REFS.state.exit()
+            REFS.state = REFS.next_state
+            REFS.next_state = None
+            REFS.state.enter()
 
-        )
+        REFS.state.update()
 
-        for key_name, component_name, signal, use_multiplier in zip(
-            'wasd',
-            'zxzx',
-            '+--+',
-            '1111',
-        )
+        return task.cont
 
-    }
+    base.taskMgr.add(advance_loop)
 
-    is_down = base.mouseWatcherNode.is_button_down
+    ### trigger temporary display of splash visuals
+    slide_in_splash.show()
 
-    def move_task(task):
-
-        w,a,s,d = (is_down(key_name) for key_name in 'wasd')
-
-        if w and not s:
-            key_name_to_movement_op['w']()
-
-        elif s and not w:
-            key_name_to_movement_op['s']()
-
-        if a and not d:
-            key_name_to_movement_op['a']()
-
-        elif d and not a:
-            key_name_to_movement_op['d']()
-
-        return Task.cont
-
-
-    base.taskMgr.add(move_task)
-
-    ###
-
-    def go_to_origin_action():
-        base.camera2d.set_pos(0, 0, 0)
-
-    base.accept('home', go_to_origin_action)
-
-
-    ###
+    ### run
     base.run()
+
