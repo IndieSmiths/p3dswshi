@@ -13,7 +13,7 @@ from itertools import count
 
 from direct.showbase.ShowBase import ShowBase
 
-from panda3d.core import loadPrcFile, WindowProperties
+from panda3d.core import loadPrcFile, WindowProperties, Filename
 
 
 ### local imports
@@ -197,8 +197,17 @@ MONO_SANS_FONT_PATH = FONTS_DIR / 'noto_sans_mono_medium.ttf'
 ICON_FONT_PATH = FONTS_DIR / 'elusive_icons.ttf'
 NAME_TO_ICON_CHAR_MAP = load_pyl(FONTS_DIR / 'elusive_icons.pyl')
 
-MONO_SANS_FONT = base.loader.loadFont(str(MONO_SANS_FONT_PATH))
-ICON_FONT = base.loader.loadFont(str(ICON_FONT_PATH))
+MONO_SANS_FONT = (
+    base.loader.loadFont(
+        str(Filename.from_os_specific(str(MONO_SANS_FONT_PATH)))
+    )
+)
+
+ICON_FONT = (
+    base.loader.loadFont(
+        str(Filename.from_os_specific(str(ICON_FONT_PATH)))
+    )
+)
 
 FONT_SCALE = 18
 

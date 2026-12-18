@@ -24,28 +24,45 @@ from panda3d.core import CardMaker
 
 ### if your visualization requires that you reference additional files in the
 ### project folder, you can reference them using the stardard library class
-### pathlib.Path (plus panda3d.core.Filename, if required). For instance, if
+### pathlib.Path combined with panda3d.core.Filename. For instance, if
 ### there was a .gltf model in this folder, this is how I'd reference it:
 ###
 ###     from pathlib import Path
 ###     from panda3d.core import Filename
 ###
 ###     THIS_FOLDER = Path(__file__).parent
-###     path_to_my_model = Filename(THIS_FOLDER / 'model.gltf')
+###
+###     path_to_my_model = (
+###         Filename.from_os_specific(str(THIS_FOLDER / 'model.gltf'))
+###     )
 ###
 ### Of course, you can use any folder structure you'd like, perhaps saving
-### the model and other assets on their own dedicated folder.
+### the model and other assets on their own dedicated folder. Just make sure
+### you pass the string version of the path to Filename.from_os_specific(),
+### even if you end up having to stringify the Filename again (str(Filename));
+### this is important because Filename.from_os_specific() makes sure paths
+### used with Panda3D API conform to the Panda3D filename syntax as explained
+### on the link below:
+###
+### https://docs.panda3d.org/1.10
+### /python/programming/advanced-loading/filename-syntax
 ###
 ### This is just to show you how to reference the project folder (the location
-### of this module we call THIS_FOLDER) in a platform-independent way, so you
-### can then reference other assets as needed.
+### of this module we call THIS_FOLDER) in a platform-independent way and use
+### it in accordance with Panda3D filename syntax, so you can reference other
+### assets as needed.
+###
+### Technically you don't even need pathlib.Path for that, but it is very
+### useful to manipulate paths in platform-independent ways and Filename
+### only has a subset of its capabilities (with the exception of a few
+### extra methods like from_os_specific(), of course)
 
 
 ### you don't need to put all your code within the class; if there's stuff
 ### you can reuse without the need for extra setup/tearing down, then you
 ### can put them at the top level of the module, like this card maker which
 ### I intend to reuse for generating the geometry needed for my visuals
-### a simple plane)
+### (a simple plane)
 
 _CM = CardMaker('plane')
 _CM.setFrameFullscreenQuad()

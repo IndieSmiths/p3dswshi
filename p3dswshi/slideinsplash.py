@@ -65,7 +65,7 @@ class SlideInSplash:
         ) = images_nps = tuple(
 
             NodePath2DVisualsManager(
-                Filename(IMAGES_DIR / filename)
+                Filename.from_os_specific(str(IMAGES_DIR / filename))
             ).get_new_nodepath()
 
             for filename in (

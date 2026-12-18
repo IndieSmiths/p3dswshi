@@ -49,7 +49,7 @@ from .ourstdlibs.factorydict import FactoryDict
 
 
 
-_tm = PNMTextMaker(Filename(str(MONO_SANS_FONT_PATH)), 0)
+_tm = PNMTextMaker(Filename.from_os_specific(str(MONO_SANS_FONT_PATH)), 0)
 _tm.setPixelSize(FONT_SCALE)
 _tm.setFg(LVecBase4f(.1, .1, .1, 1.))
 _char_height = round(FONT_SCALE * 1.7)
