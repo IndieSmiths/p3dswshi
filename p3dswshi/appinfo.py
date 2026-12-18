@@ -36,7 +36,7 @@ def _expand_release_level(rl):
 
 AppVersion = namedtuple("AppVersion", "major minor micro release_level")
 
-APP_VERSION = AppVersion(1, 0, 0, 'b1')
+APP_VERSION = AppVersion(1, 0, 0, 'b2')
 
 APP_VERSION_STRING = '.'.join(map(str, APP_VERSION[:3])) + APP_VERSION[3]
 
