@@ -13,16 +13,16 @@ def _expand_release_level(rl):
         return rl
 
     elif rl.startswith('a'):
-        return ' (alpha' + rl[1:] + ')'
+        return ' (alpha ' + rl[1:] + ')'
 
     elif rl.startswith('b'):
-        return ' (beta' + rl[1:] + ')'
+        return ' (beta ' + rl[1:] + ')'
 
     elif rl.startswith('rc'):
-        return ' (release_candidate' + rl[2:] + ')'
+        return ' (release candidate ' + rl[2:] + ')'
 
     elif rl.startswith('c'):
-        return ' (release_candidate' + rl[1:] + ')'
+        return ' (release candidate ' + rl[1:] + ')'
 
 
 ### versioning
